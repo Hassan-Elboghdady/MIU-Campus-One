@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -383,14 +383,6 @@
         if (el) { el.textContent = ''; el.classList.remove('is-visible'); }
       }
 
-      function findExistingUser(email) {
-        var lower = email.toLowerCase().trim();
-        try {
-          var registered = JSON.parse(localStorage.getItem('campusone_registered_users') || '[]');
-          return registered.find(function (u) { return u.email.toLowerCase() === lower; }) || null;
-        } catch (e) { return null; }
-      }
-
       form.addEventListener('submit', function (e) {
         e.preventDefault();
         // Clear errors
@@ -427,46 +419,55 @@
                         showErr(confirmInput,  'reg-confirm-error',    'Passwords do not match.');       hasError = true; }
         if (hasError) return;
 
-        // Duplicate check
-        if (findExistingUser(email)) {
-          showErr(emailInput, 'reg-email-error', 'An account with this email already exists.');
-          emailInput.focus();
-          return;
-        }
-
         submitBtn.disabled = true;
         submitBtn.textContent = 'Creating account…';
 
-        setTimeout(function () {
-          var newUser = {
-            id:        'r_' + Date.now(),
-            name:      name,
-            email:     email.toLowerCase(),
-            password:  pass,
-            role:      'student',
-            studentId: id.toUpperCase(),
-            faculty:   faculty,
-          };
+        // Send registration to backend
+        var formData = new FormData();
+        formData.append('name', name);
+        formData.append('email', email);
+        formData.append('password', pass);
+        formData.append('confirmPassword', confirm);
+        formData.append('studentId', id);
+        formData.append('faculty', faculty);
 
-          try {
-            // Save to registered users list
-            var registered = JSON.parse(localStorage.getItem('campusone_registered_users') || '[]');
-            registered.push(newUser);
-            localStorage.setItem('campusone_registered_users', JSON.stringify(registered));
-            // Set session (without password)
-            var session = { id: newUser.id, name: newUser.name, email: newUser.email, role: newUser.role, studentId: newUser.studentId, faculty: newUser.faculty };
-            localStorage.setItem('campusone_session', JSON.stringify(session));
-          } catch (err) {
+        fetch('/includes/register-handler.php', {
+          method: 'POST',
+          body: formData
+        })
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          if (data.success) {
+            window.location.replace(data.redirect || '/views/home.php');
+          } else if (data.errors) {
+            // Show field-specific errors from backend
+            var fieldMap = {
+              name:            { field: nameInput,     errId: 'reg-name-error' },
+              email:           { field: emailInput,    errId: 'reg-email-error' },
+              studentId:       { field: idInput,       errId: 'reg-student-id-error' },
+              faculty:         { field: facultySelect, errId: 'reg-faculty-error' },
+              password:        { field: passInput,     errId: 'reg-password-error' },
+              confirmPassword: { field: confirmInput,  errId: 'reg-confirm-error' }
+            };
+            Object.keys(data.errors).forEach(function (key) {
+              var m = fieldMap[key];
+              if (m) showErr(m.field, m.errId, data.errors[key]);
+            });
             submitBtn.disabled = false;
             submitBtn.textContent = 'Create account';
-            summaryAlert.textContent = 'Could not save your account. Please try again.';
+          } else {
+            summaryAlert.textContent = data.error || 'Registration failed. Please try again.';
             summaryAlert.classList.add('is-visible');
-            return;
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Create account';
           }
-
-          // Redirect to student home
-          window.location.replace('home.php');
-        }, 300);
+        })
+        .catch(function () {
+          summaryAlert.textContent = 'A network error occurred. Please try again.';
+          summaryAlert.classList.add('is-visible');
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Create account';
+        });
       });
     });
   </script>

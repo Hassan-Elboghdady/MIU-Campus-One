@@ -1,4 +1,4 @@
-﻿/* ==========================================================================
+/* ==========================================================================
    maintenance-data.js – Shared mock data & helpers for all maintenance pages.
 
    MOCK DATA ONLY – replace with real backend calls before production.
@@ -445,7 +445,7 @@ var ROLE_HOME_MAP = {
    -------------------------------------------------------------------------- */
 function roleRedirect(allowedRoles) {
   var s = null;
-  try { s = JSON.parse(localStorage.getItem('campusone_session')); } catch (e) {}
+  try { s = (window.CURRENT_USER || null); } catch (e) {}
   if (!s) { window.location.replace('login.php'); return null; }
   if (allowedRoles && allowedRoles.indexOf(s.role) === -1) {
     window.location.replace(ROLE_HOME_MAP[s.role] || 'home.php');
@@ -462,7 +462,7 @@ function roleRedirect(allowedRoles) {
 function initMaintNav(allowedRoles) {
   /* 1 – Must be logged in */
   var s = null;
-  try { s = JSON.parse(localStorage.getItem('campusone_session')); } catch (e) {}
+  try { s = (window.CURRENT_USER || null); } catch (e) {}
   if (!s) { window.location.replace('login.php'); return null; }
 
   /* 2 – Must be any kind of staff (not a plain student) */
@@ -502,7 +502,7 @@ function initMaintNav(allowedRoles) {
   });
 
   var lb = el('logout-btn');
-  if (lb) lb.addEventListener('click', function () { localStorage.removeItem('campusone_session'); window.location.replace('login.php'); });
+  if (lb) lb.addEventListener('click', function () { fetch('/includes/logout-handler.php', { method: 'POST' }).then(function() { window.location.replace('/views/login.php'); }).catch(function() { window.location.replace('/views/login.php'); }); });
 
   var tog = el('app-menu-toggle'), nav = el('app-nav');
   if (tog && nav) tog.addEventListener('click', function () { tog.setAttribute('aria-expanded', String(nav.classList.toggle('is-open'))); });

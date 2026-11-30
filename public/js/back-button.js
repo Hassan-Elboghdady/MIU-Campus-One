@@ -1,11 +1,11 @@
-﻿/* back-button.js
+/* back-button.js
    Adds a floating dashboard link for supported roles visiting other pages.
    Works on file:// (no ES modules, pure IIFE). */
 (function () {
   'use strict';
 
   var s = null;
-  try { s = JSON.parse(localStorage.getItem('campusone_session')); } catch (e) {}
+  try { s = (window.CURRENT_USER || null); } catch (e) {}
   if (!s || !s.role) return;
 
   /* Staff-role dashboard links are intentionally not shown. */

@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -134,51 +134,7 @@
   </main>
 
   <script>
-    // Plain script — works on file:// (no ES module restrictions)
     (function () {
-      // Mock accounts (same as common.js MOCK_USERS)
-      var MOCK_USERS = [
-        { id:'u1', name:'Ahmed Nasser',      email:'student@miuegypt.edu.eg',       password:'student123', role:'student',          studentId:'2022-00001', faculty:'Engineering' },
-        { id:'u2', name:'Sara Mahmoud',      email:'manager2@miuegypt.edu.eg',      password:'manager123', role:'manager',          studentId:null, faculty:null },
-        { id:'u3', name:'Omar Khaled',       email:'tech@miuegypt.edu.eg',          password:'tech123',    role:'technician',       studentId:null, faculty:null },
-        { id:'u4', name:'Nour El-Din Fawzy', email:'lostandfound@miuegypt.edu.eg',  password:'lf123',      role:'lost-found-staff', studentId:null, faculty:null },
-        { id:'u5', name:'Admin User',        email:'admin@miuegypt.edu.eg',         password:'admin123',   role:'admin',            studentId:null, faculty:null },
-        /* ── MAINTENANCE STAFF ── */
-        { id:'u6', name:'Ahmed Hassan',      email:'a.hassan@miu.edu.eg',           password:'staff123',   role:'staff',            studentId:null, faculty:null },
-        { id:'u7', name:'Mohamed Salah',     email:'m.salah@miu.edu.eg',            password:'staff123',   role:'staff',            studentId:null, faculty:null },
-        { id:'u8', name:'Khaled Ibrahim',    email:'k.ibrahim@miu.edu.eg',          password:'staff123',   role:'staff',            studentId:null, faculty:null },
-        { id:'u9', name:'Manager One',       email:'manager@miuegypt.edu.eg',       password:'manager123', role:'manager',          studentId:null, faculty:null },
-        { id:'u13', name:'Lost & Found Manager', email:'manager.lostfound@miuegypt.edu.eg', password:'lostfound2026', role:'lost-found-manager', studentId:null, faculty:null },
-        /* ── LOST & FOUND STAFF ── */
-        { id:'u10', name:'Layla Hassan',     email:'lf.staff1@miuegypt.edu.eg',     password:'lf2026',     role:'lost-found-staff', studentId:null, faculty:null },
-        { id:'u11', name:'Rania Mostafa',    email:'lf.staff2@miuegypt.edu.eg',     password:'lf2026',     role:'lost-found-staff', studentId:null, faculty:null },
-        { id:'u12', name:'Tarek Fathy',      email:'lf.staff3@miuegypt.edu.eg',     password:'lf2026',     role:'lost-found-staff', studentId:null, faculty:null },
-      ];
-      var ROLE_HOME = {
-        student:           'home.php',
-        supervisor:        'manager-dashboard.php',
-        technician:        'staff-dashboard.php',
-        'lost-found-staff':'staff-lost-found.php',
-        admin:             'admin-panel.php',
-        staff:             'staff-dashboard.php',
-        manager:           'manager-dashboard.php',
-        'lost-found-manager': 'maneger-lost-found.php'
-      };
-
-      function findUser(email, password) {
-        var lower = email.toLowerCase().trim();
-        // Check mock users first
-        var mock = MOCK_USERS.find(function (u) { return u.email.toLowerCase() === lower; });
-        if (mock && mock.password === password) return mock;
-        // Check registered users from localStorage
-        try {
-          var registered = JSON.parse(localStorage.getItem('campusone_registered_users') || '[]');
-          var reg = registered.find(function (u) { return u.email.toLowerCase() === lower; });
-          if (reg && reg.password === password) return reg;
-        } catch (e) {}
-        return null;
-      }
-
       // Password toggle
       var passInput  = document.getElementById('login-password');
       var passToggle = document.getElementById('login-pass-toggle');
@@ -194,7 +150,7 @@
         });
       }
 
-      // Form submit
+      // Form elements
       var form       = document.getElementById('login-form');
       var emailInput = document.getElementById('login-email');
       var emailError = document.getElementById('login-email-error');
@@ -203,6 +159,7 @@
       var passError  = document.getElementById('login-password-error');
       var rememberInput = document.getElementById('login-remember');
 
+      // Restore remembered email
       try {
         var rememberedEmail = localStorage.getItem('campusone_remembered_email');
         if (rememberedEmail && emailInput && rememberInput) {
@@ -255,30 +212,41 @@
           submitBtn.disabled = true;
           submitBtn.textContent = 'Signing in…';
 
-          setTimeout(function () {
-            var user = findUser(email, password);
-            if (!user) {
-              summaryEl.textContent = 'Incorrect email or password. Please try again.';
+          // Send credentials to backend
+          var formData = new FormData();
+          formData.append('email', email);
+          formData.append('password', password);
+
+          fetch('/includes/login-handler.php', {
+            method: 'POST',
+            body: formData
+          })
+          .then(function (res) { return res.json(); })
+          .then(function (data) {
+            if (data.success) {
+              // Handle "remember email"
+              try {
+                if (rememberInput && rememberInput.checked) {
+                  localStorage.setItem('campusone_remembered_email', email);
+                } else {
+                  localStorage.removeItem('campusone_remembered_email');
+                }
+              } catch (err) {}
+              // Redirect to role-specific home page
+              window.location.replace(data.redirect || '/views/home.php');
+            } else {
+              summaryEl.textContent = data.error || 'Incorrect email or password. Please try again.';
               summaryEl.classList.add('is-visible');
               submitBtn.disabled = false;
               submitBtn.textContent = 'Login';
-              return;
             }
-
-            // Save session (no password stored)
-            var session = { id:user.id, name:user.name, email:user.email, role:user.role, studentId:user.studentId||null, faculty:user.faculty||null };
-            try {
-              localStorage.setItem('campusone_session', JSON.stringify(session));
-              if (rememberInput && rememberInput.checked) {
-                localStorage.setItem('campusone_remembered_email', user.email);
-              } else {
-                localStorage.removeItem('campusone_remembered_email');
-              }
-            } catch (err) {}
-
-            // Redirect to role home
-            window.location.replace(ROLE_HOME[user.role] || 'home.php');
-          }, 300);
+          })
+          .catch(function () {
+            summaryEl.textContent = 'A network error occurred. Please try again.';
+            summaryEl.classList.add('is-visible');
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Login';
+          });
         });
       }
     })();

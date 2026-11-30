@@ -151,7 +151,7 @@
   function init() {
     var user;
     try {
-      user = JSON.parse(localStorage.getItem('campusone_session') || 'null');
+      user = (window.CURRENT_USER || null);
     } catch (error) {
       user = null;
     }
@@ -185,7 +185,7 @@
     if (event.key !== PHOTO_KEY && event.key !== 'campusone_session') return;
     var user;
     try {
-      user = JSON.parse(localStorage.getItem('campusone_session') || 'null');
+      user = (window.CURRENT_USER || null);
     } catch (error) {
       user = null;
     }

@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -129,14 +129,32 @@
 
         </div>
 
-        <!-- Step 2: set new password (?step=reset) -->
-        <!-- NOTE: In production this step is reached via a signed link from the backend. -->
+        <!-- Step 2: OTP verification + set new password -->
         <div id="step-reset" class="auth-step">
 
           <h1 class="auth-heading">Set new password</h1>
-          <p class="auth-subtext">Enter a new password for your account.</p>
+          <p class="auth-subtext">Enter the 6-digit code sent to your email and choose a new password.</p>
+
+          <div id="reset-summary-error" class="alert alert-error" role="alert" aria-live="assertive"></div>
 
           <form id="reset-form" class="auth-form" novalidate>
+
+            <div class="form-group">
+              <label for="reset-otp" class="form-label">Reset code</label>
+              <input
+                type="text"
+                id="reset-otp"
+                name="otp"
+                class="form-input"
+                autocomplete="one-time-code"
+                required
+                maxlength="6"
+                inputmode="numeric"
+                pattern="[0-9]{6}"
+                aria-describedby="reset-otp-error"
+                placeholder="6-digit code from your email">
+              <span id="reset-otp-error" class="form-error" role="alert"></span>
+            </div>
 
             <div class="form-group">
               <label for="reset-password" class="form-label">New password</label>

@@ -1,4 +1,8 @@
-﻿<!doctype html>
+<?php
+require_once __DIR__ . '/../includes/auth.php';
+$currentUser = requireRole(['lost-found-manager', 'admin']);
+?>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -9,6 +13,8 @@
   <link rel="stylesheet" href="../public/css/profile.css">
   <link rel="stylesheet" href="../public/css/roles.css">
   <link rel="stylesheet" href="../public/css/staff-lost-and-found.css">
+
+<script>var CURRENT_USER = <?php echo json_encode($currentUser); ?>;</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>

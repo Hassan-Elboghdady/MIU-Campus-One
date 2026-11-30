@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
   var REPORTS_KEY = 'campusone_lost_found_reports';
   var INVENTORY_KEY = 'campusone_lost_found_inventory';
   var CLAIMS_KEY = 'campusone_lost_found_claims';
@@ -74,7 +74,7 @@
     document.getElementById('inventory-id').value = item.id; document.getElementById('inventory-name').value = item.name; document.getElementById('inventory-type').value = item.type; document.getElementById('inventory-category').value = item.category; document.getElementById('inventory-color').value = item.color || ''; document.getElementById('inventory-location').value = item.location; document.getElementById('inventory-date').value = item.date; document.getElementById('inventory-details').value = item.details || ''; document.getElementById('inventory-form').hidden = false; document.getElementById('inventory-name').focus();
   }
   function init() {
-    try { currentUser = JSON.parse(localStorage.getItem('campusone_session') || 'null'); } catch (error) { currentUser = null; }
+    try { currentUser = (window.CURRENT_USER || null); } catch (error) { currentUser = null; }
     if (!currentUser || ['admin', 'lost-found-staff'].indexOf(currentUser.role) === -1) { window.location.replace('login.php'); return; }
     document.getElementById('nav-user-name').textContent = currentUser.name || ''; document.getElementById('nav-user-email').textContent = currentUser.email || '';
     var seed = read(INVENTORY_KEY, null);
@@ -102,7 +102,7 @@
       if (write(CLAIMS_KEY, claims)) { renderClaims(); showToast('Claim status updated.'); }
     });
     document.getElementById('profile-trigger').addEventListener('click', function () { var panel = document.getElementById('profile-panel'), open = panel.classList.toggle('is-open'); this.setAttribute('aria-expanded', String(open)); });
-    document.getElementById('logout-btn').addEventListener('click', function () { localStorage.removeItem('campusone_session'); window.location.replace('login.php'); });
+    document.getElementById('logout-btn').addEventListener('click', function () { fetch('/includes/logout-handler.php', { method: 'POST' }).then(function() { window.location.replace('/views/login.php'); }).catch(function() { window.location.replace('/views/login.php'); }); });
   }
   window.addEventListener('storage', function (event) {
     if (event.key === INVENTORY_KEY) renderInventory();

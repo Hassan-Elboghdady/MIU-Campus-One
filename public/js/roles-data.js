@@ -1,4 +1,4 @@
-﻿/* ==========================================================================
+/* ==========================================================================
    roles-data.js – Role-based auth helpers and change-request data layer
    for Staff / Manager / Admin maintenance portals.
    ========================================================================== */
@@ -36,7 +36,7 @@ function updateChangeRequest(id, updates) {
    -------------------------------------------------------------------------- */
 function initRoleNav(pageRole) {
   var s = null;
-  try { s = JSON.parse(localStorage.getItem('campusone_session')); } catch(e) {}
+  try { s = (window.CURRENT_USER || null); } catch(e) {}
   if (!s) { window.location.replace('login.php'); return null; }
 
   /* Role groups */
@@ -110,8 +110,7 @@ function initRoleNav(pageRole) {
 
   var lb = el('logout-btn');
   if (lb) lb.addEventListener('click', function(){
-    localStorage.removeItem('campusone_session');
-    window.location.replace('login.php');
+    fetch('/includes/logout-handler.php', { method: 'POST' }).then(function() { window.location.replace('/views/login.php'); }).catch(function() { window.location.replace('/views/login.php'); });
   });
 
   var tog = el('app-menu-toggle'), nav = el('app-nav');

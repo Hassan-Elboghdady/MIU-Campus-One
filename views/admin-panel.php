@@ -1,4 +1,8 @@
-﻿<!doctype html>
+<?php
+require_once __DIR__ . '/../includes/auth.php';
+$currentUser = requireRole(['admin']);
+?>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -71,6 +75,8 @@
     .admin-modal input:focus, .admin-modal select:focus { border-color:var(--color-primary); box-shadow:0 0 0 3px rgba(184,0,8,.1); }
     .admin-modal__footer { display:flex; justify-content:flex-end; gap:8px; margin-block-start:var(--space-5); }
   </style>
+
+<script>var CURRENT_USER = <?php echo json_encode($currentUser); ?>;</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -436,7 +442,7 @@
     <div class="admin-modal__card">
       <div class="admin-modal__title" id="edit-modal-title">Edit Account</div>
       <div class="admin-modal__grid">
-        <input type="hidden" id="eu-source">
+        <input type="hidden" id="eu-user-id">
         <input type="hidden" id="eu-original-email">
         <div class="form-group">
           <label for="eu-name">Full Name</label>
@@ -448,7 +454,7 @@
         </div>
         <div class="form-group">
           <label for="eu-password">Password</label>
-          <input id="eu-password" type="text">
+          <input id="eu-password" type="text" placeholder="(leave blank to keep current)">
         </div>
         <div class="form-group">
           <label for="eu-role">Role</label>
@@ -508,34 +514,20 @@
 
     var el = function (id) { return document.getElementById(id); };
 
-    /* ── MOCK USERS (built-in accounts, not in localStorage) ── */
-    var MOCK_USERS = [
-      { id:'u1',  name:'Ahmed Nasser',      email:'student@miuegypt.edu.eg',      password:'student123', role:'student',          studentId:'2022-00001', faculty:'Engineering', source:'built-in' },
-      { id:'u2',  name:'Sara Mahmoud',      email:'manager2@miuegypt.edu.eg',     password:'manager123', role:'manager',          studentId:null, faculty:null, source:'built-in' },
-      { id:'u3',  name:'Omar Khaled',       email:'tech@miuegypt.edu.eg',         password:'tech123',    role:'technician',       studentId:null, faculty:null, source:'built-in' },
-      { id:'u4',  name:'Nour El-Din Fawzy', email:'lostandfound@miuegypt.edu.eg', password:'lf123',      role:'lost-found-staff', studentId:null, faculty:null, source:'built-in' },
-      { id:'u5',  name:'Admin User',        email:'admin@miuegypt.edu.eg',        password:'admin123',   role:'admin',            studentId:null, faculty:null, source:'built-in' },
-      { id:'u6',  name:'Ahmed Hassan',      email:'a.hassan@miu.edu.eg',          password:'staff123',   role:'staff',            studentId:null, faculty:null, source:'built-in' },
-      { id:'u7',  name:'Mohamed Salah',     email:'m.salah@miu.edu.eg',           password:'staff123',   role:'staff',            studentId:null, faculty:null, source:'built-in' },
-      { id:'u8',  name:'Khaled Ibrahim',    email:'k.ibrahim@miu.edu.eg',         password:'staff123',   role:'staff',            studentId:null, faculty:null, source:'built-in' },
-      { id:'u9',  name:'Manager One',       email:'manager@miuegypt.edu.eg',      password:'manager123', role:'manager',          studentId:null, faculty:null, source:'built-in' },
-      { id:'u10', name:'Layla Hassan',      email:'lf.staff1@miuegypt.edu.eg',    password:'lf2026',     role:'lost-found-staff', studentId:null, faculty:null, source:'built-in' },
-      { id:'u11', name:'Rania Mostafa',     email:'lf.staff2@miuegypt.edu.eg',    password:'lf2026',     role:'lost-found-staff', studentId:null, faculty:null, source:'built-in' },
-      { id:'u12', name:'Tarek Fathy',       email:'lf.staff3@miuegypt.edu.eg',    password:'lf2026',     role:'lost-found-staff', studentId:null, faculty:null, source:'built-in' },
-    ];
+    /* ── User data from database ── */
+    var _cachedUsers = null;
 
-    function getRegistered() {
-      try { var v = localStorage.getItem('campusone_registered_users'); return v ? JSON.parse(v) : []; } catch(e){ return []; }
-    }
-    function saveRegistered(arr) {
-      try { localStorage.setItem('campusone_registered_users', JSON.stringify(arr)); } catch(e) {}
+    function fetchUsers(callback) {
+      fetch('/includes/admin-users-handler.php')
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          if (data.success) { _cachedUsers = data.users; callback(data.users); }
+          else { console.error('Failed to load users'); callback([]); }
+        })
+        .catch(function() { console.error('Network error loading users'); callback(_cachedUsers || []); });
     }
     function getAllUsers() {
-      var reg = getRegistered().map(function(u){ return Object.assign({}, u, { source:'registered' }); });
-      // Merge: registered overrides built-in if same email
-      var regEmails = reg.map(function(u){ return u.email.toLowerCase(); });
-      var builtIn = MOCK_USERS.filter(function(u){ return regEmails.indexOf(u.email.toLowerCase()) === -1; });
-      return builtIn.concat(reg);
+      return _cachedUsers || [];
     }
 
     /* ── ADMIN STATS ── */
@@ -561,7 +553,7 @@
         return '<div class="stat-card '+d.cls+'"><div class="stat-card__icon">'+d.icon+'</div><div class="stat-card__value">'+d.val+'</div><div class="stat-card__label">'+d.label+'</div></div>';
       }).join('');
     }
-    renderAdminStats();
+    fetchUsers(function() { renderAdminStats(); });
 
     /* ── TAB SWITCHING ── */
     document.querySelectorAll('.maint-nav-tab[data-tab]').forEach(function(btn) {
@@ -631,7 +623,10 @@
     var userSearch = '', userRoleFilter = '';
 
     function renderUsers() {
-      var all = getAllUsers();
+      fetchUsers(function(users) { _renderUsersInner(users); renderAdminStats(); });
+    }
+    function _renderUsersInner(allUsers) {
+      var all = allUsers;
       var q = userSearch.toLowerCase();
       var filtered = all.filter(function(u){
         return (!q||(u.name+u.email).toLowerCase().indexOf(q)!==-1)&&
@@ -644,17 +639,17 @@
         var cls = roleChipClass[u.role] || '';
         var lbl = roleLabels[u.role] || u.role;
         var canEdit   = true;
-        var canDelete = u.source !== 'built-in';
+        var canDelete = true;
         return '<tr>'+
           '<td style="font-weight:600">'+u.name+'</td>'+
           '<td style="font-family:monospace;font-size:12px">'+u.email+'</td>'+
           '<td><span class="role-chip '+cls+'">'+lbl+'</span></td>'+
           '<td class="td-muted">'+(u.studentId||'—')+'</td>'+
           '<td class="td-muted">'+(u.faculty||'—')+'</td>'+
-          '<td><span style="font-size:11px;padding:2px 6px;border-radius:3px;background:'+(u.source==='built-in'?'#F3F4F6':'#DCFCE7')+';color:'+(u.source==='built-in'?'#6B7280':'#15803D')+'">'+u.source+'</span></td>'+
+          '<td><span style="font-size:11px;padding:2px 6px;border-radius:3px;background:'+(u.isActive?'#DCFCE7':'#FEE2E2')+';color:'+(u.isActive?'#15803D':'#B91C1C')+'">'+(u.isActive?'Active':'Inactive')+'</span></td>'+
           '<td><div class="user-action-row">'+
             (canEdit?'<button type="button" class="btn btn-outline btn-xs" data-edit="'+u.email+'">Edit</button>':'')+
-            (canDelete?'<button type="button" class="btn btn-xs" style="background:#FEE2E2;border:1px solid #FECACA;color:#B91C1C;" data-delete="'+u.email+'">Delete</button>':'')+
+            (canDelete?'<button type="button" class="btn btn-xs" style="background:#FEE2E2;border:1px solid #FECACA;color:#B91C1C;" data-delete="'+u.email+'" data-deleteid="'+u.id+'">Delete</button>':'')+
           '</div></td>'+
         '</tr>';
       }).join('');
@@ -665,12 +660,20 @@
       });
       tbody.querySelectorAll('[data-delete]').forEach(function(btn){
         btn.addEventListener('click', function(){
-          if (!confirm('Delete account for ' + btn.dataset.delete + '?')) return;
-          var reg = getRegistered().filter(function(u){ return u.email.toLowerCase() !== btn.dataset.delete.toLowerCase(); });
-          saveRegistered(reg);
-          showToast('Account deleted.', 'success');
-          renderUsers();
-          renderAdminStats();
+          var userEmail = btn.dataset.delete;
+          var userId = btn.dataset.deleteid;
+          if (!confirm('Delete account for ' + userEmail + '?')) return;
+          fetch('/includes/admin-users-handler.php', {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: parseInt(userId) })
+          })
+          .then(function(r) { return r.json(); })
+          .then(function(data) {
+            if (data.success) { showToast('Account deleted.', 'success'); renderUsers(); }
+            else { showToast(data.error || 'Failed to delete.', 'error'); }
+          })
+          .catch(function() { showToast('Network error.', 'error'); });
         });
       });
     }
@@ -796,37 +799,49 @@
 
       if (!valid) { msg.style.color='#B91C1C'; msg.textContent='Please fix the errors above.'; return; }
 
-      /* Duplicate email check */
-      var all = getAllUsers();
-      if (all.find(function(u){ return u.email.toLowerCase()===email; })) {
-        setFieldError('cu-email', 'An account with this email already exists.');
-        msg.style.color='#B91C1C'; msg.textContent='Email already in use.'; return;
-      }
 
-      /* Duplicate student ID check */
+      var submitBtn = el('cu-submit-btn');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Creating…';
+
+      var formData = new FormData();
+      formData.append('name', name);
+      formData.append('email', email);
+      formData.append('password', pass);
+      formData.append('role', role);
       if (role === 'student') {
-        var sid2 = (el('cu-studentid').value||'').trim();
-        if (all.find(function(u){ return u.studentId && u.studentId === sid2; })) {
-          setFieldError('cu-studentid', 'This Student ID is already registered.');
-          msg.style.color='#B91C1C'; msg.textContent='Student ID already in use.'; return;
-        }
+        formData.append('studentId', (el('cu-studentid').value||'').trim());
+        formData.append('faculty', el('cu-faculty').value);
       }
 
-      var newUser = {
-        id: 'u-' + Date.now(),
-        name: name, email: email, password: pass, role: role,
-        studentId: role==='student' ? (el('cu-studentid').value||'').trim() : null,
-        faculty:   role==='student' ? el('cu-faculty').value               : null
-      };
-      var reg = getRegistered();
-      reg.push(newUser);
-      saveRegistered(reg);
-      msg.style.color='#15803D'; msg.textContent='✓ Account created successfully!';
-      el('cu-name').value=''; el('cu-email').value=''; el('cu-password').value='';
-      el('cu-studentid').value=''; el('cu-faculty').value='';
-      clearFieldErrors();
-      renderUsers(); renderAdminStats();
-      setTimeout(function(){ msg.textContent=''; }, 4000);
+      fetch('/includes/admin-users-handler.php', { method: 'POST', body: formData })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Create Account';
+          if (data.success) {
+            msg.style.color='#15803D'; msg.textContent='✓ Account created successfully!';
+            el('cu-name').value=''; el('cu-email').value=''; el('cu-password').value='';
+            el('cu-studentid').value=''; el('cu-faculty').value='';
+            clearFieldErrors();
+            renderUsers();
+            setTimeout(function(){ msg.textContent=''; }, 4000);
+          } else if (data.errors) {
+            if (data.errors.name) setFieldError('cu-name', data.errors.name);
+            if (data.errors.email) setFieldError('cu-email', data.errors.email);
+            if (data.errors.password) setFieldError('cu-password', data.errors.password);
+            if (data.errors.studentId) setFieldError('cu-studentid', data.errors.studentId);
+            if (data.errors.faculty) setFieldError('cu-faculty', data.errors.faculty);
+            msg.style.color='#B91C1C'; msg.textContent='Please fix the errors above.';
+          } else {
+            msg.style.color='#B91C1C'; msg.textContent=data.error||'Failed to create account.';
+          }
+        })
+        .catch(function() {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Create Account';
+          msg.style.color='#B91C1C'; msg.textContent='Network error. Please try again.';
+        });
     });
 
     /* Edit modal */
@@ -834,11 +849,11 @@
       var all = getAllUsers();
       var user = all.find(function(u){ return u.email.toLowerCase()===email.toLowerCase(); });
       if (!user) return;
-      el('eu-source').value = user.source || 'registered';
+      el('eu-user-id').value = user.id;
       el('eu-original-email').value = user.email;
       el('eu-name').value = user.name || '';
       el('eu-email').value = user.email || '';
-      el('eu-password').value = user.password || '';
+      el('eu-password').value = '';  // Leave empty to keep current password
       el('eu-role').value = user.role || 'student';
       el('eu-faculty').value = user.faculty || '';
       el('eu-studentid').value = user.studentId || '';
@@ -847,32 +862,48 @@
     el('eu-cancel').addEventListener('click', function(){ el('edit-user-modal').style.display='none'; });
     el('edit-user-modal').addEventListener('click', function(e){ if(e.target===el('edit-user-modal')) el('edit-user-modal').style.display='none'; });
     el('eu-save').addEventListener('click', function(){
-      var origEmail = el('eu-original-email').value.toLowerCase();
-      var source    = el('eu-source').value;
+      var userId = el('eu-user-id').value;
       var updated = {
+        id: parseInt(userId),
         name: el('eu-name').value.trim(),
         email: el('eu-email').value.trim().toLowerCase(),
-        password: el('eu-password').value.trim(),
         role: el('eu-role').value,
         faculty: el('eu-faculty').value.trim() || null,
         studentId: el('eu-studentid').value.trim() || null
       };
-      if (!updated.name||!updated.email||!updated.password) { showToast('All fields are required.','error'); return; }
+      var pw = el('eu-password').value.trim();
+      if (pw) updated.password = pw;
+      if (!updated.name||!updated.email) { showToast('Name and email are required.','error'); return; }
 
-      var reg = getRegistered();
-      var idx = reg.findIndex(function(u){ return u.email.toLowerCase()===origEmail; });
-      if (source === 'built-in') {
-        /* Built-in: save an override to registered users */
-        var existing = reg.findIndex(function(u){ return u.email.toLowerCase()===origEmail; });
-        if (existing !== -1) { Object.assign(reg[existing], updated); }
-        else { reg.push(Object.assign({ id:'u-ovr-'+Date.now() }, updated)); }
-      } else {
-        if (idx !== -1) { Object.assign(reg[idx], updated); }
-      }
-      saveRegistered(reg);
-      el('edit-user-modal').style.display='none';
-      showToast('Account updated.','success');
-      renderUsers();
+      var saveBtn = el('eu-save');
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Saving\u2026';
+
+      fetch('/includes/admin-users-handler.php', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updated)
+      })
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Save Changes';
+        if (data.success) {
+          el('edit-user-modal').style.display='none';
+          showToast('Account updated.','success');
+          renderUsers();
+        } else if (data.errors) {
+          var msgs = Object.values(data.errors).join(' ');
+          showToast(msgs, 'error');
+        } else {
+          showToast(data.error || 'Failed to update.', 'error');
+        }
+      })
+      .catch(function() {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Save Changes';
+        showToast('Network error.', 'error');
+      });
     });
 
     /* Lazy render user table when tab opens */

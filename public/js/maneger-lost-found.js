@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
   var INVENTORY_KEY = 'campusone_lost_found_inventory';
   var CLAIMS_KEY = 'campusone_lost_found_claims';
   var toast = document.getElementById('toast');
@@ -193,7 +193,7 @@
   }
   function init() {
     var session = null;
-    try { session = JSON.parse(localStorage.getItem('campusone_session') || 'null'); } catch (error) {}
+    try { session = (window.CURRENT_USER || null); } catch (error) {}
     if (!session) { window.location.replace('login.php'); return; }
     if (['manager', 'lost-found-manager', 'supervisor', 'admin'].indexOf(session.role) === -1) { window.location.replace('home.php'); return; }
     configureNavigation(session);
@@ -210,8 +210,7 @@
     });
     document.addEventListener('click', function () { panel.classList.remove('is-open'); trigger.setAttribute('aria-expanded', 'false'); });
     document.getElementById('logout-btn').addEventListener('click', function () {
-      localStorage.removeItem('campusone_session');
-      window.location.replace('login.php');
+      fetch('/includes/logout-handler.php', { method: 'POST' }).then(function() { window.location.replace('/views/login.php'); }).catch(function() { window.location.replace('/views/login.php'); });
     });
     document.getElementById('refresh-btn').addEventListener('click', renderClaims);
     document.getElementById('manager-add-item-btn').addEventListener('click', function () {
