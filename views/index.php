@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -23,7 +23,7 @@
   <!-- ===== HEADER ===== -->
   <header class="site-header" id="site-header">
     <div class="container">
-      <a href="index.html" class="site-header__logo" aria-label="CampusOne home">
+      <a href="index.php" class="site-header__logo" aria-label="CampusOne home">
         <img src="../public/images/logo.png" alt="MIU logo" width="38" height="38">
         <div class="site-header__logo-text">
           <span class="logo-brand">CampusOne</span>
@@ -37,8 +37,8 @@
       </nav>
 
       <div class="site-header__actions">
-        <a href="login.html" class="btn-outline" id="header-login-btn">Log In</a>
-        <a href="register.html" class="btn-solid" id="header-register-btn">Get Started</a>
+        <a href="login.php" class="btn-outline" id="header-login-btn">Log In</a>
+        <a href="register.php" class="btn-solid" id="header-register-btn">Get Started</a>
       </div>
 
       <button id="menu-toggle" class="menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="header-nav" type="button">
@@ -79,11 +79,11 @@
           </p>
 
           <div class="hero__actions">
-            <a href="login.html" class="hero-btn-primary" id="hero-login-btn">
+            <a href="login.php" class="hero-btn-primary" id="hero-login-btn">
               Log in to get started
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
             </a>
-            <a href="register.html" class="hero-btn-ghost" id="hero-register-btn">Create an account</a>
+            <a href="register.php" class="hero-btn-ghost" id="hero-register-btn">Create an account</a>
           </div>
 
           <div class="hero__pills" aria-label="Key features">
@@ -173,7 +173,7 @@
               </div>
               <h3 class="fcard__title">Campus Map</h3>
               <p class="fcard__desc">Find any building, room or facility on the MIU campus. Search by name or browse floor plans.</p>
-              <a href="login.html" class="fcard__link" id="fcard-map-link">Explore the map →</a>
+              <a href="login.php" class="fcard__link" id="fcard-map-link">Explore the map →</a>
             </div>
           </article>
 
@@ -192,7 +192,7 @@
               </div>
               <h3 class="fcard__title">Emergency Map</h3>
               <p class="fcard__desc">Locate the nearest emergency exit, first-aid station, fire extinguisher and AED on campus.</p>
-              <a href="login.html" class="fcard__link" id="fcard-emergency-link">View emergency map →</a>
+              <a href="login.php" class="fcard__link" id="fcard-emergency-link">View emergency map →</a>
             </div>
           </article>
 
@@ -207,7 +207,7 @@
               </div>
               <h3 class="fcard__title">Maintenance Reports</h3>
               <p class="fcard__desc">Report a broken light or faulty equipment. Track the status of your request until it's resolved.</p>
-              <a href="login.html" class="fcard__link" id="fcard-maintenance-link">Report an issue →</a>
+              <a href="login.php" class="fcard__link" id="fcard-maintenance-link">Report an issue →</a>
             </div>
           </article>
 
@@ -222,7 +222,7 @@
               </div>
               <h3 class="fcard__title">AI Lost &amp; Found</h3>
               <p class="fcard__desc">Post a lost item or browse found ones. AI matching suggests the most likely connections.</p>
-              <a href="login.html" class="fcard__link" id="fcard-lostfound-link">Browse lost items →</a>
+              <a href="login.php" class="fcard__link" id="fcard-lostfound-link">Browse lost items →</a>
             </div>
           </article>
 
@@ -239,7 +239,7 @@
             <div class="section-label">Getting started</div>
             <h2 id="how-heading" class="section-title">Three steps to<br><span class="section-title-accent">use CampusOne</span></h2>
           </div>
-          <a href="register.html" class="btn-solid" id="how-register-btn">Create account</a>
+          <a href="register.php" class="btn-solid" id="how-register-btn">Create account</a>
         </div>
 
         <ol class="steps-list">
@@ -289,8 +289,8 @@
           <h2 id="cta-heading" class="cta-strip__heading">Join MIU students<br>on CampusOne</h2>
           <p class="cta-strip__sub">Log in with your MIU email to access all campus tools in one place.</p>
           <div class="cta-strip__actions">
-            <a href="login.html" class="hero-btn-primary" id="cta-login-btn">Log in now</a>
-            <a href="register.html" class="hero-btn-ghost" id="cta-register-btn">Create account</a>
+            <a href="login.php" class="hero-btn-primary" id="cta-login-btn">Log in now</a>
+            <a href="register.php" class="hero-btn-ghost" id="cta-register-btn">Create account</a>
           </div>
         </div>
       </div>

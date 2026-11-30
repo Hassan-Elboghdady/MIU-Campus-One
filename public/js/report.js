@@ -1,4 +1,4 @@
-/**
+﻿/**
  * report.js - Report an issue page logic
  */
 import { requireLogin, ROLE_HOME, renderFooter, validateRequired, showError, clearError } from './common.js';
@@ -6,7 +6,7 @@ import { renderNav } from './student-nav.js';
 import { BUILDINGS, createReport } from './reports-service.js';
 
 const user = requireLogin();
-if (user && user.role !== 'student') window.location.replace(ROLE_HOME[user.role] || 'login.html');
+if (user && user.role !== 'student') window.location.replace(ROLE_HOME[user.role] || 'login.php');
 
 const MAX_IMAGES = 3, MAX_FILE_BYTES = 5 * 1024 * 1024, MAX_DIM = 800;
 let selectedImages = [], formDirty = false, submitted = false;
@@ -149,7 +149,7 @@ function showSuccess(report) {
   const rId = typeof report === 'object' ? report.id : report;
   const idEl = el('success-report-id'), vb = el('success-view-btn'), sa = el('success-staff-assigned');
   if (idEl) idEl.textContent = rId;
-  if (vb) vb.href = `my-reports.html?id=${encodeURIComponent(rId)}`;
+  if (vb) vb.href = `my-reports.php?id=${encodeURIComponent(rId)}`;
   if (sa) sa.textContent = (typeof report === 'object' && report.assignedTo) ? `Dispatched to: ${report.assignedTo.name} (${report.assignedTo.role})` : 'Dispatched to Campus Maintenance Staff';
   const wrap = el('report-form-wrapper'), sc = el('report-success');
   if (wrap) { wrap.hidden = true; wrap.style.display = 'none'; }

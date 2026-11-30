@@ -1,4 +1,4 @@
-/**
+﻿/**
  * my-reports.js - My reports list and details view
  */
 import { requireLogin, ROLE_HOME, renderFooter } from './common.js';
@@ -7,7 +7,7 @@ import { getMyReports, getReportById, deleteReport } from './reports-service.js'
 
 const user = requireLogin();
 if (user && user.role !== 'student') {
-  window.location.replace(ROLE_HOME[user.role] || 'login.html');
+  window.location.replace(ROLE_HOME[user.role] || 'login.php');
 }
 
 let allReports = [], activeFilter = 'all', lastThumbFocus = null;
@@ -104,7 +104,7 @@ function renderListItem(r) {
     : '';
 
   div.innerHTML = `
-    <a href="my-reports.html?id=${encodeURIComponent(r.id)}" class="report-card" data-status="${esc(r.status)}" id="report-card-${esc(r.id)}">
+    <a href="my-reports.php?id=${encodeURIComponent(r.id)}" class="report-card" data-status="${esc(r.status)}" id="report-card-${esc(r.id)}">
       <div class="report-card__header">
         <span class="report-card__title">${esc(r.title)}</span>
         <div style="display:flex;align-items:center;gap:8px;">
@@ -153,7 +153,7 @@ function applyFilter(filter) {
         <div class="empty-state__icon">${ICONS.empty}</div>
         <p class="empty-state__title">${isAll ? 'No reports yet' : `No ${filter.replace('_', ' ')} reports`}</p>
         <p class="empty-state__text">${isAll ? 'You have not submitted any maintenance reports.' : 'You have no reports with this status.'}</p>
-        ${isAll ? '<a href="report.html" class="btn btn-primary" id="list-report-btn">Report an issue</a>' : ''}
+        ${isAll ? '<a href="report.php" class="btn btn-primary" id="list-report-btn">Report an issue</a>' : ''}
       </div>`;
     return;
   }
@@ -298,7 +298,7 @@ async function loadDetails(id) {
       <div class="error-state">
         <p class="error-state__title">Report not found</p>
         <p class="error-state__text">The report with ID "${esc(id)}" does not exist.</p>
-        <a href="my-reports.html" class="btn btn-primary">Back to my reports</a>
+        <a href="my-reports.php" class="btn btn-primary">Back to my reports</a>
       </div>`;
     return;
   }
@@ -311,7 +311,7 @@ async function loadDetails(id) {
   const detailDelBtn = container.querySelector('#detail-delete-btn');
   if (detailDelBtn) {
     detailDelBtn.addEventListener('click', () => {
-      openDeleteModal(report.id, () => window.location.replace('my-reports.html'));
+      openDeleteModal(report.id, () => window.location.replace('my-reports.php'));
     });
   }
 

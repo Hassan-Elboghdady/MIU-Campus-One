@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Redirecting… – CampusOne</title>
   <script>
-    var dest = 'manager-dashboard.html';
+    var dest = 'manager-dashboard.php';
     if (window.location.search) dest += window.location.search;
     window.location.replace(dest);
   </script>
 </head>
-<body><p>Redirecting to <a href="manager-dashboard.html">Manager Dashboard</a>…</p></body>
+<body><p>Redirecting to <a href="manager-dashboard.php">Manager Dashboard</a>…</p></body>
 </html>

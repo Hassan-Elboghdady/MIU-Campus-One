@@ -1,4 +1,4 @@
-/* back-button.js
+﻿/* back-button.js
    Adds a floating dashboard link for supported roles visiting other pages.
    Works on file:// (no ES modules, pure IIFE). */
 (function () {
@@ -13,8 +13,8 @@
   if (SKIP_ROLES[s.role]) return;
 
   var ROLE_HOME = {
-    'lost-found-staff': 'staff-lost-found.html',
-    admin:              'admin-panel.html'
+    'lost-found-staff': 'staff-lost-found.php',
+    admin:              'admin-panel.php'
   };
 
   var ROLE_LABEL = {
@@ -25,7 +25,7 @@
   var home = ROLE_HOME[s.role];
   if (!home) return;
 
-  var page = (window.location.pathname.split('/').pop()) || 'index.html';
+  var page = (window.location.pathname.split('/').pop()) || 'index.php';
   if (page === home) return;
 
   var btn = document.createElement('a');

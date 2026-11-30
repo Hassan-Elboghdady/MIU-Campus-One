@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -14,6 +14,55 @@
   <meta property="og:image" content="../public/images/logo.png">
   <link rel="stylesheet" href="../public/css/style.css">
   <link rel="stylesheet" href="../public/css/auth.css">
+  <style>
+    /* Password requirements checklist */
+    .pw-rules {
+      list-style: none;
+      padding: 0;
+      margin: 8px 0 0 0;
+      display: grid;
+      gap: 4px;
+      font-size: 12px;
+      color: var(--color-muted, #6b7280);
+    }
+    .pw-rules li {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: color .15s ease;
+    }
+    .pw-rules li.pass {
+      color: #15803D;
+    }
+    .pw-rules li.fail {
+      color: #B91C1C;
+    }
+    .pw-icon {
+      font-weight: 700;
+      font-size: 11px;
+      width: 14px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .pw-strength-bar {
+      height: 4px;
+      border-radius: 2px;
+      background: #e5e7eb;
+      margin-top: 8px;
+      overflow: hidden;
+    }
+    .pw-strength-fill {
+      height: 100%;
+      border-radius: 2px;
+      width: 0;
+      transition: width .25s ease, background .25s ease;
+    }
+    .pw-strength-label {
+      font-size: 11px;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+  </style>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -26,7 +75,7 @@
       <div class="auth-side__overlay"></div>
       <div class="auth-side__content">
 
-        <a href="index.html" class="auth-side__logo-link" aria-label="Go to CampusOne home">
+        <a href="index.php" class="auth-side__logo-link" aria-label="Go to CampusOne home">
           <img src="../public/images/logo.png" alt="Misr International University logo" width="48" height="48">
           <span class="auth-side__logo-name">CampusOne</span>
         </a>
@@ -76,7 +125,7 @@
       <div class="auth-card">
 
         <div class="auth-logo">
-          <a href="index.html" aria-label="Go to CampusOne home">
+          <a href="index.php" aria-label="Go to CampusOne home">
             <img src="../public/images/logo.png" alt="Misr International University logo" width="56" height="56">
           </a>
         </div>
@@ -190,6 +239,16 @@
               </button>
             </div>
             <span id="reg-password-error" class="form-error" role="alert"></span>
+            <!-- Password requirements checklist -->
+            <ul id="pw-rules" class="pw-rules" aria-label="Password requirements">
+              <li id="pw-len"><span class="pw-icon">&#10005;</span> At least 8 characters</li>
+              <li id="pw-upper"><span class="pw-icon">&#10005;</span> One uppercase letter (A-Z)</li>
+              <li id="pw-lower"><span class="pw-icon">&#10005;</span> One lowercase letter (a-z)</li>
+              <li id="pw-digit"><span class="pw-icon">&#10005;</span> One number (0-9)</li>
+              <li id="pw-special"><span class="pw-icon">&#10005;</span> One special character (!@#$%...)</li>
+            </ul>
+            <div class="pw-strength-bar"><div class="pw-strength-fill" id="pw-strength-fill"></div></div>
+            <div class="pw-strength-label" id="pw-strength-label"></div>
           </div>
 
           <!-- Confirm password -->
@@ -224,7 +283,7 @@
         </form>
 
         <div class="auth-back-link">
-          <a href="login.html" id="reg-to-login-link">Already have an account? Sign in</a>
+          <a href="login.php" id="reg-to-login-link">Already have an account? Sign in</a>
         </div>
 
       </div>
@@ -263,6 +322,52 @@
           if (eyeOff) eyeOff.classList.toggle('visually-hidden', !show);
         });
       }
+
+      /* ── Password strength rules ── */
+      var pwRules = [
+        { id: 'pw-len',     test: function(p){ return p.length >= 8; } },
+        { id: 'pw-upper',   test: function(p){ return /[A-Z]/.test(p); } },
+        { id: 'pw-lower',   test: function(p){ return /[a-z]/.test(p); } },
+        { id: 'pw-digit',   test: function(p){ return /[0-9]/.test(p); } },
+        { id: 'pw-special', test: function(p){ return /[^A-Za-z0-9]/.test(p); } }
+      ];
+
+      var strengthFill  = document.getElementById('pw-strength-fill');
+      var strengthLabel = document.getElementById('pw-strength-label');
+
+      function checkPasswordRules(pw) {
+        var passed = 0;
+        pwRules.forEach(function(rule) {
+          var el   = document.getElementById(rule.id);
+          var ok   = rule.test(pw);
+          var icon = el.querySelector('.pw-icon');
+          if (ok) {
+            el.classList.add('pass');
+            el.classList.remove('fail');
+            icon.innerHTML = '&#10003;';
+            passed++;
+          } else {
+            el.classList.remove('pass');
+            if (pw.length > 0) el.classList.add('fail');
+            else el.classList.remove('fail');
+            icon.innerHTML = '&#10005;';
+          }
+        });
+        /* Strength bar */
+        var pct = (passed / pwRules.length) * 100;
+        strengthFill.style.width = pct + '%';
+        if (passed <= 1)      { strengthFill.style.background = '#DC2626'; strengthLabel.textContent = pw.length ? 'Very weak' : ''; strengthLabel.style.color = '#DC2626'; }
+        else if (passed <= 2) { strengthFill.style.background = '#EA580C'; strengthLabel.textContent = 'Weak';        strengthLabel.style.color = '#EA580C'; }
+        else if (passed <= 3) { strengthFill.style.background = '#CA8A04'; strengthLabel.textContent = 'Fair';        strengthLabel.style.color = '#CA8A04'; }
+        else if (passed <= 4) { strengthFill.style.background = '#16A34A'; strengthLabel.textContent = 'Good';        strengthLabel.style.color = '#16A34A'; }
+        else                  { strengthFill.style.background = '#15803D'; strengthLabel.textContent = 'Strong';      strengthLabel.style.color = '#15803D'; }
+        return passed === pwRules.length;
+      }
+
+      passInput.addEventListener('input', function() {
+        checkPasswordRules(passInput.value);
+        clearErr(passInput, 'reg-password-error');
+      });
 
       function showErr(field, errId, msg) {
         field.classList.add('is-error');
@@ -315,8 +420,8 @@
                         showErr(idInput,       'reg-student-id-error', 'Enter your student ID as year-5 numbers (e.g. 2022-00001).'); hasError = true; }
         if (!faculty) { showErr(facultySelect, 'reg-faculty-error',    'Please select your faculty.');   hasError = true; }
         if (!pass)    { showErr(passInput,     'reg-password-error',   'Password is required.');         hasError = true; }
-        else if (pass.length < 8) {
-                        showErr(passInput,     'reg-password-error',   'Password must be at least 8 characters.'); hasError = true; }
+        else if (!checkPasswordRules(pass)) {
+                        showErr(passInput,     'reg-password-error',   'Password does not meet all requirements above.'); hasError = true; }
         if (!confirm) { showErr(confirmInput,  'reg-confirm-error',    'Please confirm your password.'); hasError = true; }
         else if (pass !== confirm) {
                         showErr(confirmInput,  'reg-confirm-error',    'Passwords do not match.');       hasError = true; }
@@ -360,7 +465,7 @@
           }
 
           // Redirect to student home
-          window.location.replace('home.html');
+          window.location.replace('home.php');
         }, 300);
       });
     });

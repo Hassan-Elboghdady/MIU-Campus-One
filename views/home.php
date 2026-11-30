@@ -26,7 +26,7 @@
   <header class="app-header" id="app-header">
     <div class="container">
 
-      <a href="home.html" class="app-header__logo" aria-label="Go to CampusOne home">
+      <a href="home.php" class="app-header__logo" aria-label="Go to CampusOne home">
         <img src="../public/images/logo.png" alt="Misr International University logo" width="36" height="36">
         <div class="app-header__logo-text">
           <span class="app-header__logo-abbr">MIU</span>
@@ -37,11 +37,11 @@
       </a>
 
       <nav class="app-nav" id="app-nav" aria-label="Main navigation">
-        <a href="map.html" class="app-nav__link" id="nav-map">Campus Map</a>
-        <a href="emergency.html" class="app-nav__link" id="nav-emergency">Emergency Map</a>
-        <a href="my-reports.html" class="app-nav__link" id="nav-maintenance">My Reports</a>
-        <a href="lost-and-found.html" class="app-nav__link" id="nav-lostfound">Lost &amp; Found</a>
-        <a href="report.html" class="app-nav__link app-nav__report-link" id="nav-report">Report an Issue</a>
+        <a href="map.php" class="app-nav__link" id="nav-map">Campus Map</a>
+        <a href="emergency.php" class="app-nav__link" id="nav-emergency">Emergency Map</a>
+        <a href="my-reports.php" class="app-nav__link" id="nav-maintenance">My Reports</a>
+        <a href="lost-and-found.php" class="app-nav__link" id="nav-lostfound">Lost &amp; Found</a>
+        <a href="report.php" class="app-nav__link app-nav__report-link" id="nav-report">Report an Issue</a>
       </nav>
 
       <div class="app-header__actions">
@@ -77,7 +77,7 @@
           </button>
           <div class="dropdown__panel" id="profile-panel" role="menu" aria-labelledby="profile-trigger">
             <div class="dropdown__header" id="nav-user-email">Loading…</div>
-            <a href="profile.html" class="dropdown__item" role="menuitem" id="nav-profile-link">
+            <a href="profile.php" class="dropdown__item" role="menuitem" id="nav-profile-link">
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75"
                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="8" cy="6" r="3" />
@@ -85,7 +85,7 @@
               </svg>
               Profile
             </a>
-            <a href="my-reports.html" class="dropdown__item" role="menuitem" id="nav-reports-link">
+            <a href="my-reports.php" class="dropdown__item" role="menuitem" id="nav-reports-link">
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75"
                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect x="3" y="2" width="10" height="12" rx="1" />
@@ -120,7 +120,7 @@
       </div>
     </div>
 
-    <a href="emergency.html" class="emergency-btn" id="emergency-btn" aria-label="Emergency map">
+    <a href="emergency.php" class="emergency-btn" id="emergency-btn" aria-label="Emergency map">
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75"
         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M8 1.5L1 14.5h14L8 1.5z" />
@@ -157,7 +157,7 @@
               Everything you need for a better day at MIU, in one place.
             </p>
 
-            <form class="portal-search" id="portal-search-form" action="map.html" method="get" role="search">
+            <form class="portal-search" id="portal-search-form" action="map.php" method="get" role="search">
               <span class="portal-search__icon" aria-hidden="true">
                 <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"
                   stroke-linecap="round" stroke-linejoin="round">
@@ -174,9 +174,9 @@
             <div class="portal-suggestions">
               <span class="portal-suggestions__label">Looking for:</span>
               <div class="portal-suggestions__chips">
-                <a href="map.html?q=Library" class="suggestion-chip" id="chip-library">Library</a>
-                <a href="map.html?q=Student+Affairs" class="suggestion-chip" id="chip-sa">Student Affairs</a>
-                <a href="map.html?q=Cafeteria" class="suggestion-chip" id="chip-caf">Cafeteria</a>
+                <a href="map.php?q=Library" class="suggestion-chip" id="chip-library">Library</a>
+                <a href="map.php?q=Student+Affairs" class="suggestion-chip" id="chip-sa">Student Affairs</a>
+                <a href="map.php?q=Cafeteria" class="suggestion-chip" id="chip-caf">Cafeteria</a>
               </div>
             </div>
           </div>
@@ -223,7 +223,7 @@
             <span class="essentials-header__caption">Four essentials. One connected campus.</span>
           </div>
           <div class="essentials-header__right">
-            <a href="my-reports.html" class="essentials-view-reports" id="view-my-reports-link">
+            <a href="my-reports.php" class="essentials-view-reports" id="view-my-reports-link">
               View my reports
               <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"
                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -236,7 +236,7 @@
         <div class="essentials-grid essentials-grid--four">
 
           <!-- Campus Map -->
-          <a href="map.html" class="essential-card" id="essential-map">
+          <a href="map.php" class="essential-card" id="essential-map">
             <span class="essential-card__icon" aria-hidden="true">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
                 stroke-linecap="round" stroke-linejoin="round">
@@ -253,7 +253,7 @@
           </a>
 
           <!-- Emergency Map -->
-          <a href="emergency.html" class="essential-card" id="essential-emergency">
+          <a href="emergency.php" class="essential-card" id="essential-emergency">
             <span class="essential-card__icon" aria-hidden="true">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
                 stroke-linecap="round" stroke-linejoin="round">
@@ -272,7 +272,7 @@
 
 
           <!-- AI Lost & Found -->
-          <a href="lost-and-found.html" class="essential-card" id="essential-lost-found">
+          <a href="lost-and-found.php" class="essential-card" id="essential-lost-found">
             <span class="essential-card__icon" aria-hidden="true">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
                 stroke-linecap="round" stroke-linejoin="round">
@@ -292,7 +292,7 @@
           </a>
 
           <!-- Report an Issue (5th card) -->
-          <a href="report.html" class="essential-card" id="essential-report">
+          <a href="report.php" class="essential-card" id="essential-report">
             <span class="essential-card__icon" aria-hidden="true">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
                 stroke-linecap="round" stroke-linejoin="round">
@@ -344,11 +344,11 @@
         </div>
       </div>
       <nav class="app-footer__links" aria-label="Footer navigation">
-        <a href="home.html">Home</a>
-        <a href="map.html">Campus Map</a>
-        <a href="report.html">Report Issue</a>
-        <a href="lost-and-found.html">Lost &amp; Found</a>
-        <a href="profile.html">Profile</a>
+        <a href="home.php">Home</a>
+        <a href="map.php">Campus Map</a>
+        <a href="report.php">Report Issue</a>
+        <a href="lost-and-found.php">Lost &amp; Found</a>
+        <a href="profile.php">Profile</a>
       </nav>
       <span class="app-footer__copy">© 2026 Misr International University</span>
     </div>
@@ -359,10 +359,10 @@
     (function () {
       var s = null;
       try { s = JSON.parse(localStorage.getItem('campusone_session')); } catch (e) { }
-      if (!s) { window.location.replace('login.html'); return; }
+      if (!s) { window.location.replace('login.php'); return; }
 
       /* Role guard: non-students (except admin) go to their own dashboard */
-      var ROLE_HOME_MAP = { supervisor:'manager-dashboard.html', manager:'manager-dashboard.html', technician:'staff-dashboard.html', staff:'staff-dashboard.html', 'lost-found-staff':'staff-lost-found.html', 'lost-found-manager':'maneger-lost-found.html' };
+      var ROLE_HOME_MAP = { supervisor:'manager-dashboard.php', manager:'manager-dashboard.php', technician:'staff-dashboard.php', staff:'staff-dashboard.php', 'lost-found-staff':'staff-lost-found.php', 'lost-found-manager':'maneger-lost-found.php' };
       if (s.role && ROLE_HOME_MAP[s.role]) { window.location.replace(ROLE_HOME_MAP[s.role]); return; }
 
       var el = function (id) { return document.getElementById(id); };
@@ -397,7 +397,7 @@
       });
 
       var lb = el('logout-btn');
-      if (lb) lb.addEventListener('click', function () { localStorage.removeItem('campusone_session'); window.location.replace('login.html'); });
+      if (lb) lb.addEventListener('click', function () { localStorage.removeItem('campusone_session'); window.location.replace('login.php'); });
 
       var tog = el('app-menu-toggle'), nav = el('app-nav');
       if (tog && nav) tog.addEventListener('click', function () { tog.setAttribute('aria-expanded', String(nav.classList.toggle('is-open'))); });

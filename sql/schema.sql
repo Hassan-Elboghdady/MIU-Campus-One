@@ -1,0 +1,221 @@
+-- 1. USERS
+
+CREATE TABLE IF NOT EXISTS users (
+    id              SERIAL PRIMARY KEY,
+    name            VARCHAR(100) NOT NULL,
+    email           VARCHAR(150) NOT NULL UNIQUE,
+    password        VARCHAR(255) NOT NULL,  -- bcrypt hash
+    role            VARCHAR(30) NOT NULL DEFAULT 'student'
+                    CHECK (role IN ('student','staff','technician','manager',
+                                    'lost-found-staff','lost-found-manager','admin')),
+    student_id      VARCHAR(20) DEFAULT NULL,
+    faculty         VARCHAR(100) DEFAULT NULL,
+    avatar_url      VARCHAR(500) DEFAULT NULL,
+    is_active       BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 2. PASSWORD RESET TOKENS
+
+CREATE TABLE IF NOT EXISTS password_resets (
+    id              SERIAL PRIMARY KEY,
+    user_id         INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    token           VARCHAR(64) NOT NULL UNIQUE,
+    expires_at      TIMESTAMP NOT NULL,
+    used            BOOLEAN DEFAULT FALSE,
+    created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 3. MAINTENANCE REPORTS
+
+CREATE TABLE IF NOT EXISTS reports (
+    id              SERIAL PRIMARY KEY,
+    ticket_id       VARCHAR(20) NOT NULL UNIQUE,  -- RPT-2026-0001
+    student_id      INT NOT NULL REFERENCES users(id),
+    title           VARCHAR(200) NOT NULL,
+    description     TEXT NOT NULL,
+    category        VARCHAR(30) NOT NULL
+                    CHECK (category IN ('electrical','plumbing','hvac','structural',
+                                        'cleaning','furniture','network','other')),
+    priority        VARCHAR(10) NOT NULL DEFAULT 'medium'
+                    CHECK (priority IN ('low','medium','high','urgent')),
+    status          VARCHAR(20) NOT NULL DEFAULT 'submitted'
+                    CHECK (status IN ('submitted','assigned','in_progress','on_hold',
+                                      'resolved','closed','rejected')),
+    building        VARCHAR(100) NOT NULL,
+    floor_number    VARCHAR(10) DEFAULT NULL,
+    room_number     VARCHAR(20) DEFAULT NULL,
+    created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    resolved_at     TIMESTAMP DEFAULT NULL
+);
+
+-- 4. REPORT PHOTOS
+
+CREATE TABLE IF NOT EXISTS report_photos (
+    id              SERIAL PRIMARY KEY,
+    report_id       INT NOT NULL REFERENCES reports(id) ON DELETE CASCADE,
+    url             VARCHAR(500) NOT NULL,
+    created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+
+-- 5. REPORT COMMENTS
+
+CREATE TABLE IF NOT EXISTS report_comments (
+    id              SERIAL PRIMARY KEY,
+    report_id       INT NOT NULL REFERENCES reports(id) ON DELETE CASCADE,
+    user_id         INT NOT NULL REFERENCES users(id),
+    message         TEXT NOT NULL,
+    created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 6. MAINTENANCE TASKS
+
+CREATE TABLE IF NOT EXISTS tasks (
+    id              SERIAL PRIMARY KEY,
+    report_id       INT NOT NULL REFERENCES reports(id),
+    assigned_to     INT DEFAULT NULL REFERENCES users(id),
+    assigned_by     INT DEFAULT NULL REFERENCES users(id),
+    status          VARCHAR(20) NOT NULL DEFAULT 'pending'
+                    CHECK (status IN ('pending','in_progress','on_hold','resolved','cancelled')),
+    priority        VARCHAR(10) NOT NULL DEFAULT 'medium'
+                    CHECK (priority IN ('low','medium','high','urgent')),
+    notes           TEXT DEFAULT NULL,
+    estimated_hours DECIMAL(5,1) DEFAULT NULL,
+    created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    completed_at    TIMESTAMP DEFAULT NULL
+);
+
+
+-- 7. TASK ACTIVITY LOG (Audit Trail)
+
+CREATE TABLE IF NOT EXISTS task_activity_log (
+    id              SERIAL PRIMARY KEY,
+    task_id         INT NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
+    user_id         INT NOT NULL REFERENCES users(id),
+    action          VARCHAR(50) NOT NULL,     -- 'status_change', 'reassigned', 'comment', etc.
+    old_value       VARCHAR(100) DEFAULT NULL,
+    new_value       VARCHAR(100) DEFAULT NULL,
+    comment         TEXT DEFAULT NULL,
+    created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+
+-- 8. CHANGE REQUESTS (Technician → Manager)
+
+CREATE TABLE IF NOT EXISTS change_requests (
+    id              SERIAL PRIMARY KEY,
+    task_id         INT NOT NULL REFERENCES tasks(id),
+    requested_by    INT NOT NULL REFERENCES users(id),
+    type            VARCHAR(20) NOT NULL
+                    CHECK (type IN ('parts','reassign','extension','other')),
+    description     TEXT NOT NULL,
+    status          VARCHAR(20) NOT NULL DEFAULT 'pending'
+                    CHECK (status IN ('pending','approved','rejected')),
+    reviewed_by     INT DEFAULT NULL REFERENCES users(id),
+    reviewed_at     TIMESTAMP DEFAULT NULL,
+    created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+
+-- 9. LOST & FOUND ITEMS
+
+CREATE TABLE IF NOT EXISTS lf_items (
+    id              SERIAL PRIMARY KEY,
+    submitted_by    INT NOT NULL REFERENCES users(id),
+    title           VARCHAR(200) NOT NULL,
+    description     TEXT NOT NULL,
+    category        VARCHAR(30) NOT NULL
+                    CHECK (category IN ('electronics','clothing','documents','keys',
+                                        'bags','accessories','books','other')),
+    building        VARCHAR(100) NOT NULL,
+    floor_number    VARCHAR(10) DEFAULT NULL,
+    room_number     VARCHAR(20) DEFAULT NULL,
+    status          VARCHAR(20) NOT NULL DEFAULT 'pending'
+                    CHECK (status IN ('pending','approved','rejected','claimed','handed_over','expired')),
+    moderated_by    INT DEFAULT NULL REFERENCES users(id),
+    moderated_at    TIMESTAMP DEFAULT NULL,
+    created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+
+-- 10. L&F ITEM PHOTOS
+
+CREATE TABLE IF NOT EXISTS lf_item_photos (
+    id              SERIAL PRIMARY KEY,
+    item_id         INT NOT NULL REFERENCES lf_items(id) ON DELETE CASCADE,
+    url             VARCHAR(500) NOT NULL
+);
+
+
+-- 11. L&F CLAIMS
+
+CREATE TABLE IF NOT EXISTS lf_claims (
+    id              SERIAL PRIMARY KEY,
+    item_id         INT NOT NULL REFERENCES lf_items(id),
+    claimant_id     INT NOT NULL REFERENCES users(id),
+    proof           TEXT NOT NULL,
+    status          VARCHAR(20) NOT NULL DEFAULT 'pending'
+                    CHECK (status IN ('pending','approved','rejected')),
+    pickup_code     VARCHAR(10) DEFAULT NULL,
+    reviewed_by     INT DEFAULT NULL REFERENCES users(id),
+    reviewed_at     TIMESTAMP DEFAULT NULL,
+    created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+
+-- 12. NOTIFICATIONS
+
+CREATE TABLE IF NOT EXISTS notifications (
+    id              SERIAL PRIMARY KEY,
+    user_id         INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    title           VARCHAR(200) NOT NULL,
+    message         TEXT NOT NULL,
+    type            VARCHAR(50) NOT NULL,   -- 'report_update', 'task_assigned', 'claim_approved', etc.
+    is_read         BOOLEAN DEFAULT FALSE,
+    link            VARCHAR(300) DEFAULT NULL,
+    created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+
+-- 13. CAMPUS BUILDINGS (for map)
+
+CREATE TABLE IF NOT EXISTS buildings (
+    id              SERIAL PRIMARY KEY,
+    name            VARCHAR(100) NOT NULL,
+    code            VARCHAR(10) NOT NULL UNIQUE,
+    type            VARCHAR(20) NOT NULL
+                    CHECK (type IN ('academic','admin','service','sports','parking','gate')),
+    lat             DECIMAL(10,7) NOT NULL,
+    lng             DECIMAL(10,7) NOT NULL,
+    description     TEXT DEFAULT NULL,
+    floor_count     INT DEFAULT 1
+);
+
+
+-- 14. EMERGENCY CONTACTS
+
+CREATE TABLE IF NOT EXISTS emergency_contacts (
+    id              SERIAL PRIMARY KEY,
+    name            VARCHAR(100) NOT NULL,
+    role            VARCHAR(100) NOT NULL,
+    phone           VARCHAR(30) NOT NULL,
+    building_id     INT DEFAULT NULL REFERENCES buildings(id),
+    is_active       BOOLEAN DEFAULT TRUE
+);
+
+
+-- INDEXES (for performance)
+
+CREATE INDEX IF NOT EXISTS idx_reports_student    ON reports(student_id);
+CREATE INDEX IF NOT EXISTS idx_reports_status     ON reports(status);
+CREATE INDEX IF NOT EXISTS idx_reports_created    ON reports(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_tasks_assignee     ON tasks(assigned_to);
+CREATE INDEX IF NOT EXISTS idx_tasks_status       ON tasks(status);
+CREATE INDEX IF NOT EXISTS idx_lf_items_status    ON lf_items(status);
+CREATE INDEX IF NOT EXISTS idx_lf_claims_item     ON lf_claims(item_id);
+CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id, is_read);

@@ -1,4 +1,4 @@
-(function () {
+﻿(function () {
   var REPORTS_KEY = 'campusone_lost_found_reports';
   var INVENTORY_KEY = 'campusone_lost_found_inventory';
   var CLAIMS_KEY = 'campusone_lost_found_claims';
@@ -75,7 +75,7 @@
   }
   function init() {
     try { currentUser = JSON.parse(localStorage.getItem('campusone_session') || 'null'); } catch (error) { currentUser = null; }
-    if (!currentUser || ['admin', 'lost-found-staff'].indexOf(currentUser.role) === -1) { window.location.replace('login.html'); return; }
+    if (!currentUser || ['admin', 'lost-found-staff'].indexOf(currentUser.role) === -1) { window.location.replace('login.php'); return; }
     document.getElementById('nav-user-name').textContent = currentUser.name || ''; document.getElementById('nav-user-email').textContent = currentUser.email || '';
     var seed = read(INVENTORY_KEY, null);
     if (seed === null) write(INVENTORY_KEY, [{id:'inventory-1',name:'Blue backpack found near Library',type:'found',category:'Bag',location:'Central Library',date:'2026-10-16',details:'Navy blue with silver zipper pull and a small front pocket.',approvalStatus:'approved'},{id:'inventory-2',name:'Silver watch handed to security',type:'found',category:'Other',location:'Main Building security',date:'2026-10-15',details:'Silver band with a dark face.',approvalStatus:'approved'}]);
@@ -102,7 +102,7 @@
       if (write(CLAIMS_KEY, claims)) { renderClaims(); showToast('Claim status updated.'); }
     });
     document.getElementById('profile-trigger').addEventListener('click', function () { var panel = document.getElementById('profile-panel'), open = panel.classList.toggle('is-open'); this.setAttribute('aria-expanded', String(open)); });
-    document.getElementById('logout-btn').addEventListener('click', function () { localStorage.removeItem('campusone_session'); window.location.replace('login.html'); });
+    document.getElementById('logout-btn').addEventListener('click', function () { localStorage.removeItem('campusone_session'); window.location.replace('login.php'); });
   }
   window.addEventListener('storage', function (event) {
     if (event.key === INVENTORY_KEY) renderInventory();

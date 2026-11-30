@@ -1,4 +1,4 @@
-/* nav-switcher.js
+﻿/* nav-switcher.js
    Dynamically rewrites <nav class="app-nav"> (header) AND
    <nav class="app-footer__links"> (footer) based on the signed-in user's role.
    Admin is left unchanged. Works on file:// — pure IIFE, no ES modules.
@@ -14,57 +14,57 @@
     manager: {
       badge: { text: 'Manager', cls: 'role-badge--manager' },
       links: [
-        { href: 'manager-dashboard.html', label: 'Overview',      activeOn: ['manager-dashboard.html'] },
-        { href: 'maintenance-team.html',  label: 'Team',          activeOn: ['maintenance-team.html']  },
-        { href: 'map.html',               label: 'Campus Map',    activeOn: ['map.html']               },
-        { href: 'emergency.html',         label: 'Emergency Map', activeOn: ['emergency.html']         }
+        { href: 'manager-dashboard.php', label: 'Overview',      activeOn: ['manager-dashboard.php'] },
+        { href: 'maintenance-team.php',  label: 'Team',          activeOn: ['maintenance-team.php']  },
+        { href: 'map.php',               label: 'Campus Map',    activeOn: ['map.php']               },
+        { href: 'emergency.php',         label: 'Emergency Map', activeOn: ['emergency.php']         }
       ]
     },
     supervisor: {
       badge: { text: 'Manager', cls: 'role-badge--manager' },
       links: [
-        { href: 'manager-dashboard.html', label: 'Overview',      activeOn: ['manager-dashboard.html'] },
-        { href: 'maintenance-team.html',  label: 'Team',          activeOn: ['maintenance-team.html']  },
-        { href: 'map.html',               label: 'Campus Map',    activeOn: ['map.html']               },
-        { href: 'emergency.html',         label: 'Emergency Map', activeOn: ['emergency.html']         }
+        { href: 'manager-dashboard.php', label: 'Overview',      activeOn: ['manager-dashboard.php'] },
+        { href: 'maintenance-team.php',  label: 'Team',          activeOn: ['maintenance-team.php']  },
+        { href: 'map.php',               label: 'Campus Map',    activeOn: ['map.php']               },
+        { href: 'emergency.php',         label: 'Emergency Map', activeOn: ['emergency.php']         }
       ]
     },
     staff: {
       badge: { text: 'Staff', cls: 'role-badge--staff' },
       links: [
-        { href: 'staff-dashboard.html',   label: 'Dashboard',     activeOn: ['staff-dashboard.html']              },
-        { href: 'my-tasks.html',          label: 'My Tasks',      activeOn: ['my-tasks.html','task-details.html'] },
-        { href: 'map.html',               label: 'Campus Map',    activeOn: ['map.html']                          },
-        { href: 'emergency.html',         label: 'Emergency Map', activeOn: ['emergency.html']                    }
+        { href: 'staff-dashboard.php',   label: 'Dashboard',     activeOn: ['staff-dashboard.php']              },
+        { href: 'my-tasks.php',          label: 'My Tasks',      activeOn: ['my-tasks.php','task-details.php'] },
+        { href: 'map.php',               label: 'Campus Map',    activeOn: ['map.php']                          },
+        { href: 'emergency.php',         label: 'Emergency Map', activeOn: ['emergency.php']                    }
       ]
     },
     technician: {
       badge: { text: 'Staff', cls: 'role-badge--staff' },
       links: [
-        { href: 'staff-dashboard.html',   label: 'Dashboard',     activeOn: ['staff-dashboard.html']              },
-        { href: 'my-tasks.html',          label: 'My Tasks',      activeOn: ['my-tasks.html','task-details.html'] },
-        { href: 'map.html',               label: 'Campus Map',    activeOn: ['map.html']                          },
-        { href: 'emergency.html',         label: 'Emergency Map', activeOn: ['emergency.html']                    }
+        { href: 'staff-dashboard.php',   label: 'Dashboard',     activeOn: ['staff-dashboard.php']              },
+        { href: 'my-tasks.php',          label: 'My Tasks',      activeOn: ['my-tasks.php','task-details.php'] },
+        { href: 'map.php',               label: 'Campus Map',    activeOn: ['map.php']                          },
+        { href: 'emergency.php',         label: 'Emergency Map', activeOn: ['emergency.php']                    }
       ]
     },
     'lost-found-staff': {
       badge: { text: 'L&F Staff', cls: 'role-badge--lf' },
       links: [
-        { href: 'staff-lost-found.html',  label: 'L&F Dashboard', activeOn: ['staff-lost-found.html'] },
-        { href: 'lost-and-found.html',    label: 'Lost & Found',  activeOn: ['lost-and-found.html']   },
-        { href: 'map.html',               label: 'Campus Map',    activeOn: ['map.html']              },
-        { href: 'emergency.html',         label: 'Emergency Map', activeOn: ['emergency.html']        }
+        { href: 'staff-lost-found.php',  label: 'L&F Dashboard', activeOn: ['staff-lost-found.php'] },
+        { href: 'lost-and-found.php',    label: 'Lost & Found',  activeOn: ['lost-and-found.php']   },
+        { href: 'map.php',               label: 'Campus Map',    activeOn: ['map.php']              },
+        { href: 'emergency.php',         label: 'Emergency Map', activeOn: ['emergency.php']        }
       ]
     },
     student: {
       badge: null,
       links: [
-        { href: 'home.html',           label: 'Home',          activeOn: ['home.html','index.html'] },
-        { href: 'report.html',         label: 'Report Issue',  activeOn: ['report.html']            },
-        { href: 'my-reports.html',     label: 'My Reports',    activeOn: ['my-reports.html']        },
-        { href: 'lost-and-found.html', label: 'Lost & Found',  activeOn: ['lost-and-found.html']    },
-        { href: 'map.html',            label: 'Campus Map',    activeOn: ['map.html']               },
-        { href: 'emergency.html',      label: 'Emergency Map', activeOn: ['emergency.html']         }
+        { href: 'home.php',           label: 'Home',          activeOn: ['home.php','index.php'] },
+        { href: 'report.php',         label: 'Report Issue',  activeOn: ['report.php']            },
+        { href: 'my-reports.php',     label: 'My Reports',    activeOn: ['my-reports.php']        },
+        { href: 'lost-and-found.php', label: 'Lost & Found',  activeOn: ['lost-and-found.php']    },
+        { href: 'map.php',            label: 'Campus Map',    activeOn: ['map.php']               },
+        { href: 'emergency.php',      label: 'Emergency Map', activeOn: ['emergency.php']         }
       ]
     }
   };
@@ -82,7 +82,7 @@
   var def = NAV_SETS[role];
   if (!def) return;
 
-  var page = (window.location.pathname.split('/').pop()) || 'index.html';
+  var page = (window.location.pathname.split('/').pop()) || 'index.php';
 
   function buildLinks(forFooter) {
     return def.links.map(function (lnk) {

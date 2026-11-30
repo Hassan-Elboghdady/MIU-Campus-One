@@ -15,10 +15,10 @@
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <!-- ===== HEADER (same as home.html) ===== -->
+  <!-- ===== HEADER (same as home.php) ===== -->
   <header class="app-header" id="app-header">
     <div class="container">
-      <a href="home.html" class="app-header__logo" aria-label="Go to CampusOne home">
+      <a href="home.php" class="app-header__logo" aria-label="Go to CampusOne home">
         <img src="../public/images/logo.png" alt="Misr International University logo" width="36" height="36">
         <div class="app-header__logo-text">
           <span class="app-header__logo-abbr">MIU</span>
@@ -30,11 +30,11 @@
 
       <nav class="app-nav" id="app-nav" aria-label="Main navigation">
         <!-- links rewritten by JS based on role -->
-        <a href="map.html"            class="app-nav__link" id="nav-link-1">Campus Map</a>
-        <a href="emergency.html"      class="app-nav__link" id="nav-link-2">Emergency Map</a>
-        <a href="my-reports.html"     class="app-nav__link" id="nav-link-3">My Reports</a>
-        <a href="lost-and-found.html" class="app-nav__link" id="nav-link-4">Lost &amp; Found</a>
-        <a href="report.html"         class="app-nav__link app-nav__report-link" id="nav-link-5">Report an Issue</a>
+        <a href="map.php"            class="app-nav__link" id="nav-link-1">Campus Map</a>
+        <a href="emergency.php"      class="app-nav__link" id="nav-link-2">Emergency Map</a>
+        <a href="my-reports.php"     class="app-nav__link" id="nav-link-3">My Reports</a>
+        <a href="lost-and-found.php" class="app-nav__link" id="nav-link-4">Lost &amp; Found</a>
+        <a href="report.php"         class="app-nav__link app-nav__report-link" id="nav-link-5">Report an Issue</a>
       </nav>
 
       <div class="app-header__actions">
@@ -62,11 +62,11 @@
           </button>
           <div class="dropdown__panel" id="profile-panel" role="menu">
             <div class="dropdown__header" id="nav-user-email"></div>
-            <a href="profile.html" class="dropdown__item" aria-current="page" role="menuitem" id="nav-profile-link">
+            <a href="profile.php" class="dropdown__item" aria-current="page" role="menuitem" id="nav-profile-link">
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="6" r="3"/><path d="M2 14c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg>
               Profile
             </a>
-            <a href="my-reports.html" class="dropdown__item" role="menuitem" id="nav-reports-link">
+            <a href="my-reports.php" class="dropdown__item" role="menuitem" id="nav-reports-link">
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect x="3" y="2" width="10" height="12" rx="1"/><line x1="6" y1="5" x2="10" y2="5"/><line x1="6" y1="8" x2="10" y2="8"/><line x1="6" y1="11" x2="8" y2="11"/>
               </svg>
@@ -90,7 +90,7 @@
       </div>
     </div>
 
-    <a href="emergency.html" class="emergency-btn" id="emergency-btn" aria-label="Emergency map">
+    <a href="emergency.php" class="emergency-btn" id="emergency-btn" aria-label="Emergency map">
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M8 1.5L1 14.5h14L8 1.5z"/><line x1="8" y1="7" x2="8" y2="10"/><circle cx="8" cy="12" r=".6" fill="currentColor" stroke="none"/>
       </svg>
@@ -254,11 +254,11 @@
         </div>
       </div>
       <nav class="app-footer__links" aria-label="Footer navigation">
-        <a href="home.html">Home</a>
-        <a href="map.html">Campus Map</a>
-        <a href="report.html">Report Issue</a>
-        <a href="lost-and-found.html">Lost &amp; Found</a>
-        <a href="profile.html">Profile</a>
+        <a href="home.php">Home</a>
+        <a href="map.php">Campus Map</a>
+        <a href="report.php">Report Issue</a>
+        <a href="lost-and-found.php">Lost &amp; Found</a>
+        <a href="profile.php">Profile</a>
       </nav>
       <span class="app-footer__copy">© 2026 Misr International University</span>
     </div>
@@ -271,7 +271,7 @@
       var session = null;
       try { session = JSON.parse(localStorage.getItem('campusone_session')); } catch (e) {}
 
-      if (!session) { window.location.replace('login.html'); return; }
+      if (!session) { window.location.replace('login.php'); return; }
 
       var el = function (id) { return document.getElementById(id); };
       var initials = (session.name || '?').trim().split(/\s+/).map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase();
@@ -288,15 +288,15 @@
       if (isStaff) {
         // Logo → supervisor dashboard
         var logo = document.querySelector('.app-header__logo');
-        if (logo) logo.href = 'manager-dashboard.html';
+        if (logo) logo.href = 'manager-dashboard.php';
 
         // Nav links → staff section
         var staffLinks = [
-          { id: 'nav-link-1', href: 'manager-dashboard.html', label: 'Dashboard' },
-          { id: 'nav-link-2', href: 'maintenance-team.html',     label: 'Team'      },
-          { id: 'nav-link-3', href: 'my-tasks.html',             label: 'My Tasks'  },
-          { id: 'nav-link-4', href: 'map.html',                  label: 'Campus Map'},
-          { id: 'nav-link-5', href: 'profile.html',              label: 'Profile'   },
+          { id: 'nav-link-1', href: 'manager-dashboard.php', label: 'Dashboard' },
+          { id: 'nav-link-2', href: 'maintenance-team.php',     label: 'Team'      },
+          { id: 'nav-link-3', href: 'my-tasks.php',             label: 'My Tasks'  },
+          { id: 'nav-link-4', href: 'map.php',                  label: 'Campus Map'},
+          { id: 'nav-link-5', href: 'profile.php',              label: 'Profile'   },
         ];
 
         staffLinks.forEach(function (cfg) {
@@ -305,13 +305,13 @@
           a.href = cfg.href;
           a.textContent = cfg.label;
           a.classList.remove('app-nav__report-link');
-          if (cfg.href === 'profile.html') a.setAttribute('aria-current', 'page');
+          if (cfg.href === 'profile.php') a.setAttribute('aria-current', 'page');
         });
 
         // Dropdown: replace "My Reports" with "Dashboard"
         var reportsLink = el('nav-reports-link');
         if (reportsLink) {
-          reportsLink.href = 'manager-dashboard.html';
+          reportsLink.href = 'manager-dashboard.php';
           reportsLink.querySelector('svg').outerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>';
           reportsLink.childNodes[reportsLink.childNodes.length - 1].textContent = ' Dashboard';
         }
@@ -356,7 +356,7 @@
       });
 
       // ── Logout ─────────────────────────────────────────────────────────
-      function doLogout() { localStorage.removeItem('campusone_session'); window.location.replace('login.html'); }
+      function doLogout() { localStorage.removeItem('campusone_session'); window.location.replace('login.php'); }
       if (el('logout-btn'))      el('logout-btn').addEventListener('click', doLogout);
       if (el('logout-page-btn')) el('logout-page-btn').addEventListener('click', doLogout);
 

@@ -1,5 +1,5 @@
 ﻿/**
- * profile.js - Profile page logic for profile.html
+ * profile.js - Profile page logic for profile.php
  */
 
 import {
@@ -35,15 +35,15 @@ document.addEventListener('DOMContentLoaded', () => {
 // --------------------------------------------------------------------------
 const ROLE_MENU = {
   'student':          [
-    { label: 'Home',         href: 'home.html' },
-    { label: 'Map',          href: 'map.html' },
+    { label: 'Home',         href: 'home.php' },
+    { label: 'Map',          href: 'map.php' },
     { label: 'Reports',      href: 'reports.html' },
     { label: 'Lost & Found', href: 'lost-found.html' },
   ],
   'supervisor':       [{ label: 'Dashboard', href: 'staff.html' }, { label: 'Team', href: 'team.html' }],
   'technician':       [{ label: 'My tasks', href: 'maintenance.html' }],
-  'lost-found-staff': [{ label: 'Lost & Found manager', href: 'staff-lost-found.html' }],
-  'admin':            [{ label: 'Dashboard', href: 'manager-dashboard.html' }, { label: 'Campus Map', href: 'map.html' }, { label: 'Team', href: 'maintenance-team.html' }, { label: 'My Tasks', href: 'my-tasks.html' }],
+  'lost-found-staff': [{ label: 'Lost & Found manager', href: 'staff-lost-found.php' }],
+  'admin':            [{ label: 'Dashboard', href: 'manager-dashboard.php' }, { label: 'Campus Map', href: 'map.php' }, { label: 'Team', href: 'maintenance-team.php' }, { label: 'My Tasks', href: 'my-tasks.php' }],
 };
 
 function renderNav(user) {
@@ -249,7 +249,7 @@ function initLogout() {
     btn.addEventListener('click', (e) => {
       e.preventDefault();
       clearSession();
-      window.location.replace('login.html');
+      window.location.replace('login.php');
     });
   });
 }

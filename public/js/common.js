@@ -1,4 +1,4 @@
-/**
+﻿/**
  * common.js - Shared utilities for CampusOne
  *
  * WARNING: This auth is NOT real security.
@@ -47,14 +47,14 @@ export const MOCK_USERS = [
 // Role-to-page redirect map
 // --------------------------------------------------------------------------
 export const ROLE_HOME = Object.freeze({
-  'student':          'home.html',
-  'supervisor':       'manager-dashboard.html',
-  'manager':          'manager-dashboard.html',
-  'technician':       'staff-dashboard.html',
-  'staff':            'staff-dashboard.html',
-  'lost-found-staff': 'staff-lost-found.html',
-  'admin':            'admin-panel.html',
-  'lost-found-manager': 'maneger-lost-found.html',
+  'student':          'home.php',
+  'supervisor':       'manager-dashboard.php',
+  'manager':          'manager-dashboard.php',
+  'technician':       'staff-dashboard.php',
+  'staff':            'staff-dashboard.php',
+  'lost-found-staff': 'staff-lost-found.php',
+  'admin':            'admin-panel.php',
+  'lost-found-manager': 'maneger-lost-found.php',
 });
 
 // --------------------------------------------------------------------------
@@ -77,7 +77,7 @@ export function clearSession()   { storage.remove(SESSION_KEY); }
 
 export function requireLogin() {
   const user = getUser();
-  if (!user) window.location.replace('login.html');
+  if (!user) window.location.replace('login.php');
   return user;
 }
 
@@ -145,8 +145,8 @@ export function renderFooter() {
         <div>
           <p class="footer-section-title">Navigate</p>
           <nav class="footer-links" aria-label="Footer navigation">
-            <a href="index.html">Home</a>
-            <a href="login.html">Login</a>
+            <a href="index.php">Home</a>
+            <a href="login.php">Login</a>
           </nav>
         </div>
         <div>

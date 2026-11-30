@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -14,13 +14,13 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="app-header">
     <div class="container">
-      <a href="staff-lost-found.html" class="app-header__logo" aria-label="Lost and Found staff home">
+      <a href="staff-lost-found.php" class="app-header__logo" aria-label="Lost and Found staff home">
         <img src="../public/images/logo.png" alt="MIU logo" width="36" height="36">
         <div class="app-header__logo-text"><span class="app-header__logo-abbr">MIU</span><span class="app-header__logo-sub">Misr International University</span></div>
         <span class="app-header__logo-divider" aria-hidden="true"></span><span class="app-header__logo-brand">CampusOne</span>
       </a>
       <nav class="app-nav" aria-label="Main navigation">
-        <a href="staff-lost-found.html" class="app-nav__link" aria-current="page">Lost &amp; Found</a>
+        <a href="staff-lost-found.php" class="app-nav__link" aria-current="page">Lost &amp; Found</a>
 
 
       </nav>
@@ -88,10 +88,10 @@
         <span class="app-footer__brand-uni">Misr International University</span>
       </div>
       <nav class="app-footer__links" aria-label="Footer navigation">
-        <a href="staff-lost-found.html">L&amp;F Dashboard</a>
-        <a href="lost-and-found.html">Lost &amp; Found</a>
-        <a href="map.html">Campus Map</a>
-        <a href="emergency.html">Emergency Map</a>
+        <a href="staff-lost-found.php">L&amp;F Dashboard</a>
+        <a href="lost-and-found.php">Lost &amp; Found</a>
+        <a href="map.php">Campus Map</a>
+        <a href="emergency.php">Emergency Map</a>
       </nav>
       <span class="app-footer__copy">© 2026 Misr International University</span>
     </div>
@@ -103,9 +103,9 @@
       /* ─ Auth guard: only lost-found-staff may enter ─ */
       var s = null;
       try { s = JSON.parse(localStorage.getItem('campusone_session')); } catch (e) {}
-      if (!s) { window.location.replace('login.html'); return; }
-      var ROLE_HOME = { student:'home.html', supervisor:'manager-dashboard.html', manager:'manager-dashboard.html', technician:'staff-dashboard.html', staff:'staff-dashboard.html', 'lost-found-manager':'maneger-lost-found.html' };
-      if (s.role !== 'lost-found-staff' && s.role !== 'admin') { window.location.replace(ROLE_HOME[s.role] || 'login.html'); return; }
+      if (!s) { window.location.replace('login.php'); return; }
+      var ROLE_HOME = { student:'home.php', supervisor:'manager-dashboard.php', manager:'manager-dashboard.php', technician:'staff-dashboard.php', staff:'staff-dashboard.php', 'lost-found-manager':'maneger-lost-found.php' };
+      if (s.role !== 'lost-found-staff' && s.role !== 'admin') { window.location.replace(ROLE_HOME[s.role] || 'login.php'); return; }
 
       /* ─ Populate header ─ */
       var el = function (id) { return document.getElementById(id); };

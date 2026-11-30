@@ -24,7 +24,7 @@
     <div class="auth-side">
       <img src="../public/images/campus_hero.png" alt="" class="auth-side__img">
       <div class="auth-side__content">
-        <a href="index.html" class="auth-side__logo" aria-label="Go to CampusOne home">
+        <a href="index.php" class="auth-side__logo" aria-label="Go to CampusOne home">
           <img src="../public/images/logo.png" alt="" width="44" height="44">
           <span style="font-weight:800;font-size:20px;color:#fff;">CampusOne</span>
         </a>
@@ -38,7 +38,7 @@
       <div class="auth-card">
 
         <div class="auth-logo">
-          <a href="index.html" aria-label="Go to CampusOne home">
+          <a href="index.php" aria-label="Go to CampusOne home">
             <img src="../public/images/logo.png" alt="Misr International University logo" width="56" height="56">
           </a>
         </div>
@@ -98,7 +98,7 @@
               <input type="checkbox" id="login-remember" name="remember" class="form-checkbox">
               <span>Remember me</span>
             </label>
-            <a href="forgot-password.html" id="forgot-password-link">Forgot password?</a>
+            <a href="forgot-password.php" id="forgot-password-link">Forgot password?</a>
           </div>
 
           <button type="submit" id="login-submit" class="btn btn-primary btn-lg">Login</button>
@@ -106,7 +106,7 @@
         </form>
 
         <div class="auth-links" style="justify-content:center;margin-block-start:var(--space-5);">
-          <a href="index.html" id="back-to-home-link">
+          <a href="index.php" id="back-to-home-link">
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline;vertical-align:middle;">
               <polyline points="9,2 4,7 9,12"/>
             </svg>
@@ -115,7 +115,7 @@
         </div>
 
         <div class="auth-back-link">
-          <a href="register.html" id="go-to-register-link">New student? Create an account</a>
+          <a href="register.php" id="go-to-register-link">New student? Create an account</a>
         </div>
 
         <div id="dev-hint" class="dev-hint" aria-label="Developer test accounts">
@@ -155,14 +155,14 @@
         { id:'u12', name:'Tarek Fathy',      email:'lf.staff3@miuegypt.edu.eg',     password:'lf2026',     role:'lost-found-staff', studentId:null, faculty:null },
       ];
       var ROLE_HOME = {
-        student:           'home.html',
-        supervisor:        'manager-dashboard.html',
-        technician:        'staff-dashboard.html',
-        'lost-found-staff':'staff-lost-found.html',
-        admin:             'admin-panel.html',
-        staff:             'staff-dashboard.html',
-        manager:           'manager-dashboard.html',
-        'lost-found-manager': 'maneger-lost-found.html'
+        student:           'home.php',
+        supervisor:        'manager-dashboard.php',
+        technician:        'staff-dashboard.php',
+        'lost-found-staff':'staff-lost-found.php',
+        admin:             'admin-panel.php',
+        staff:             'staff-dashboard.php',
+        manager:           'manager-dashboard.php',
+        'lost-found-manager': 'maneger-lost-found.php'
       };
 
       function findUser(email, password) {
@@ -277,7 +277,7 @@
             } catch (err) {}
 
             // Redirect to role home
-            window.location.replace(ROLE_HOME[user.role] || 'home.html');
+            window.location.replace(ROLE_HOME[user.role] || 'home.php');
           }, 300);
         });
       }

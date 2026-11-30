@@ -1,5 +1,5 @@
-/**
- * forgot-password.js - Forgot password logic for forgot-password.html
+﻿/**
+ * forgot-password.js - Forgot password logic for forgot-password.php
  *
  * Step 1: Email field - shows a generic confirmation that does not
  *         reveal whether the email exists in the system.

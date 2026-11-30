@@ -1,4 +1,4 @@
-/**
+﻿/**
  * home.js - Student home page logic
  */
 import { requireLogin, ROLE_HOME, renderFooter, clearSession } from './common.js';
@@ -7,7 +7,7 @@ import { getMyReports } from './reports-service.js';
 
 const user = requireLogin();
 if (user && user.role !== 'student') {
-  window.location.replace(ROLE_HOME[user.role] || 'login.html');
+  window.location.replace(ROLE_HOME[user.role] || 'login.php');
 }
 
 function formatDate(iso) {
@@ -66,7 +66,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (logoutBtn) {
     logoutBtn.addEventListener('click', () => {
       clearSession();
-      window.location.replace('login.html');
+      window.location.replace('login.php');
     });
   }
 
