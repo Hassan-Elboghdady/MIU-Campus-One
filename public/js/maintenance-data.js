@@ -1,4 +1,4 @@
-/* ==========================================================================
+﻿/* ==========================================================================
    maintenance-data.js – Shared mock data & helpers for all maintenance pages.
 
    MOCK DATA ONLY – replace with real backend calls before production.
@@ -427,14 +427,14 @@ function showToast(message, type) {
    Centralised role → home page map (used by all guards below)
    -------------------------------------------------------------------------- */
 var ROLE_HOME_MAP = {
-  student:           'home.html',
-  supervisor:        'manager-dashboard.html',
-  manager:           'manager-dashboard.html',
-  technician:        'staff-dashboard.html',
-  staff:             'staff-dashboard.html',
-  admin:             'admin-panel.html',
-  'lost-found-staff':'staff-lost-found.html',
-  'lost-found-manager':'maneger-lost-found.html'
+  student:           'home.php',
+  supervisor:        'manager-dashboard.php',
+  manager:           'manager-dashboard.php',
+  technician:        'staff-dashboard.php',
+  staff:             'staff-dashboard.php',
+  admin:             'admin-panel.php',
+  'lost-found-staff':'staff-lost-found.php',
+  'lost-found-manager':'maneger-lost-found.php'
 };
 
 /* --------------------------------------------------------------------------
@@ -446,9 +446,9 @@ var ROLE_HOME_MAP = {
 function roleRedirect(allowedRoles) {
   var s = null;
   try { s = JSON.parse(localStorage.getItem('campusone_session')); } catch (e) {}
-  if (!s) { window.location.replace('login.html'); return null; }
+  if (!s) { window.location.replace('login.php'); return null; }
   if (allowedRoles && allowedRoles.indexOf(s.role) === -1) {
-    window.location.replace(ROLE_HOME_MAP[s.role] || 'home.html');
+    window.location.replace(ROLE_HOME_MAP[s.role] || 'home.php');
     return null;
   }
   return s;
@@ -463,18 +463,18 @@ function initMaintNav(allowedRoles) {
   /* 1 – Must be logged in */
   var s = null;
   try { s = JSON.parse(localStorage.getItem('campusone_session')); } catch (e) {}
-  if (!s) { window.location.replace('login.html'); return null; }
+  if (!s) { window.location.replace('login.php'); return null; }
 
   /* 2 – Must be any kind of staff (not a plain student) */
   var ALL_STAFF = ['supervisor', 'manager', 'admin', 'staff', 'technician'];
   if (ALL_STAFF.indexOf(s.role) === -1) {
-    window.location.replace('home.html');
+    window.location.replace('home.php');
     return null;
   }
 
   /* 3 – Page-level restriction (e.g. supervisor-only pages). Admin bypasses all. */
   if (allowedRoles && s.role !== 'admin' && allowedRoles.indexOf(s.role) === -1) {
-    window.location.replace(ROLE_HOME_MAP[s.role] || 'home.html');
+    window.location.replace(ROLE_HOME_MAP[s.role] || 'home.php');
     return null;
   }
 
@@ -502,7 +502,7 @@ function initMaintNav(allowedRoles) {
   });
 
   var lb = el('logout-btn');
-  if (lb) lb.addEventListener('click', function () { localStorage.removeItem('campusone_session'); window.location.replace('login.html'); });
+  if (lb) lb.addEventListener('click', function () { localStorage.removeItem('campusone_session'); window.location.replace('login.php'); });
 
   var tog = el('app-menu-toggle'), nav = el('app-nav');
   if (tog && nav) tog.addEventListener('click', function () { tog.setAttribute('aria-expanded', String(nav.classList.toggle('is-open'))); });

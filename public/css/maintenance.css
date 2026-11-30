@@ -1,10 +1,10 @@
-/* ==========================================================================
+﻿/* ==========================================================================
    CampusOne – maintenance.css
    Styles for all four maintenance pages:
-     · supervisor-dashboard.html  (page 15)
-     · maintenance-team.html      (page 16)
-     · my-tasks.html              (page 17)
-     · task-details.html          (page 18)
+     · supervisor-dashboard.php  (page 15)
+     · maintenance-team.php      (page 16)
+     · my-tasks.php              (page 17)
+     · task-details.php          (page 18)
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
@@ -320,7 +320,7 @@
 .maint-status-chip--on_hold     { background-color: var(--color-maint-onhold-bg);     color: var(--color-maint-onhold);     border-color: var(--color-maint-onhold-border); }
 
 /* --------------------------------------------------------------------------
-   Availability chip  (maintenance-team.html)
+   Availability chip  (maintenance-team.php)
    -------------------------------------------------------------------------- */
 .avail-chip {
   display: inline-flex;
@@ -509,7 +509,7 @@
 }
 
 /* --------------------------------------------------------------------------
-   Maintenance team grid  (maintenance-team.html)
+   Maintenance team grid  (maintenance-team.php)
    -------------------------------------------------------------------------- */
 .team-controls {
   display: flex;
@@ -654,7 +654,7 @@
 }
 
 /* --------------------------------------------------------------------------
-   Task filter bar  (my-tasks.html)
+   Task filter bar  (my-tasks.php)
    -------------------------------------------------------------------------- */
 .tasks-filter-bar {
   display: flex;
@@ -710,7 +710,7 @@
 }
 
 /* --------------------------------------------------------------------------
-   Task list cards  (my-tasks.html)
+   Task list cards  (my-tasks.php)
    -------------------------------------------------------------------------- */
 .tasks-list {
   display: flex;

@@ -1,5 +1,5 @@
-/**
- * login.js - Login page logic for login.html
+﻿/**
+ * login.js - Login page logic for login.php
  */
 
 import {
@@ -116,7 +116,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try { localStorage.removeItem('campusone_remembered_email'); } catch { /* ignore */ }
       }
 
-      window.location.replace(ROLE_HOME[user.role] || 'home.html');
+      window.location.replace(ROLE_HOME[user.role] || 'home.php');
     }, 300);
   });
 

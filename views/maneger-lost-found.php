@@ -14,18 +14,18 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="app-header">
     <div class="container">
-      <a href="manager-dashboard.html" class="app-header__logo" aria-label="Go to Manager Dashboard">
+      <a href="manager-dashboard.php" class="app-header__logo" aria-label="Go to Manager Dashboard">
         <img src="../public/images/logo.png" alt="MIU logo" width="36" height="36">
         <div class="app-header__logo-text"><span class="app-header__logo-abbr">MIU</span><span class="app-header__logo-sub">Misr International University</span></div>
         <span class="app-header__logo-divider" aria-hidden="true"></span><span class="app-header__logo-brand">CampusOne</span>
       </a>
       <nav class="app-nav" aria-label="Main navigation">
-        <a href="manager-dashboard.html" class="app-nav__link">Overview</a>
-        <a href="maneger-lost-found.html" class="app-nav__link" aria-current="page">Lost &amp; Found</a>
-        <a href="maintenance-team.html" class="app-nav__link">Team</a>
-        <a href="manager-dashboard.html" class="app-nav__link">All Tasks</a>
-        <a href="map.html" class="app-nav__link">Campus Map</a>
-        <a href="emergency.html" class="app-nav__link">Emergency Map</a>
+        <a href="manager-dashboard.php" class="app-nav__link">Overview</a>
+        <a href="maneger-lost-found.php" class="app-nav__link" aria-current="page">Lost &amp; Found</a>
+        <a href="maintenance-team.php" class="app-nav__link">Team</a>
+        <a href="manager-dashboard.php" class="app-nav__link">All Tasks</a>
+        <a href="map.php" class="app-nav__link">Campus Map</a>
+        <a href="emergency.php" class="app-nav__link">Emergency Map</a>
       </nav>
       <div class="app-header__actions">
         <span class="role-badge role-badge--manager" id="nav-role-badge">Manager</span>
@@ -37,7 +37,7 @@
           </button>
           <div class="dropdown__panel" id="profile-panel" role="menu">
             <div class="dropdown__header" id="nav-user-email"></div>
-            <a href="profile.html" class="dropdown__item" role="menuitem"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="6" r="3"/><path d="M2 14c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg> Profile</a>
+            <a href="profile.php" class="dropdown__item" role="menuitem"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="6" r="3"/><path d="M2 14c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg> Profile</a>
             <button type="button" class="dropdown__item dropdown__item--danger" id="logout-btn" role="menuitem">Log out</button>
           </div>
         </div>

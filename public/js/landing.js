@@ -1,5 +1,5 @@
-/**
- * landing.js - Script for index.html
+﻿/**
+ * landing.js - Script for index.php
  */
 
 import { ROLE_HOME, getUser, renderFooter, initPublicMenuToggle } from './common.js';
@@ -20,11 +20,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function updateAuthLinks() {
     const user = getUser();
-    const home = user ? (ROLE_HOME[user.role] || 'home.html') : null;
+    const home = user ? (ROLE_HOME[user.role] || 'home.php') : null;
 
     homeLinks.forEach((link) => {
       if (!link) return;
-      link.href = home || 'login.html';
+      link.href = home || 'login.php';
       if (home) link.textContent = 'Go to Home';
     });
     registerLinks.forEach((link) => {

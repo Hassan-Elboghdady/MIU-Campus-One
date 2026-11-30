@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -20,7 +20,7 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="app-header" id="app-header">
     <div class="container">
-      <a href="home.html" class="app-header__logo" aria-label="Go to CampusOne home">
+      <a href="home.php" class="app-header__logo" aria-label="Go to CampusOne home">
         <img src="../public/images/logo.png" alt="MIU logo" width="36" height="36">
         <div class="app-header__logo-text">
           <span class="app-header__logo-abbr">MIU</span>
@@ -30,11 +30,11 @@
         <span class="app-header__logo-brand">CampusOne</span>
       </a>
       <nav class="app-nav" id="app-nav" aria-label="Main navigation">
-        <a href="map.html"        class="app-nav__link" id="nav-map">Campus Map</a>
-        <a href="emergency.html"  class="app-nav__link" id="nav-emergency">Emergency Map</a>
-        <a href="my-reports.html" class="app-nav__link" id="nav-maintenance" aria-current="page">My Reports</a>
-        <a href="lost-and-found.html" class="app-nav__link" id="nav-lostfound">Lost &amp; Found</a>
-        <a href="report.html"     class="app-nav__link" id="nav-report">Report an Issue</a>
+        <a href="map.php"        class="app-nav__link" id="nav-map">Campus Map</a>
+        <a href="emergency.php"  class="app-nav__link" id="nav-emergency">Emergency Map</a>
+        <a href="my-reports.php" class="app-nav__link" id="nav-maintenance" aria-current="page">My Reports</a>
+        <a href="lost-and-found.php" class="app-nav__link" id="nav-lostfound">Lost &amp; Found</a>
+        <a href="report.php"     class="app-nav__link" id="nav-report">Report an Issue</a>
       </nav>
       <div class="app-header__actions">
         <div class="dropdown" id="notif-dropdown">
@@ -51,8 +51,8 @@
           </button>
           <div class="dropdown__panel" id="profile-panel" role="menu">
             <div class="dropdown__header" id="nav-user-email"></div>
-            <a href="profile.html" class="dropdown__item" role="menuitem"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="6" r="3"/><path d="M2 14c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg> Profile</a>
-            <a href="my-reports.html" class="dropdown__item" role="menuitem"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="2" width="10" height="12" rx="1"/><line x1="6" y1="5" x2="10" y2="5"/><line x1="6" y1="8" x2="10" y2="8"/><line x1="6" y1="11" x2="8" y2="11"/></svg> My Reports</a>
+            <a href="profile.php" class="dropdown__item" role="menuitem"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="6" r="3"/><path d="M2 14c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg> Profile</a>
+            <a href="my-reports.php" class="dropdown__item" role="menuitem"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="2" width="10" height="12" rx="1"/><line x1="6" y1="5" x2="10" y2="5"/><line x1="6" y1="8" x2="10" y2="8"/><line x1="6" y1="11" x2="8" y2="11"/></svg> My Reports</a>
             <div class="dropdown__divider" role="separator"></div>
             <button type="button" class="dropdown__item dropdown__item--danger" id="logout-btn" role="menuitem"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3H3a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h4"/><polyline points="11,11 14,8 11,5"/><line x1="7" y1="8" x2="14" y2="8"/></svg> Log out</button>
           </div>
@@ -62,7 +62,7 @@
         </button>
       </div>
     </div>
-    <a href="emergency.html" class="emergency-btn" id="emergency-btn" aria-label="Emergency map">
+    <a href="emergency.php" class="emergency-btn" id="emergency-btn" aria-label="Emergency map">
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.5L1 14.5h14L8 1.5z"/><line x1="8" y1="7" x2="8" y2="10"/><circle cx="8" cy="12" r=".6" fill="currentColor" stroke="none"/></svg>
       <span class="emergency-label">Emergency</span>
     </a>
@@ -77,7 +77,7 @@
             <h1 class="page-title">My reports</h1>
             <p class="page-subtitle">Track and view the progress of maintenance problems you have reported across campus.</p>
           </div>
-          <a href="report.html" class="btn btn-primary" id="list-report-btn">
+          <a href="report.php" class="btn btn-primary" id="list-report-btn">
             <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
               <line x1="8" y1="3" x2="8" y2="13"/>
               <line x1="3" y1="8" x2="13" y2="8"/>
@@ -98,7 +98,7 @@
       <!-- Details view -->
       <div id="details-view" hidden>
         <div class="page-title-block details-title-block">
-          <a href="my-reports.html" class="back-link" id="back-to-list-link">
+          <a href="my-reports.php" class="back-link" id="back-to-list-link">
             <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
               <path d="M11 4L5 9l6 5"/>
             </svg>
@@ -121,11 +121,11 @@
         </div>
       </div>
       <nav class="app-footer__links" aria-label="Footer navigation">
-        <a href="home.html">Home</a>
-        <a href="map.html">Campus Map</a>
-        <a href="report.html">Report Issue</a>
-        <a href="lost-and-found.html">Lost &amp; Found</a>
-        <a href="profile.html">Profile</a>
+        <a href="home.php">Home</a>
+        <a href="map.php">Campus Map</a>
+        <a href="report.php">Report Issue</a>
+        <a href="lost-and-found.php">Lost &amp; Found</a>
+        <a href="profile.php">Profile</a>
       </nav>
       <span class="app-footer__copy">© 2026 Misr International University</span>
     </div>
@@ -177,8 +177,8 @@
   <script>
     (function () {
       var s = null; try { s = JSON.parse(localStorage.getItem('campusone_session')); } catch (e) {}
-      if (!s) { window.location.replace('login.html'); return; }
-      var _RHM = { supervisor:'manager-dashboard.html', manager:'manager-dashboard.html', technician:'staff-dashboard.html', staff:'staff-dashboard.html', 'lost-found-staff':'staff-lost-found.html', 'lost-found-manager':'maneger-lost-found.html' };
+      if (!s) { window.location.replace('login.php'); return; }
+      var _RHM = { supervisor:'manager-dashboard.php', manager:'manager-dashboard.php', technician:'staff-dashboard.php', staff:'staff-dashboard.php', 'lost-found-staff':'staff-lost-found.php', 'lost-found-manager':'maneger-lost-found.php' };
       if (s.role && _RHM[s.role]) { window.location.replace(_RHM[s.role]); return; }
 
       var el = function (id) { return document.getElementById(id); };
@@ -206,7 +206,7 @@
       });
 
       var lb = el('logout-btn');
-      if (lb) lb.addEventListener('click', function () { localStorage.removeItem('campusone_session'); window.location.replace('login.html'); });
+      if (lb) lb.addEventListener('click', function () { localStorage.removeItem('campusone_session'); window.location.replace('login.php'); });
 
       var tog = el('app-menu-toggle'), nav = el('app-nav');
       if (tog && nav) tog.addEventListener('click', function () { tog.setAttribute('aria-expanded', String(nav.classList.toggle('is-open'))); });
@@ -249,7 +249,7 @@
             var all = (JSON.parse(localStorage.getItem('campusone_reports')) || []).filter(function (r) { return r.id !== rId && r.taskId !== rId; });
             localStorage.setItem('campusone_reports', JSON.stringify(all));
           } catch(e) {}
-          id ? window.location.replace('my-reports.html') : window.location.reload();
+          id ? window.location.replace('my-reports.php') : window.location.reload();
         });
 
         if (id && detailsCont) {
@@ -274,14 +274,14 @@
             document.querySelectorAll('.filter-btn').forEach(function (btn) { btn.classList.toggle('is-active', btn.dataset.filter === f); btn.setAttribute('aria-pressed', String(btn.dataset.filter === f)); });
             var list = f === 'all' ? myReports : myReports.filter(function (r) { return (r.status || 'submitted').toLowerCase().replace(/\s+/g, '_') === f; });
             if (!list.length) {
-              listCont.innerHTML = '<div class="empty-state"><div class="empty-state__icon"><svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="6" width="32" height="36" rx="2"/><line x1="16" y1="18" x2="32" y2="18"/><line x1="16" y1="24" x2="32" y2="24"/><line x1="16" y1="30" x2="24" y2="30"/></svg></div><p class="empty-state__title">' + (f === 'all' ? 'No reports yet' : 'No ' + f.replace('_',' ') + ' reports') + '</p><p class="empty-state__text">' + (f === 'all' ? 'You have not submitted any maintenance reports.' : 'You have no reports with this status.') + '</p>' + (f === 'all' ? '<a href="report.html" class="btn btn-primary">Report an issue</a>' : '') + '</div>';
+              listCont.innerHTML = '<div class="empty-state"><div class="empty-state__icon"><svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="6" width="32" height="36" rx="2"/><line x1="16" y1="18" x2="32" y2="18"/><line x1="16" y1="24" x2="32" y2="24"/><line x1="16" y1="30" x2="24" y2="30"/></svg></div><p class="empty-state__title">' + (f === 'all' ? 'No reports yet' : 'No ' + f.replace('_',' ') + ' reports') + '</p><p class="empty-state__text">' + (f === 'all' ? 'You have not submitted any maintenance reports.' : 'You have no reports with this status.') + '</p>' + (f === 'all' ? '<a href="report.php" class="btn btn-primary">Report an issue</a>' : '') + '</div>';
               return;
             }
             listCont.innerHTML = '<p class="list-count">' + list.length + ' report' + (list.length === 1 ? '' : 's') + (f !== 'all' ? ' (' + f.replace('_',' ') + ')' : '') + '</p><div class="reports-list">' +
               list.map(function (r) {
                 var st = r.status || 'submitted', isDone = (st === 'resolved' || r.finished);
                 var del = isDone ? '<button type="button" class="btn btn-sm btn-delete-report fallback-card-del" data-id="' + r.id + '" title="Delete this finished report"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,5 13,5"/><path d="M6 5V3h4v2"/><rect x="3" y="5" width="10" height="9" rx="1"/><line x1="6" y1="8" x2="6" y2="11"/><line x1="10" y1="8" x2="10" y2="11"/></svg>Delete</button>' : '';
-                return '<a href="my-reports.html?id=' + encodeURIComponent(r.id) + '" class="report-card" data-status="' + st + '"><div class="report-card__header"><span class="report-card__title">' + r.title + '</span><div style="display:flex;align-items:center;gap:8px;"><span class="status-badge status-badge--' + st + '">' + st.replace('_',' ').toUpperCase() + '</span>' + (isDone ? '<span class="finished-badge">Finished</span>' : '') + '</div></div><div class="report-card__meta"><span class="report-card__meta-item">' + r.id + '</span><span class="report-card__meta-item">' + (r.building || '') + ' - ' + (r.room || '') + '</span><span class="report-card__meta-item">' + new Date(r.createdAt).toLocaleDateString('en-GB') + '</span>' + del + '</div></a>';
+                return '<a href="my-reports.php?id=' + encodeURIComponent(r.id) + '" class="report-card" data-status="' + st + '"><div class="report-card__header"><span class="report-card__title">' + r.title + '</span><div style="display:flex;align-items:center;gap:8px;"><span class="status-badge status-badge--' + st + '">' + st.replace('_',' ').toUpperCase() + '</span>' + (isDone ? '<span class="finished-badge">Finished</span>' : '') + '</div></div><div class="report-card__meta"><span class="report-card__meta-item">' + r.id + '</span><span class="report-card__meta-item">' + (r.building || '') + ' - ' + (r.room || '') + '</span><span class="report-card__meta-item">' + new Date(r.createdAt).toLocaleDateString('en-GB') + '</span>' + del + '</div></a>';
               }).join('') + '</div>';
 
             listCont.querySelectorAll('.fallback-card-del').forEach(function (btn) {

@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Campus Map - CampusOne</title>
-  <meta name="description" content="Interactive map of Misr International University (MIU) campus. Find university buildings, food outlets, supermarkets, and campus facilities.">
-  <meta name="theme-color" content="#B80008">
+  <title>Emergency Map - CampusOne</title>
+  <meta name="description" content="Campus emergency evacuation map for Misr International University (MIU). View operational emergency exits, assembly areas, and emergency contact dispatch.">
+  <meta name="theme-color" content="#dc2626">
   <meta name="robots" content="noindex">
   <link rel="icon" type="image/svg+xml" href="../public/favicon.svg">
   <link rel="icon" type="image/x-icon" href="../public/favicon.ico">
@@ -14,15 +14,16 @@
   <link rel="stylesheet" href="../public/css/profile.css">
   <link rel="stylesheet" href="../public/css/student.css">
   <link rel="stylesheet" href="../public/css/map.css">
+  <link rel="stylesheet" href="../public/css/emergency-map.css">
 </head>
 <body>
-  <a class="skip-link" href="#map-root">Skip to content</a>
+  <a class="skip-link" href="#emergency-map-root">Skip to content</a>
 
   <!-- ===== APP HEADER ===== -->
   <header class="app-header" id="app-header">
     <div class="container">
 
-      <a href="home.html" class="app-header__logo" aria-label="Go to CampusOne home">
+      <a href="home.php" class="app-header__logo" aria-label="Go to CampusOne home">
         <img src="../public/images/logo.png" alt="Misr International University logo" width="36" height="36">
         <div class="app-header__logo-text">
           <span class="app-header__logo-abbr">MIU</span>
@@ -33,11 +34,11 @@
       </a>
 
       <nav class="app-nav" id="app-nav" aria-label="Main navigation">
-        <a href="map.html"           class="app-nav__link" aria-current="page" id="nav-map">Campus Map</a>
-        <a href="emergency.html"     class="app-nav__link" id="nav-emergency">Emergency Map</a>
-        <a href="my-reports.html"    class="app-nav__link" id="nav-maintenance">My Reports</a>
-        <a href="lost-and-found.html" class="app-nav__link" id="nav-lostfound">Lost &amp; Found</a>
-        <a href="report.html"        class="app-nav__link" id="nav-report">Report an Issue</a>
+        <a href="map.php"           class="app-nav__link" id="nav-map">Campus Map</a>
+        <a href="emergency.php"     class="app-nav__link is-active" aria-current="page" id="nav-emergency">Emergency Map</a>
+        <a href="my-reports.php"    class="app-nav__link" id="nav-maintenance">My Reports</a>
+        <a href="lost-and-found.php" class="app-nav__link" id="nav-lostfound">Lost &amp; Found</a>
+        <a href="report.php"        class="app-nav__link" id="nav-report">Report an Issue</a>
       </nav>
 
       <div class="app-header__actions">
@@ -73,7 +74,7 @@
           </button>
           <div class="dropdown__panel" id="profile-panel" role="menu">
             <div class="dropdown__header" id="nav-user-email"></div>
-            <a href="profile.html" class="dropdown__item" role="menuitem">
+            <a href="profile.php" class="dropdown__item" role="menuitem">
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="8" cy="6" r="3"/><path d="M2 14c0-3.3 2.7-6 6-6s6 2.7 6 6"/>
               </svg>
@@ -101,28 +102,19 @@
         </button>
       </div>
     </div>
-
-    <a href="emergency.html" class="emergency-btn" id="emergency-btn" aria-label="Emergency map">
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M8 1.5L1 14.5h14L8 1.5z"/>
-        <line x1="8" y1="7" x2="8" y2="10"/>
-        <circle cx="8" cy="12" r=".6" fill="currentColor" stroke="none"/>
-      </svg>
-      <span class="emergency-label">Emergency</span>
-    </a>
   </header>
 
-  <!-- Interactive Map container -->
-  <main id="map-root" class="map-page" aria-label="Campus Map"></main>
+  <!-- Interactive Emergency Map container -->
+  <main id="emergency-map-root" class="map-page map-page--emergency" aria-label="Campus Emergency Map"></main>
 
-  <!-- Auth guard + header interactivity (no ES modules needed) -->
+  <!-- Auth guard + header interactivity -->
   <script>
     (function () {
       var s = null;
       try { s = JSON.parse(localStorage.getItem('campusone_session')); } catch (e) {}
-      if (!s) { window.location.replace('login.html'); return; }
-      /* L&F staff don't need the campus map — redirect them home */
-      if (s.role === 'lost-found-staff') { window.location.replace('staff-lost-found.html'); return; }
+      if (!s) { window.location.replace('login.php'); return; }
+      /* L&F staff don't have access to the emergency map — redirect them home */
+      if (s.role === 'lost-found-staff') { window.location.replace('staff-lost-found.php'); return; }
 
       var el = function (id) { return document.getElementById(id); };
       var ini = (s.name || '?').trim().split(/\s+/).map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase();
@@ -151,31 +143,32 @@
       });
 
       var lb = el('logout-btn');
-      if (lb) lb.addEventListener('click', function () { localStorage.removeItem('campusone_session'); window.location.replace('login.html'); });
+      if (lb) lb.addEventListener('click', function () { localStorage.removeItem('campusone_session'); window.location.replace('login.php'); });
 
       var tog = el('app-menu-toggle'), nav = el('app-nav');
       if (tog && nav) tog.addEventListener('click', function () { var o = nav.classList.toggle('is-open'); tog.setAttribute('aria-expanded', String(o)); });
     })();
   </script>
 
-  <!-- Map data first (defines globals), then the map app -->
-  <script src="../public/js/map-data.js"></script>
+  <!-- Emergency map data first, then shared map application -->
+  <script src="../public/js/emergency-map-data.js"></script>
   <script src="../public/js/campus-map.js"></script>
   <script>
     try {
       var sessionUser = null;
       try { sessionUser = JSON.parse(localStorage.getItem('campusone_session')); } catch (e) {}
-      new CampusMapApp('#map-root', {
+      new CampusMapApp('#emergency-map-root', {
+        mode: 'emergency',
         user: sessionUser,
-        imageSrc: '../public/images/campus_aerial.png',
+        imageSrc: '../public/images/eme_campus_aerial.jpg',
       });
     } catch (err) {
-      console.error('Failed to initialize CampusMapApp:', err);
-      var root = document.getElementById('map-root');
+      console.error('Failed to initialize EmergencyMapApp:', err);
+      var root = document.getElementById('emergency-map-root');
       if (root) {
-        root.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;padding:2rem;text-align:center;">' +
-          '<div><h2 style="font-size:1.5rem;font-weight:700;color:#111827;margin-bottom:0.5rem;">Unable to load Campus Map</h2>' +
-          '<p style="color:#64748B;">' + err.message + '</p></div></div>';
+        root.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;padding:2rem;text-align:center;background:#050811;color:#f8fafc;">' +
+          '<div><h2 style="font-size:1.5rem;font-weight:700;color:#ef4444;margin-bottom:0.5rem;">Unable to load Emergency Map</h2>' +
+          '<p style="color:#94a3b8;">' + err.message + '</p></div></div>';
       }
     }
   </script>
@@ -190,11 +183,12 @@
         </div>
       </div>
       <nav class="app-footer__links" aria-label="Footer navigation">
-        <a href="home.html">Home</a>
-        <a href="map.html">Campus Map</a>
-        <a href="report.html">Report Issue</a>
-        <a href="lost-and-found.html">Lost &amp; Found</a>
-        <a href="profile.html">Profile</a>
+        <a href="home.php">Home</a>
+        <a href="map.php">Campus Map</a>
+        <a href="emergency.php">Emergency Map</a>
+        <a href="report.php">Report Issue</a>
+        <a href="lost-and-found.php">Lost &amp; Found</a>
+        <a href="profile.php">Profile</a>
       </nav>
       <span class="app-footer__copy">© 2026 Misr International University</span>
     </div>

@@ -20,7 +20,7 @@
   <!-- ===== APP HEADER ===== -->
   <header class="app-header" id="app-header">
     <div class="container">
-      <a href="manager-dashboard.html" class="app-header__logo" aria-label="Go to CampusOne home">
+      <a href="manager-dashboard.php" class="app-header__logo" aria-label="Go to CampusOne home">
         <img src="../public/images/logo.png" alt="MIU logo" width="36" height="36">
         <div class="app-header__logo-text">
           <span class="app-header__logo-abbr">MIU</span>
@@ -30,11 +30,11 @@
         <span class="app-header__logo-brand">CampusOne</span>
       </a>
       <nav class="app-nav" id="app-nav" aria-label="Main navigation">
-        <a href="manager-dashboard.html" class="app-nav__link" id="nav-dashboard">Overview</a>
-        <a href="maintenance-team.html"     class="app-nav__link" aria-current="page" id="nav-team">Team</a>
+        <a href="manager-dashboard.php" class="app-nav__link" id="nav-dashboard">Overview</a>
+        <a href="maintenance-team.php"     class="app-nav__link" aria-current="page" id="nav-team">Team</a>
         
-        <a href="map.html"                  class="app-nav__link" id="nav-map">Campus Map</a>
-        <a href="emergency.html"            class="app-nav__link" id="nav-emergency">Emergency Map</a>
+        <a href="map.php"                  class="app-nav__link" id="nav-map">Campus Map</a>
+        <a href="emergency.php"            class="app-nav__link" id="nav-emergency">Emergency Map</a>
       </nav>
       <div class="app-header__actions">
         <span class="role-badge role-badge--manager" id="nav-role-badge">Manager</span>
@@ -52,7 +52,7 @@
           </button>
           <div class="dropdown__panel" id="profile-panel" role="menu">
             <div class="dropdown__header" id="nav-user-email">Loading…</div>
-            <a href="profile.html" class="dropdown__item" role="menuitem"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="6" r="3"/><path d="M2 14c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg> Profile</a>
+            <a href="profile.php" class="dropdown__item" role="menuitem"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="6" r="3"/><path d="M2 14c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg> Profile</a>
             <div class="dropdown__divider" role="separator"></div>
             <button type="button" class="dropdown__item dropdown__item--danger" id="logout-btn" role="menuitem"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3H3a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h4"/><polyline points="11,11 14,8 11,5"/><line x1="7" y1="8" x2="14" y2="8"/></svg> Log out</button>
           </div>
@@ -62,7 +62,7 @@
         </button>
       </div>
     </div>
-    <a href="emergency.html" class="emergency-btn" id="emergency-btn" aria-label="Emergency map">
+    <a href="emergency.php" class="emergency-btn" id="emergency-btn" aria-label="Emergency map">
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.5L1 14.5h14L8 1.5z"/><line x1="8" y1="7" x2="8" y2="10"/><circle cx="8" cy="12" r=".6" fill="currentColor" stroke="none"/></svg>
       <span class="emergency-label">Emergency</span>
     </a>
@@ -128,9 +128,9 @@
         </div>
       </div>
       <nav class="app-footer__links" aria-label="Footer navigation">
-        <a href="manager-dashboard.html">Dashboard</a>
-        <a href="maintenance-team.html">Team</a>
-        <a href="my-tasks.html">My Tasks</a>
+        <a href="manager-dashboard.php">Dashboard</a>
+        <a href="maintenance-team.php">Team</a>
+        <a href="my-tasks.php">My Tasks</a>
       </nav>
       <span class="app-footer__copy">© 2026 Misr International University</span>
     </div>
@@ -229,7 +229,7 @@
                 '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="2" width="10" height="12" rx="1"/><line x1="6" y1="5" x2="10" y2="5"/><line x1="6" y1="8" x2="10" y2="8"/></svg>' +
                 'Tasks: <span class="task-count-badge__num">' + activeCount + '</span>' +
               '</span>' +
-              '<a href="manager-dashboard.html?tech=' + tech.id + '" class="btn btn-sm btn-outline" style="text-decoration:none;">View Tasks</a>' +
+              '<a href="manager-dashboard.php?tech=' + tech.id + '" class="btn btn-sm btn-outline" style="text-decoration:none;">View Tasks</a>' +
             '</div>' +
           '</div>';
         }).join('');

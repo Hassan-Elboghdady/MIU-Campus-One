@@ -1,4 +1,4 @@
-/**
+﻿/**
  * student-nav.js
  * Renders the authenticated app navbar on all three student pages.
  * Uses class names from profile.css (app-header, app-nav, dropdown, etc.).
@@ -50,9 +50,9 @@ export function renderNav() {
   const currentPage = getCurrentPage();
 
   const navLinks = [
-    { href: 'map.html',        label: 'Campus Map',     file: 'map.html'        },
-    { href: 'emergency.html',  label: 'Emergency Map',  file: 'emergency.html'  },
-    { href: 'my-reports.html', label: 'My Reports',     file: 'my-reports.html' },
+    { href: 'map.php',        label: 'Campus Map',     file: 'map.php'        },
+    { href: 'emergency.php',  label: 'Emergency Map',  file: 'emergency.php'  },
+    { href: 'my-reports.php', label: 'My Reports',     file: 'my-reports.php' },
     { href: 'lost-found.html', label: 'Lost & Found',   file: 'lost-found.html' },
   ];
 
@@ -61,7 +61,7 @@ export function renderNav() {
   headerEl.className = 'app-header';
   headerEl.innerHTML = `
     <div class="container">
-      <a href="home.html" class="app-header__logo" aria-label="CampusOne home">
+      <a href="home.php" class="app-header__logo" aria-label="CampusOne home">
         <img src="../public/images/logo.png" alt="Misr International University logo" width="36" height="36">
         <div class="app-header__logo-text">
           <span class="app-header__logo-abbr">MIU</span>
@@ -80,20 +80,20 @@ export function renderNav() {
           >${link.label}</a>
         `).join('')}
         <a
-          href="report.html"
+          href="report.php"
           class="app-nav__link app-nav__link--mobile-only"
-          ${currentPage === 'report.html' ? 'aria-current="page"' : ''}
+          ${currentPage === 'report.php' ? 'aria-current="page"' : ''}
         >Report an Issue</a>
       </nav>
 
       <div class="app-header__actions">
         <!-- Quick button: Report issue -->
         <a
-          href="report.html"
+          href="report.php"
           class="nav-report-btn"
           id="header-report-btn"
           aria-label="Report an issue"
-          ${currentPage === 'report.html' ? 'aria-current="page"' : ''}
+          ${currentPage === 'report.php' ? 'aria-current="page"' : ''}
         >
           <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
             <line x1="8" y1="3" x2="8" y2="13"/>
@@ -138,11 +138,11 @@ export function renderNav() {
           </button>
           <div class="dropdown__panel" id="profile-panel" role="menu" aria-labelledby="profile-trigger">
             <div class="dropdown__header">${user ? user.email : ''}</div>
-            <a href="profile.html" class="dropdown__item" role="menuitem">
+            <a href="profile.php" class="dropdown__item" role="menuitem">
               ${ICONS.profile}
               Profile
             </a>
-            <a href="my-reports.html" class="dropdown__item" role="menuitem">
+            <a href="my-reports.php" class="dropdown__item" role="menuitem">
               ${ICONS.reports}
               My Reports
             </a>
@@ -167,7 +167,7 @@ export function renderNav() {
       </div>
     </div>
 
-    <a href="emergency.html" class="emergency-btn" id="emergency-btn" aria-label="Emergency map">
+    <a href="emergency.php" class="emergency-btn" id="emergency-btn" aria-label="Emergency map">
       ${ICONS.emergency}
       <span class="emergency-label">Emergency</span>
     </a>
@@ -196,7 +196,7 @@ export function renderNav() {
   // Logout
   document.getElementById('logout-btn').addEventListener('click', () => {
     clearSession();
-    window.location.replace('login.html');
+    window.location.replace('login.php');
   });
 
   // Outside click closes dropdowns

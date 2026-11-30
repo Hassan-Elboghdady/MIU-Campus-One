@@ -1,4 +1,4 @@
-/* ==========================================================================
+﻿/* ==========================================================================
    roles-data.js – Role-based auth helpers and change-request data layer
    for Staff / Manager / Admin maintenance portals.
    ========================================================================== */
@@ -37,7 +37,7 @@ function updateChangeRequest(id, updates) {
 function initRoleNav(pageRole) {
   var s = null;
   try { s = JSON.parse(localStorage.getItem('campusone_session')); } catch(e) {}
-  if (!s) { window.location.replace('login.html'); return null; }
+  if (!s) { window.location.replace('login.php'); return null; }
 
   /* Role groups */
   var STAFF_ROLES   = ['staff', 'technician'];
@@ -50,28 +50,28 @@ function initRoleNav(pageRole) {
     /* skip role checks, just render header */
   } else {
     if (ALL_MAINT.indexOf(s.role) === -1) {
-      window.location.replace('home.html');
+      window.location.replace('home.php');
       return null;
     }
 
     /* Centralised redirect map */
     var ROLE_HOME_MAP = {
-      student:           'home.html',
-      supervisor:        'manager-dashboard.html',
-      manager:           'manager-dashboard.html',
-      technician:        'staff-dashboard.html',
-      staff:             'staff-dashboard.html',
-      admin:             'admin-panel.html',
-      'lost-found-staff':'staff-lost-found.html',
-      'lost-found-manager':'maneger-lost-found.html'
+      student:           'home.php',
+      supervisor:        'manager-dashboard.php',
+      manager:           'manager-dashboard.php',
+      technician:        'staff-dashboard.php',
+      staff:             'staff-dashboard.php',
+      admin:             'admin-panel.php',
+      'lost-found-staff':'staff-lost-found.php',
+      'lost-found-manager':'maneger-lost-found.php'
     };
 
     /* Page-level guard: strict per-role enforcement */
     if (pageRole === 'staff' && STAFF_ROLES.indexOf(s.role) === -1) {
-      window.location.replace(ROLE_HOME_MAP[s.role] || 'home.html'); return null;
+      window.location.replace(ROLE_HOME_MAP[s.role] || 'home.php'); return null;
     }
     if (pageRole === 'manager' && MANAGER_ROLES.indexOf(s.role) === -1) {
-      window.location.replace(ROLE_HOME_MAP[s.role] || 'home.html'); return null;
+      window.location.replace(ROLE_HOME_MAP[s.role] || 'home.php'); return null;
     }
     /* pageRole === 'admin' — only admin reaches here; others already blocked above */
   }
@@ -111,7 +111,7 @@ function initRoleNav(pageRole) {
   var lb = el('logout-btn');
   if (lb) lb.addEventListener('click', function(){
     localStorage.removeItem('campusone_session');
-    window.location.replace('login.html');
+    window.location.replace('login.php');
   });
 
   var tog = el('app-menu-toggle'), nav = el('app-nav');

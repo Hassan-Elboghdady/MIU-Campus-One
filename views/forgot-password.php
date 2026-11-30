@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -26,7 +26,7 @@
       <div class="auth-side__overlay"></div>
       <div class="auth-side__content">
 
-        <a href="index.html" class="auth-side__logo-link" aria-label="Go to CampusOne home">
+        <a href="index.php" class="auth-side__logo-link" aria-label="Go to CampusOne home">
           <img src="../public/images/logo.png" alt="Misr International University logo" width="48" height="48">
           <span class="auth-side__logo-name">CampusOne</span>
         </a>
@@ -76,7 +76,7 @@
       <div class="auth-card">
 
         <div class="auth-logo">
-          <a href="index.html" aria-label="Go to CampusOne home">
+          <a href="index.php" aria-label="Go to CampusOne home">
             <img src="../public/images/logo.png" alt="Misr International University logo" width="56" height="56">
           </a>
         </div>
@@ -108,7 +108,7 @@
           </form>
 
           <div class="auth-back-link">
-            <a href="login.html" id="back-to-login-link-1">
+            <a href="login.php" id="back-to-login-link-1">
               <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
                 <polyline points="9,2 4,7 9,12"/>
               </svg>
@@ -124,7 +124,7 @@
             </svg>
             <p class="auth-confirm__title">Check your inbox</p>
             <p class="auth-confirm__text">If this email is registered, a reset link has been sent. Check your spam folder if you do not see it within a few minutes.</p>
-            <a href="login.html" class="btn btn-outline" id="back-to-login-after-email">Back to Sign In</a>
+            <a href="login.php" class="btn btn-outline" id="back-to-login-after-email">Back to Sign In</a>
           </div>
 
         </div>
@@ -190,7 +190,7 @@
           </form>
 
           <div class="auth-back-link">
-            <a href="login.html" id="back-to-login-link-2">
+            <a href="login.php" id="back-to-login-link-2">
               <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
                 <polyline points="9,2 4,7 9,12"/>
               </svg>
@@ -206,7 +206,7 @@
             </svg>
             <p class="auth-confirm__title">Password updated</p>
             <p class="auth-confirm__text">Your password has been changed. You can now log in with your new password.</p>
-            <a href="login.html" class="btn btn-primary" id="go-login-after-reset">Go to login</a>
+            <a href="login.php" class="btn btn-primary" id="go-login-after-reset">Go to login</a>
           </div>
 
         </div>

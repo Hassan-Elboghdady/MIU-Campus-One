@@ -23,10 +23,10 @@
 
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <!-- ===== APP HEADER (same as home.html) ===== -->
+  <!-- ===== APP HEADER (same as home.php) ===== -->
   <header class="app-header" id="app-header">
     <div class="container">
-      <a href="home.html" class="app-header__logo" aria-label="Go to CampusOne home">
+      <a href="home.php" class="app-header__logo" aria-label="Go to CampusOne home">
         <img src="../public/images/logo.png" alt="Misr International University logo" width="36" height="36">
         <div class="app-header__logo-text">
           <span class="app-header__logo-abbr">MIU</span>
@@ -37,11 +37,11 @@
       </a>
 
       <nav class="app-nav" id="app-nav" aria-label="Main navigation">
-        <a href="map.html"             class="app-nav__link" id="nav-map">Campus Map</a>
-        <a href="emergency.html"       class="app-nav__link" id="nav-emergency">Emergency Map</a>
-        <a href="my-reports.html"      class="app-nav__link" id="nav-maintenance">My Reports</a>
-        <a href="lost-and-found.html"  class="app-nav__link" aria-current="page" id="nav-lostfound">Lost &amp; Found</a>
-        <a href="report.html"          class="app-nav__link app-nav__report-link" id="nav-report">Report an Issue</a>
+        <a href="map.php"             class="app-nav__link" id="nav-map">Campus Map</a>
+        <a href="emergency.php"       class="app-nav__link" id="nav-emergency">Emergency Map</a>
+        <a href="my-reports.php"      class="app-nav__link" id="nav-maintenance">My Reports</a>
+        <a href="lost-and-found.php"  class="app-nav__link" aria-current="page" id="nav-lostfound">Lost &amp; Found</a>
+        <a href="report.php"          class="app-nav__link app-nav__report-link" id="nav-report">Report an Issue</a>
       </nav>
 
       <div class="app-header__actions">
@@ -74,7 +74,7 @@
           </button>
           <div class="dropdown__panel" id="profile-panel" role="menu">
             <div class="dropdown__header" id="nav-user-email"></div>
-            <a href="profile.html" class="dropdown__item" role="menuitem">
+            <a href="profile.php" class="dropdown__item" role="menuitem">
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="8" cy="6" r="3"/><path d="M2 14c0-3.3 2.7-6 6-6s6 2.7 6 6"/>
               </svg>
@@ -102,7 +102,7 @@
       </div>
     </div>
 
-    <a href="emergency.html" class="emergency-btn" id="emergency-btn" aria-label="Emergency map">
+    <a href="emergency.php" class="emergency-btn" id="emergency-btn" aria-label="Emergency map">
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M8 1.5L1 14.5h14L8 1.5z"/>
         <line x1="8" y1="7" x2="8" y2="10"/>
@@ -121,7 +121,7 @@
 
   <!-- ── Templates (unchanged from original — JS renders these) ── -->
   <template id="new-view-template">
-    <a class="back-link" href="home.html">← Back to home</a>
+    <a class="back-link" href="home.php">← Back to home</a>
     <div class="new-layout">
       <section class="form-intro">
         <p class="eyebrow">Your campus. Your community.</p>
@@ -300,9 +300,9 @@
     (function () {
       var s = null;
       try { s = JSON.parse(localStorage.getItem('campusone_session')); } catch (e) {}
-      if (!s) { window.location.replace('login.html'); return; }
+      if (!s) { window.location.replace('login.php'); return; }
       /* Allow students, lost-found-staff, and admin. Redirect everyone else. */
-      var _RHM = { supervisor:'manager-dashboard.html', manager:'manager-dashboard.html', technician:'staff-dashboard.html', staff:'staff-dashboard.html', 'lost-found-manager':'maneger-lost-found.html' };
+      var _RHM = { supervisor:'manager-dashboard.php', manager:'manager-dashboard.php', technician:'staff-dashboard.php', staff:'staff-dashboard.php', 'lost-found-manager':'maneger-lost-found.php' };
       if (s.role && _RHM[s.role]) { window.location.replace(_RHM[s.role]); return; }
 
       var el = function (id) { return document.getElementById(id); };
@@ -333,7 +333,7 @@
       });
 
       var lb = el('logout-btn');
-      if (lb) lb.addEventListener('click', function () { localStorage.removeItem('campusone_session'); window.location.replace('login.html'); });
+      if (lb) lb.addEventListener('click', function () { localStorage.removeItem('campusone_session'); window.location.replace('login.php'); });
 
       var tog = el('app-menu-toggle'), nav = el('app-nav');
       if (tog && nav) tog.addEventListener('click', function () { var o = nav.classList.toggle('is-open'); tog.setAttribute('aria-expanded', String(o)); });
@@ -353,11 +353,11 @@
         </div>
       </div>
       <nav class="app-footer__links" aria-label="Footer navigation">
-        <a href="home.html">Home</a>
-        <a href="map.html">Campus Map</a>
-        <a href="report.html">Report Issue</a>
-        <a href="lost-and-found.html">Lost &amp; Found</a>
-        <a href="profile.html">Profile</a>
+        <a href="home.php">Home</a>
+        <a href="map.php">Campus Map</a>
+        <a href="report.php">Report Issue</a>
+        <a href="lost-and-found.php">Lost &amp; Found</a>
+        <a href="profile.php">Profile</a>
       </nav>
       <span class="app-footer__copy">© 2026 Misr International University</span>
     </div>

@@ -78,7 +78,7 @@
   <!-- ===== APP HEADER ===== -->
   <header class="app-header" id="app-header">
     <div class="container">
-      <a href="admin-panel.html" class="app-header__logo" aria-label="Admin Panel">
+      <a href="admin-panel.php" class="app-header__logo" aria-label="Admin Panel">
         <img src="../public/images/logo.png" alt="MIU logo" width="36" height="36">
         <div class="app-header__logo-text">
           <span class="app-header__logo-abbr">MIU</span>
@@ -88,12 +88,12 @@
         <span class="app-header__logo-brand">CampusOne</span>
       </a>
       <nav class="app-nav" id="app-nav" aria-label="Main navigation">
-        <a href="admin-panel.html"          class="app-nav__link" aria-current="page" id="nav-admin">Admin Panel</a>
-        <a href="manager-dashboard.html"    class="app-nav__link" id="nav-manager">Manager View</a>
-        <a href="maneger-lost-found.html"   class="app-nav__link" id="nav-lost-found">Lost &amp; Found</a>
-        <a href="manager-dashboard.html" class="app-nav__link" id="nav-tasks">All Tasks</a>
-        <a href="map.html"                  class="app-nav__link" id="nav-map">Campus Map</a>
-        <a href="emergency.html"            class="app-nav__link" id="nav-emergency">Emergency Map</a>
+        <a href="admin-panel.php"          class="app-nav__link" aria-current="page" id="nav-admin">Admin Panel</a>
+        <a href="manager-dashboard.php"    class="app-nav__link" id="nav-manager">Manager View</a>
+        <a href="maneger-lost-found.php"   class="app-nav__link" id="nav-lost-found">Lost &amp; Found</a>
+        <a href="manager-dashboard.php" class="app-nav__link" id="nav-tasks">All Tasks</a>
+        <a href="map.php"                  class="app-nav__link" id="nav-map">Campus Map</a>
+        <a href="emergency.php"            class="app-nav__link" id="nav-emergency">Emergency Map</a>
       </nav>
       <div class="app-header__actions">
         <span class="role-badge role-badge--admin" id="nav-role-badge">Admin</span>
@@ -111,7 +111,7 @@
           </button>
           <div class="dropdown__panel" id="profile-panel" role="menu">
             <div class="dropdown__header" id="nav-user-email">Loading…</div>
-            <a href="profile.html" class="dropdown__item" role="menuitem"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="6" r="3"/><path d="M2 14c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg> Profile</a>
+            <a href="profile.php" class="dropdown__item" role="menuitem"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="6" r="3"/><path d="M2 14c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg> Profile</a>
             <div class="dropdown__divider" role="separator"></div>
             <button type="button" class="dropdown__item dropdown__item--danger" id="logout-btn" role="menuitem"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3H3a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h4"/><polyline points="11,11 14,8 11,5"/><line x1="7" y1="8" x2="14" y2="8"/></svg> Log out</button>
           </div>
@@ -138,7 +138,7 @@
           <p class="page-subtitle">Full system control: manage users, monitor tasks, edit maps and review all activity.</p>
         </div>
         <div style="display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap;">
-          <a href="home.html" class="btn btn-primary" style="display:inline-flex;align-items:center;gap:6px;text-decoration:none;">
+          <a href="home.php" class="btn btn-primary" style="display:inline-flex;align-items:center;gap:6px;text-decoration:none;">
             <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7.5L8 2l6 5.5"/><path d="M3.5 6.5V14h9V6.5"/><path d="M6.5 14V9h3v5"/></svg>
             Home
           </a>
@@ -253,13 +253,21 @@
             </div>
             <div class="form-group">
               <label for="cu-password">Password *</label>
-              <input id="cu-password" type="text" placeholder="e.g. Pass2026" autocomplete="off">
+              <input id="cu-password" type="text" placeholder="e.g. Pass@2026" autocomplete="off">
+              <ul id="cu-pw-rules" style="list-style:none;padding:0;margin:6px 0 0 0;display:grid;gap:3px;font-size:11px;color:var(--color-muted,#6b7280);">
+                <li id="cu-pw-len"><span class="cu-pw-icon" style="font-weight:700;font-size:10px;width:13px;display:inline-block;text-align:center;">✗</span> At least 8 characters</li>
+                <li id="cu-pw-upper"><span class="cu-pw-icon" style="font-weight:700;font-size:10px;width:13px;display:inline-block;text-align:center;">✗</span> One uppercase letter (A-Z)</li>
+                <li id="cu-pw-lower"><span class="cu-pw-icon" style="font-weight:700;font-size:10px;width:13px;display:inline-block;text-align:center;">✗</span> One lowercase letter (a-z)</li>
+                <li id="cu-pw-digit"><span class="cu-pw-icon" style="font-weight:700;font-size:10px;width:13px;display:inline-block;text-align:center;">✗</span> One number (0-9)</li>
+                <li id="cu-pw-special"><span class="cu-pw-icon" style="font-weight:700;font-size:10px;width:13px;display:inline-block;text-align:center;">✗</span> One special character (!@#$%...)</li>
+              </ul>
             </div>
             <div class="form-group">
               <label for="cu-role">Role *</label>
               <select id="cu-role">
                 <option value="student">Student</option>
                 <option value="staff">Maintenance Staff</option>
+                <option value="technician">Technician</option>
                 <option value="manager">Manager</option>
                 <option value="lost-found-staff">Lost &amp; Found Staff</option>
                 <option value="lost-found-manager">Lost &amp; Found Manager</option>
@@ -307,6 +315,7 @@
               <option value="">All Roles</option>
               <option value="student">Student</option>
               <option value="staff">Maint. Staff</option>
+              <option value="technician">Technician</option>
               <option value="manager">Manager</option>
               <option value="lost-found-staff">L&amp;F Staff</option>
               <option value="lost-found-manager">L&amp;F Manager</option>
@@ -358,7 +367,7 @@
                 <li>Mark parking and gate locations</li>
               </ul>
               <div style="margin-block-start:auto;padding-block-start:var(--space-4);border-top:1px solid var(--color-border);">
-                <a href="map.html" class="btn btn-primary" style="display:inline-flex;align-items:center;gap:8px;text-decoration:none;width:100%;justify-content:center;">
+                <a href="map.php" class="btn btn-primary" style="display:inline-flex;align-items:center;gap:8px;text-decoration:none;width:100%;justify-content:center;">
                   <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="2,3 7,1 10,3 14,1 14,13 10,15 7,13 2,15"/><line x1="7" y1="1" x2="7" y2="13"/><line x1="10" y1="3" x2="10" y2="15"/></svg>
                   Open Campus Map
                 </a>
@@ -387,7 +396,7 @@
                 <li>Fire extinguishers &amp; hazard zones</li>
               </ul>
               <div style="margin-block-start:auto;padding-block-start:var(--space-4);border-top:1px solid var(--color-border);">
-                <a href="emergency.html" class="btn btn-primary" style="display:inline-flex;align-items:center;gap:8px;text-decoration:none;width:100%;justify-content:center;background:#B91C1C;border-color:#B91C1C;">
+                <a href="emergency.php" class="btn btn-primary" style="display:inline-flex;align-items:center;gap:8px;text-decoration:none;width:100%;justify-content:center;background:#B91C1C;border-color:#B91C1C;">
                   <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.5L1 14.5h14L8 1.5z"/><line x1="8" y1="7" x2="8" y2="10"/><circle cx="8" cy="12" r=".6" fill="currentColor" stroke="none"/></svg>
                   Open Emergency Map
                 </a>
@@ -446,6 +455,7 @@
           <select id="eu-role">
             <option value="student">Student</option>
             <option value="staff">Maintenance Staff</option>
+            <option value="technician">Technician</option>
             <option value="manager">Manager</option>
             <option value="lost-found-staff">Lost &amp; Found Staff</option>
             <option value="lost-found-manager">Lost &amp; Found Manager</option>
@@ -478,9 +488,9 @@
         </div>
       </div>
       <nav class="app-footer__links" aria-label="Footer navigation">
-        <a href="admin-panel.html">Admin Panel</a>
-        <a href="manager-dashboard.html">Manager View</a>
-        <a href="manager-dashboard.html">All Tasks</a>
+        <a href="admin-panel.php">Admin Panel</a>
+        <a href="manager-dashboard.php">Manager View</a>
+        <a href="manager-dashboard.php">All Tasks</a>
       </nav>
       <span class="app-footer__copy">© 2026 Misr International University</span>
     </div>
@@ -594,7 +604,7 @@
       if(!tbody)return;
       tbody.innerHTML=filtered.map(function(task){
         var tech=task.assignedTo?techs.find(function(t){return t.id===task.assignedTo;}):null;
-        return '<tr style="cursor:pointer" onclick="window.location.href=\'task-details.html?id='+encodeURIComponent(task.id)+'\'">'+
+        return '<tr style="cursor:pointer" onclick="window.location.href=\'task-details.php?id='+encodeURIComponent(task.id)+'\'">'+
           '<td class="td-id">'+task.id+'</td>'+
           '<td style="font-weight:600">'+task.title+'</td>'+
           '<td class="td-muted">'+task.category+'</td>'+
@@ -683,6 +693,36 @@
     var emailRegex = /^[a-zA-Z0-9._%+\-]+@(miuegypt\.edu\.eg|miu\.edu\.eg)$/;
     var idRegex    = /^\d{4}-\d{4,5}$/;
 
+    /* Password rules — same as registration */
+    var cuPwRules = [
+      { id: 'cu-pw-len',     test: function(p){ return p.length >= 8; } },
+      { id: 'cu-pw-upper',   test: function(p){ return /[A-Z]/.test(p); } },
+      { id: 'cu-pw-lower',   test: function(p){ return /[a-z]/.test(p); } },
+      { id: 'cu-pw-digit',   test: function(p){ return /[0-9]/.test(p); } },
+      { id: 'cu-pw-special', test: function(p){ return /[^A-Za-z0-9]/.test(p); } }
+    ];
+    function checkCuPwRules(pw) {
+      var passed = 0;
+      cuPwRules.forEach(function(rule) {
+        var li   = el(rule.id);
+        var ok   = rule.test(pw);
+        var icon = li ? li.querySelector('.cu-pw-icon') : null;
+        if (ok) {
+          if (li) li.style.color = '#15803D';
+          if (icon) icon.textContent = '✓';
+          passed++;
+        } else {
+          if (li) li.style.color = pw.length > 0 ? '#B91C1C' : '';
+          if (icon) icon.textContent = '✗';
+        }
+      });
+      return passed === cuPwRules.length;
+    }
+    el('cu-password').addEventListener('input', function(){
+      checkCuPwRules(this.value);
+      clearFieldError('cu-password');
+    });
+
     function setFieldError(fieldId, message) {
       var f = el(fieldId);
       if (!f) return;
@@ -739,9 +779,9 @@
         valid = false;
       }
 
-      /* Password length */
-      if (pass && pass.length < 6) {
-        setFieldError('cu-password', 'Password must be at least 6 characters.');
+      /* Password rules */
+      if (pass && !checkCuPwRules(pass)) {
+        setFieldError('cu-password', 'Password does not meet all requirements.');
         valid = false;
       }
 
@@ -973,7 +1013,7 @@
           '<div class="manager-staff-card__top">'+
             '<div class="team-card__avatar" style="width:44px;height:44px;font-size:var(--text-md);">'+ini+'</div>'+
             '<div style="flex:1"><div class="team-card__name">'+tech.name+'</div><div class="team-card__role">'+tech.role+' · '+availChip(tech.availability)+'</div></div>'+
-            '<a href="manager-dashboard.html?tech='+tech.id+'" class="btn btn-sm btn-outline" style="text-decoration:none">View Tasks</a>'+
+            '<a href="manager-dashboard.php?tech='+tech.id+'" class="btn btn-sm btn-outline" style="text-decoration:none">View Tasks</a>'+
           '</div>'+
           '<div class="manager-staff-card__stats">'+
             '<div class="msc-stat"><span class="msc-stat__num">'+myTasks.filter(function(t){return t.status==='pending';}).length+'</span><span class="msc-stat__label">Pending</span></div>'+
@@ -1035,7 +1075,7 @@
         return '<div class="maint-timeline-item">'+
           '<div class="maint-timeline-dot">'+(idx===0?CHK:DOT)+'</div>'+
           '<div class="maint-timeline-content">'+
-            '<div class="maint-timeline-action">'+item.entry.action+' <a href="task-details.html?id='+encodeURIComponent(item.task.id)+'" style="font-size:var(--text-xs);color:var(--color-muted);font-family:monospace;text-decoration:none;">'+item.task.id+'</a></div>'+
+            '<div class="maint-timeline-action">'+item.entry.action+' <a href="task-details.php?id='+encodeURIComponent(item.task.id)+'" style="font-size:var(--text-xs);color:var(--color-muted);font-family:monospace;text-decoration:none;">'+item.task.id+'</a></div>'+
             (item.entry.note?'<div class="maint-timeline-note">'+item.entry.note+'</div>':'')+
             '<div class="maint-timeline-meta"><span>'+item.entry.actor+'</span><span>·</span><span>'+fmtDateTime(item.entry.ts)+'</span></div>'+
           '</div>'+
