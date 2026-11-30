@@ -1,4 +1,8 @@
-﻿<!doctype html>
+﻿<?php
+require_once __DIR__ . '/../includes/auth.php';
+$currentUser = requireAuth();
+?>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -9,6 +13,8 @@
     if (window.location.search) dest += window.location.search;
     window.location.replace(dest);
   </script>
+
+<script>var CURRENT_USER = <?php echo json_encode($currentUser); ?>;</script>
 </head>
 <body><p>Redirecting to <a href="manager-dashboard.php">Manager Dashboard</a>…</p></body>
 </html>

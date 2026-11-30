@@ -1,4 +1,8 @@
-﻿<!doctype html>
+<?php
+require_once __DIR__ . '/../includes/auth.php';
+$currentUser = requireAuth();
+?>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -11,6 +15,8 @@
   <link rel="icon" type="image/x-icon" href="../public/favicon.ico">
   <link rel="stylesheet" href="../public/css/style.css">
   <link rel="stylesheet" href="../public/css/profile.css">
+
+<script>var CURRENT_USER = <?php echo json_encode($currentUser); ?>;</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -268,9 +274,7 @@
   <script>
     (function () {
       // ── Read session ───────────────────────────────────────────────────
-      var session = null;
-      try { session = JSON.parse(localStorage.getItem('campusone_session')); } catch (e) {}
-
+      var session = window.CURRENT_USER || null;
       if (!session) { window.location.replace('login.php'); return; }
 
       var el = function (id) { return document.getElementById(id); };
@@ -356,7 +360,7 @@
       });
 
       // ── Logout ─────────────────────────────────────────────────────────
-      function doLogout() { localStorage.removeItem('campusone_session'); window.location.replace('login.php'); }
+      function doLogout() { fetch('/includes/logout-handler.php', { method: 'POST' }).then(function() { window.location.replace('/views/login.php'); }).catch(function() { window.location.replace('/views/login.php'); }); }
       if (el('logout-btn'))      el('logout-btn').addEventListener('click', doLogout);
       if (el('logout-page-btn')) el('logout-page-btn').addEventListener('click', doLogout);
 
@@ -397,59 +401,54 @@
           var confirm = el('cp-confirm').value;
           var errEl   = el('cp-error');
           var okEl    = el('cp-success');
+          var submitBtn = el('cp-submit');
           ['cp-current', 'cp-new', 'cp-confirm'].forEach(clearPasswordError);
           errEl.textContent = '';
           errEl.classList.remove('is-visible');
           okEl.style.display = 'none';
 
-          // Find user's stored password to verify current one
-          var registered = [];
-          try { registered = JSON.parse(localStorage.getItem('campusone_registered_users') || '[]'); } catch (e) {}
-          var stored = registered.find(function (u) { return u.email.toLowerCase() === session.email.toLowerCase(); });
-          var mockPasswords = { 'student@miuegypt.edu.eg':'student123','supervisor@miuegypt.edu.eg':'super123','tech@miuegypt.edu.eg':'tech123','lostandfound@miuegypt.edu.eg':'lf123','admin@miuegypt.edu.eg':'admin123' };
-          var knownPassword = stored ? stored.password : mockPasswords[session.email];
-
           var hasError = false;
-          if (!current) {
-            showPasswordError('cp-current', 'Enter your current password.');
-            hasError = true;
-          } else if (!knownPassword) {
-            errEl.textContent = 'Unable to verify your current password. Please sign in again.';
-            errEl.classList.add('is-visible');
-            hasError = true;
-          } else if (current !== knownPassword) {
-            showPasswordError('cp-current', 'Current password is incorrect.');
-            hasError = true;
-          }
-          if (!newPw) {
-            showPasswordError('cp-new', 'Enter a new password.');
-            hasError = true;
-          } else if (newPw.length < 8) {
-            showPasswordError('cp-new', 'New password must be at least 8 characters.');
-            hasError = true;
-          }
-          if (!confirm) {
-            showPasswordError('cp-confirm', 'Confirm your new password.');
-            hasError = true;
-          } else if (newPw && newPw !== confirm) {
-            showPasswordError('cp-confirm', 'New passwords do not match.');
-            hasError = true;
-          }
+          if (!current) { showPasswordError('cp-current', 'Enter your current password.'); hasError = true; }
+          if (!newPw) { showPasswordError('cp-new', 'Enter a new password.'); hasError = true; }
+          else if (newPw.length < 8) { showPasswordError('cp-new', 'New password must be at least 8 characters.'); hasError = true; }
+          if (!confirm) { showPasswordError('cp-confirm', 'Confirm your new password.'); hasError = true; }
+          else if (newPw && newPw !== confirm) { showPasswordError('cp-confirm', 'New passwords do not match.'); hasError = true; }
           if (hasError) return;
 
-          // Update password in registered users
-          if (stored) {
-            stored.password = newPw;
-            try {
-              localStorage.setItem('campusone_registered_users', JSON.stringify(registered));
-            } catch (e) {
-              errEl.textContent = 'Could not save your new password. Please try again.';
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Updating\u2026';
+
+          var formData = new FormData();
+          formData.append('currentPassword', current);
+          formData.append('newPassword', newPw);
+          formData.append('confirmPassword', confirm);
+
+          fetch('/includes/change-password-handler.php', {
+            method: 'POST',
+            body: formData
+          })
+          .then(function (res) { return res.json(); })
+          .then(function (data) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Update password';
+            if (data.success) {
+              okEl.style.display = '';
+              cpForm.reset();
+            } else if (data.errors) {
+              if (data.errors.currentPassword) showPasswordError('cp-current', data.errors.currentPassword);
+              if (data.errors.newPassword) showPasswordError('cp-new', data.errors.newPassword);
+              if (data.errors.confirmPassword) showPasswordError('cp-confirm', data.errors.confirmPassword);
+            } else {
+              errEl.textContent = data.error || 'Could not update password. Please try again.';
               errEl.classList.add('is-visible');
-              return;
             }
-          }
-          okEl.style.display = '';
-          cpForm.reset();
+          })
+          .catch(function () {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Update password';
+            errEl.textContent = 'A network error occurred. Please try again.';
+            errEl.classList.add('is-visible');
+          });
         });
       }
     })();

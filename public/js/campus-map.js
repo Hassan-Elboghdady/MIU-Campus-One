@@ -1,4 +1,4 @@
-﻿/**
+/**
  * campus-map.js
  * CampusOne – Interactive Campus Map Component
  *
@@ -78,7 +78,7 @@ class CampusMapApp {
     this._currentUser = options.user || null;
     if (!this._currentUser) {
       try {
-        this._currentUser = JSON.parse(localStorage.getItem('campusone_session'));
+        this._currentUser = (window.CURRENT_USER || null);
       } catch (e) {}
     }
     this._canEdit = this._isEmergency

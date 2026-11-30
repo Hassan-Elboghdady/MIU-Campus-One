@@ -1,4 +1,8 @@
-﻿<!doctype html>
+<?php
+require_once __DIR__ . '/../includes/auth.php';
+$currentUser = requireAuth();
+?>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -14,6 +18,8 @@
   <link rel="stylesheet" href="../public/css/profile.css">
   <link rel="stylesheet" href="../public/css/student.css">
   <link rel="stylesheet" href="../public/css/map.css">
+
+<script>var CURRENT_USER = <?php echo json_encode($currentUser); ?>;</script>
 </head>
 <body>
   <a class="skip-link" href="#map-root">Skip to content</a>
@@ -118,8 +124,7 @@
   <!-- Auth guard + header interactivity (no ES modules needed) -->
   <script>
     (function () {
-      var s = null;
-      try { s = JSON.parse(localStorage.getItem('campusone_session')); } catch (e) {}
+      var s = window.CURRENT_USER || null;
       if (!s) { window.location.replace('login.php'); return; }
       /* L&F staff don't need the campus map — redirect them home */
       if (s.role === 'lost-found-staff') { window.location.replace('staff-lost-found.php'); return; }
@@ -151,7 +156,7 @@
       });
 
       var lb = el('logout-btn');
-      if (lb) lb.addEventListener('click', function () { localStorage.removeItem('campusone_session'); window.location.replace('login.php'); });
+      if (lb) lb.addEventListener('click', function () { fetch('/includes/logout-handler.php', { method: 'POST' }).then(function() { window.location.replace('/views/login.php'); }).catch(function() { window.location.replace('/views/login.php'); }); });
 
       var tog = el('app-menu-toggle'), nav = el('app-nav');
       if (tog && nav) tog.addEventListener('click', function () { var o = nav.classList.toggle('is-open'); tog.setAttribute('aria-expanded', String(o)); });
@@ -164,7 +169,7 @@
   <script>
     try {
       var sessionUser = null;
-      try { sessionUser = JSON.parse(localStorage.getItem('campusone_session')); } catch (e) {}
+      sessionUser = window.CURRENT_USER || null;
       new CampusMapApp('#map-root', {
         user: sessionUser,
         imageSrc: '../public/images/campus_aerial.png',

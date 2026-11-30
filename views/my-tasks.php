@@ -1,4 +1,8 @@
-﻿<!doctype html>
+<?php
+require_once __DIR__ . '/../includes/auth.php';
+$currentUser = requireRole(['staff', 'technician']);
+?>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -12,6 +16,8 @@
   <link rel="stylesheet" href="../public/css/profile.css">
   <link rel="stylesheet" href="../public/css/student.css">
   <link rel="stylesheet" href="../public/css/maintenance.css">
+
+<script>var CURRENT_USER = <?php echo json_encode($currentUser); ?>;</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>

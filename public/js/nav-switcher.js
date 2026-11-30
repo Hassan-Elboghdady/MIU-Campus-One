@@ -1,4 +1,4 @@
-﻿/* nav-switcher.js
+/* nav-switcher.js
    Dynamically rewrites <nav class="app-nav"> (header) AND
    <nav class="app-footer__links"> (footer) based on the signed-in user's role.
    Admin is left unchanged. Works on file:// — pure IIFE, no ES modules.
@@ -7,7 +7,7 @@
   'use strict';
 
   var s = null;
-  try { s = JSON.parse(localStorage.getItem('campusone_session')); } catch (e) {}
+  try { s = (window.CURRENT_USER || null); } catch (e) {}
   if (!s || !s.role) return;
 
   var NAV_SETS = {

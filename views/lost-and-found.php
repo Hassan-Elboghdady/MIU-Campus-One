@@ -1,4 +1,8 @@
-﻿<!doctype html>
+<?php
+require_once __DIR__ . '/../includes/auth.php';
+$currentUser = requireAuth();
+?>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -18,6 +22,8 @@
   <!-- Lost & Found page styles -->
   <link rel="stylesheet" href="../public/css/lost-and-found.css">
   <script src="../public/js/avatar.js" defer></script>
+
+<script>var CURRENT_USER = <?php echo json_encode($currentUser); ?>;</script>
 </head>
 <body>
 
@@ -298,8 +304,7 @@
   <!-- ── Inline auth guard + header wiring (no module required) ── -->
   <script>
     (function () {
-      var s = null;
-      try { s = JSON.parse(localStorage.getItem('campusone_session')); } catch (e) {}
+      var s = window.CURRENT_USER || null;
       if (!s) { window.location.replace('login.php'); return; }
       /* Allow students, lost-found-staff, and admin. Redirect everyone else. */
       var _RHM = { supervisor:'manager-dashboard.php', manager:'manager-dashboard.php', technician:'staff-dashboard.php', staff:'staff-dashboard.php', 'lost-found-manager':'maneger-lost-found.php' };
@@ -333,7 +338,7 @@
       });
 
       var lb = el('logout-btn');
-      if (lb) lb.addEventListener('click', function () { localStorage.removeItem('campusone_session'); window.location.replace('login.php'); });
+      if (lb) lb.addEventListener('click', function () { fetch('/includes/logout-handler.php', { method: 'POST' }).then(function() { window.location.replace('/views/login.php'); }).catch(function() { window.location.replace('/views/login.php'); }); });
 
       var tog = el('app-menu-toggle'), nav = el('app-nav');
       if (tog && nav) tog.addEventListener('click', function () { var o = nav.classList.toggle('is-open'); tog.setAttribute('aria-expanded', String(o)); });

@@ -1,163 +1,207 @@
-﻿/**
- * forgot-password.js - Forgot password logic for forgot-password.php
+/**
+ * forgot-password.js — Wired to backend OTP flow
  *
- * Step 1: Email field - shows a generic confirmation that does not
- *         reveal whether the email exists in the system.
+ * Step 1: Enter email → POST /includes/forgot-password-handler.php
+ *         Shows confirmation + reveals the OTP / new-password step.
  *
- * Step 2: Shown when URL contains ?step=reset (UI placeholder only).
- *         NOTE: In production the real reset link with a signed token
- *         will come from the backend. Replace this entire flow.
+ * Step 2: Enter OTP + new password → POST /includes/reset-password-handler.php
+ *         Shows success message.
  */
 
 import {
   renderFooter,
   initPublicMenuToggle,
-  validateRequired,
-  validateEmail,
-  validatePasswordLength,
-  validateMatch,
-  showError,
-  clearError,
 } from './common.js';
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', function () {
   renderFooter();
   initPublicMenuToggle();
 
-  const params      = new URLSearchParams(window.location.search);
-  const isResetStep = params.get('step') === 'reset';
-
-  const step1 = document.getElementById('step-request');
-  const step2 = document.getElementById('step-reset');
+  var step1 = document.getElementById('step-request');
+  var step2 = document.getElementById('step-reset');
   if (!step1 || !step2) return;
 
-  // Step 1 is is-active by default in HTML.
-  // Only swap if the URL says ?step=reset.
-  if (isResetStep) {
-    step1.classList.remove('is-active');
-    step2.classList.add('is-active');
-    initResetStep();
-  } else {
-    // Step 1 already visible, just wire up the form
-    initRequestStep();
-  }
+  initRequestStep();
+  initResetStep();
 
-  // --------------------------------------------------------------------------
-  // Step 1
-  // --------------------------------------------------------------------------
+  // ---------- Step 1: Request OTP ----------
   function initRequestStep() {
-    const form       = document.getElementById('forgot-form');
-    const emailInput = document.getElementById('forgot-email');
-    const emailError = document.getElementById('forgot-email-error');
-    const confirmEl  = document.getElementById('forgot-confirm');
-    const submitBtn  = document.getElementById('forgot-submit');
+    var form       = document.getElementById('forgot-form');
+    var emailInput = document.getElementById('forgot-email');
+    var emailError = document.getElementById('forgot-email-error');
+    var confirmEl  = document.getElementById('forgot-confirm');
+    var summaryEl  = document.getElementById('forgot-summary-error');
+    var submitBtn  = document.getElementById('forgot-submit');
     if (!form) return;
 
-    emailInput.addEventListener('blur', () => {
-      const r = validateRequired(emailInput.value, 'Email');
-      if (r) { showError(emailInput, emailError, r); return; }
-      const f = validateEmail(emailInput.value);
-      if (f)  { showError(emailInput, emailError, f); }
-      else    { clearError(emailInput, emailError); }
-    });
-
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', function (e) {
       e.preventDefault();
-      clearError(emailInput, emailError);
-      const r = validateRequired(emailInput.value, 'Email');
-      if (r) { showError(emailInput, emailError, r); return; }
-      const f = validateEmail(emailInput.value);
-      if (f) { showError(emailInput, emailError, f); return; }
+      clearErr(emailInput, emailError);
+      if (summaryEl) { summaryEl.textContent = ''; summaryEl.classList.remove('is-visible'); }
 
-      submitBtn.classList.add('is-loading');
-      submitBtn.setAttribute('aria-disabled', 'true');
+      var email = emailInput.value.trim();
+      if (!email) { showErr(emailInput, emailError, 'Email is required.'); return; }
+      if (!/^[^\s@]+@(miuegypt|miu)\.edu\.eg$/i.test(email)) {
+        showErr(emailInput, emailError, 'Use your @miuegypt.edu.eg or @miu.edu.eg email.');
+        return;
+      }
 
-      // Do NOT reveal whether the email exists in the system.
-      setTimeout(() => {
-        submitBtn.classList.remove('is-loading');
-        submitBtn.removeAttribute('aria-disabled');
-        form.classList.add('visually-hidden');
-        if (confirmEl) confirmEl.classList.add('is-active');
-      }, 450);
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending…';
+
+      var formData = new FormData();
+      formData.append('email', email);
+
+      fetch('/includes/forgot-password-handler.php', {
+        method: 'POST',
+        body: formData
+      })
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Send Reset Link';
+        if (data.success) {
+          // Hide the email form, show the "check inbox" message
+          form.classList.add('visually-hidden');
+          if (confirmEl) confirmEl.classList.add('is-active');
+          // Also show step 2 (OTP + new password)
+          step1.classList.remove('is-active');
+          step2.classList.add('is-active');
+        } else {
+          if (summaryEl) {
+            summaryEl.textContent = data.error || 'Something went wrong. Please try again.';
+            summaryEl.classList.add('is-visible');
+          }
+        }
+      })
+      .catch(function () {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Send Reset Link';
+        if (summaryEl) {
+          summaryEl.textContent = 'A network error occurred. Please try again.';
+          summaryEl.classList.add('is-visible');
+        }
+      });
     });
   }
 
-  // --------------------------------------------------------------------------
-  // Step 2
-  // NOTE: In production, POST the new password + signed token to the backend.
-  // --------------------------------------------------------------------------
+  // ---------- Step 2: Verify OTP + Set new password ----------
   function initResetStep() {
-    const form         = document.getElementById('reset-form');
-    const passInput    = document.getElementById('reset-password');
-    const passError    = document.getElementById('reset-password-error');
-    const confirmInput = document.getElementById('reset-confirm-password');
-    const confirmError = document.getElementById('reset-confirm-error');
-    const successEl    = document.getElementById('reset-success');
-    const submitBtn    = document.getElementById('reset-submit');
+    var form         = document.getElementById('reset-form');
+    var otpInput     = document.getElementById('reset-otp');
+    var otpError     = document.getElementById('reset-otp-error');
+    var passInput    = document.getElementById('reset-password');
+    var passError    = document.getElementById('reset-password-error');
+    var confirmInput = document.getElementById('reset-confirm-password');
+    var confirmError = document.getElementById('reset-confirm-error');
+    var successEl    = document.getElementById('reset-success');
+    var summaryEl    = document.getElementById('reset-summary-error');
+    var submitBtn    = document.getElementById('reset-submit');
     if (!form) return;
 
     setupPasswordToggle('reset-pass-toggle', passInput);
     setupPasswordToggle('reset-confirm-toggle', confirmInput);
 
-    passInput.addEventListener('blur', () => {
-      const r = validateRequired(passInput.value, 'New password');
-      if (r) { showError(passInput, passError, r); return; }
-      const l = validatePasswordLength(passInput.value);
-      if (l)  { showError(passInput, passError, l); }
-      else    { clearError(passInput, passError); }
-    });
-
-    confirmInput.addEventListener('blur', () => {
-      const r = validateRequired(confirmInput.value, 'Confirm password');
-      if (r) { showError(confirmInput, confirmError, r); return; }
-      const m = validateMatch(passInput.value, confirmInput.value);
-      if (m)  { showError(confirmInput, confirmError, m); }
-      else    { clearError(confirmInput, confirmError); }
-    });
-
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', function (e) {
       e.preventDefault();
-      clearError(passInput, passError);
-      clearError(confirmInput, confirmError);
-      let hasError = false;
+      clearErr(otpInput, otpError);
+      clearErr(passInput, passError);
+      clearErr(confirmInput, confirmError);
+      if (summaryEl) { summaryEl.textContent = ''; summaryEl.classList.remove('is-visible'); }
+      var hasError = false;
 
-      const r1 = validateRequired(passInput.value, 'New password');
-      if (r1) { showError(passInput, passError, r1); hasError = true; }
-      else {
-        const l = validatePasswordLength(passInput.value);
-        if (l) { showError(passInput, passError, l); hasError = true; }
-      }
+      var otp     = otpInput ? otpInput.value.trim() : '';
+      var pass    = passInput ? passInput.value : '';
+      var confirm = confirmInput ? confirmInput.value : '';
 
-      const r2 = validateRequired(confirmInput.value, 'Confirm password');
-      if (r2) { showError(confirmInput, confirmError, r2); hasError = true; }
-      else if (!hasError) {
-        const m = validateMatch(passInput.value, confirmInput.value);
-        if (m) { showError(confirmInput, confirmError, m); hasError = true; }
-      }
+      if (!otp) { showErr(otpInput, otpError, 'Reset code is required.'); hasError = true; }
+      else if (!/^\d{6}$/.test(otp)) { showErr(otpInput, otpError, 'Enter the 6-digit code from your email.'); hasError = true; }
+
+      if (!pass) { showErr(passInput, passError, 'New password is required.'); hasError = true; }
+      else if (pass.length < 8) { showErr(passInput, passError, 'Password must be at least 8 characters.'); hasError = true; }
+
+      if (!confirm) { showErr(confirmInput, confirmError, 'Please confirm your password.'); hasError = true; }
+      else if (pass !== confirm) { showErr(confirmInput, confirmError, 'Passwords do not match.'); hasError = true; }
 
       if (hasError) return;
 
-      submitBtn.classList.add('is-loading');
-      submitBtn.setAttribute('aria-disabled', 'true');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Saving…';
 
-      setTimeout(() => {
-        submitBtn.classList.remove('is-loading');
-        submitBtn.removeAttribute('aria-disabled');
-        form.classList.add('visually-hidden');
-        if (successEl) successEl.classList.add('is-active');
-      }, 450);
+      var formData = new FormData();
+      formData.append('otp', otp);
+      formData.append('newPassword', pass);
+      formData.append('confirmPassword', confirm);
+
+      fetch('/includes/reset-password-handler.php', {
+        method: 'POST',
+        body: formData
+      })
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        if (data.success) {
+          form.classList.add('visually-hidden');
+          if (successEl) successEl.classList.add('is-active');
+        } else if (data.errors) {
+          if (data.errors.otp) showErr(otpInput, otpError, data.errors.otp);
+          if (data.errors.newPassword) showErr(passInput, passError, data.errors.newPassword);
+          if (data.errors.confirmPassword) showErr(confirmInput, confirmError, data.errors.confirmPassword);
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Set New Password';
+        } else {
+          if (summaryEl) {
+            summaryEl.textContent = data.error || 'Something went wrong. Please try again.';
+            summaryEl.classList.add('is-visible');
+          }
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Set New Password';
+        }
+      })
+      .catch(function () {
+        if (summaryEl) {
+          summaryEl.textContent = 'A network error occurred. Please try again.';
+          summaryEl.classList.add('is-visible');
+        }
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Set New Password';
+      });
     });
   }
 
+  // ---------- Helpers ----------
+  function showErr(field, errorEl, msg) {
+    if (field) {
+      field.classList.add('is-error');
+      field.setAttribute('aria-invalid', 'true');
+    }
+    if (errorEl) {
+      errorEl.textContent = msg;
+      errorEl.classList.add('is-visible');
+    }
+  }
+
+  function clearErr(field, errorEl) {
+    if (field) {
+      field.classList.remove('is-error');
+      field.removeAttribute('aria-invalid');
+    }
+    if (errorEl) {
+      errorEl.textContent = '';
+      errorEl.classList.remove('is-visible');
+    }
+  }
+
   function setupPasswordToggle(toggleId, input) {
-    const btn = document.getElementById(toggleId);
+    var btn = document.getElementById(toggleId);
     if (!btn || !input) return;
-    btn.addEventListener('click', () => {
-      const isHidden = input.type === 'password';
+    btn.addEventListener('click', function () {
+      var isHidden = input.type === 'password';
       input.type = isHidden ? 'text' : 'password';
       btn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
-      btn.querySelector('.icon-eye')?.classList.toggle('visually-hidden', isHidden);
-      btn.querySelector('.icon-eye-off')?.classList.toggle('visually-hidden', !isHidden);
+      var eye    = btn.querySelector('.icon-eye');
+      var eyeOff = btn.querySelector('.icon-eye-off');
+      if (eye) eye.classList.toggle('visually-hidden', isHidden);
+      if (eyeOff) eyeOff.classList.toggle('visually-hidden', !isHidden);
     });
   }
 });

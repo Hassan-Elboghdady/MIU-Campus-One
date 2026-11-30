@@ -116,7 +116,7 @@ function renderMyClaims() {
   const backLink = app.querySelector(".back-link");
   if (backLink) backLink.addEventListener("click", event => { event.preventDefault(); navigate("new"); });
 
-  const session = JSON.parse(localStorage.getItem("campusone_session") || "null");
+  const session = (window.CURRENT_USER || null);
   let claims = [];
   let inventory = [];
   try {
@@ -202,7 +202,7 @@ function renderClaim() {
     }
     document.querySelector("#claim-student-id").setCustomValidity("");
     if (!event.currentTarget.reportValidity()) return;
-    const session = JSON.parse(localStorage.getItem("campusone_session") || "null");
+    const session = (window.CURRENT_USER || null);
     const form = new FormData(event.currentTarget);
     let claims = [];
     try {
@@ -235,7 +235,7 @@ function renderClaim() {
 function handleReportSubmit(event) {
   event.preventDefault();
   if (!event.currentTarget.reportValidity()) return;
-  const session = JSON.parse(localStorage.getItem("campusone_session") || "null");
+  const session = (window.CURRENT_USER || null);
   const form = new FormData(event.currentTarget);
   const report = {
     id: `report-${Date.now()}`,

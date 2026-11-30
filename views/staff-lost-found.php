@@ -1,4 +1,8 @@
-﻿<!doctype html>
+<?php
+require_once __DIR__ . '/../includes/auth.php';
+$currentUser = requireRole(['lost-found-staff', 'lost-found-manager', 'admin']);
+?>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -9,6 +13,8 @@
   <link rel="stylesheet" href="../public/css/profile.css">
   <link rel="stylesheet" href="../public/css/staff-lost-and-found.css">
   <script src="../public/js/avatar.js" defer></script>
+
+<script>var CURRENT_USER = <?php echo json_encode($currentUser); ?>;</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -101,8 +107,7 @@
   <script>
     (function () {
       /* ─ Auth guard: only lost-found-staff may enter ─ */
-      var s = null;
-      try { s = JSON.parse(localStorage.getItem('campusone_session')); } catch (e) {}
+      var s = window.CURRENT_USER || null;
       if (!s) { window.location.replace('login.php'); return; }
       var ROLE_HOME = { student:'home.php', supervisor:'manager-dashboard.php', manager:'manager-dashboard.php', technician:'staff-dashboard.php', staff:'staff-dashboard.php', 'lost-found-manager':'maneger-lost-found.php' };
       if (s.role !== 'lost-found-staff' && s.role !== 'admin') { window.location.replace(ROLE_HOME[s.role] || 'login.php'); return; }
