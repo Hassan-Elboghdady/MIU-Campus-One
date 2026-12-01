@@ -9,6 +9,8 @@
  */
 
 require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../models/User.php';
+require_once __DIR__ . '/../utils/validation.php';
 session_start();
 
 header('Content-Type: application/json');
@@ -37,18 +39,8 @@ if (empty($otp)) {
 }
 
 // Validate password (same rules as registration)
-if (empty($newPassword)) {
-    $errors['newPassword'] = 'New password is required.';
-} else {
-    $pwErrors = [];
-    if (strlen($newPassword) < 8)              $pwErrors[] = 'at least 8 characters';
-    if (!preg_match('/[A-Z]/', $newPassword))   $pwErrors[] = 'one uppercase letter';
-    if (!preg_match('/[a-z]/', $newPassword))   $pwErrors[] = 'one lowercase letter';
-    if (!preg_match('/[0-9]/', $newPassword))   $pwErrors[] = 'one number';
-    if (!preg_match('/[^A-Za-z0-9]/', $newPassword)) $pwErrors[] = 'one special character';
-    if (!empty($pwErrors)) {
-        $errors['newPassword'] = 'Password needs: ' . implode(', ', $pwErrors) . '.';
-    }
+if ($pwErr = validatePasswordStrength($newPassword, 'New password is required.')) {
+    $errors['newPassword'] = $pwErr;
 }
 
 if (empty($confirm)) {
@@ -65,9 +57,7 @@ if (!empty($errors)) {
 
 // Look up user
 $pdo  = Database::get();
-$stmt = $pdo->prepare("SELECT id FROM users WHERE LOWER(email) = LOWER(?)");
-$stmt->execute([$email]);
-$user = $stmt->fetch();
+$user = User::findByEmail($pdo, $email);
 
 if (!$user) {
     http_response_code(400);
@@ -101,6 +91,10 @@ try {
     // Mark token as used
     $stmt = $pdo->prepare("UPDATE password_resets SET used = TRUE WHERE id = ?");
     $stmt->execute([$reset['id']]);
+
+    // Invalidate any Remember Me tokens after password reset
+    $stmt = $pdo->prepare("DELETE FROM remember_tokens WHERE user_id = ?");
+    $stmt->execute([$user['id']]);
 
     $pdo->commit();
 } catch (Exception $e) {

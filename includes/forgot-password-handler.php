@@ -10,6 +10,7 @@
 
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../config/mail.php';
+require_once __DIR__ . '/../models/User.php';
 session_start();
 
 header('Content-Type: application/json');
@@ -30,11 +31,9 @@ if (empty($email)) {
 
 // Look up user
 $pdo  = Database::get();
-$stmt = $pdo->prepare("SELECT id, name FROM users WHERE LOWER(email) = LOWER(?) AND is_active = TRUE");
-$stmt->execute([$email]);
-$user = $stmt->fetch();
+$user = User::findByEmail($pdo, $email);
 
-if (!$user) {
+if (!$user || !$user['is_active']) {
     // Don't reveal if email exists or not (security)
     echo json_encode(['success' => true, 'message' => 'If that email is registered, a reset code has been sent.']);
     exit;

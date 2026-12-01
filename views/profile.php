@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../middleware/auth.php';
 $currentUser = requireAuth();
 ?>
 <!doctype html>
@@ -173,9 +173,9 @@ $currentUser = requireAuth();
                 <h2 id="password-heading" class="profile-section__title">Change password</h2>
               </div>
               <div class="profile-section__body">
-                <div id="cp-success" class="alert alert-success" role="status" style="display:none;">Password updated successfully.</div>
+                <div id="cp-success" class="alert alert-success" role="status">Password updated successfully.</div>
                 <div id="cp-error"   class="alert alert-error"   role="alert"></div>
-                <form id="change-password-form" class="auth-form" novalidate>
+                <form id="change-password-form" class="profile-form" novalidate>
                   <div class="form-group">
                     <label for="cp-current" class="form-label">Current password <span class="required-mark" aria-hidden="true">*</span></label>
                     <input type="password" id="cp-current" class="form-input" autocomplete="current-password" required>
@@ -202,6 +202,7 @@ $currentUser = requireAuth();
                 <h2 id="notif-heading" class="profile-section__title">Notification settings</h2>
               </div>
               <div class="profile-section__body">
+                <div id="notif-status" class="alert alert-success" role="status"></div>
                 <div class="toggle-group">
                   <div class="toggle-item">
                     <div class="toggle-label">
@@ -278,12 +279,30 @@ $currentUser = requireAuth();
       if (!session) { window.location.replace('login.php'); return; }
 
       var el = function (id) { return document.getElementById(id); };
-      var initials = (session.name || '?').trim().split(/\s+/).map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase();
+      function getInitials(name) {
+        return (name || '?').trim().split(/\s+/).map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase();
+      }
+      function applyUserDisplay(user) {
+        var ini = getInitials(user.name);
+        if (el('nav-initials'))        el('nav-initials').textContent        = ini;
+        if (el('nav-user-name'))       el('nav-user-name').textContent       = user.name      || '';
+        if (el('nav-user-email'))      el('nav-user-email').textContent      = user.email     || '';
+        if (el('avatar-big-initials')) el('avatar-big-initials').textContent = ini;
+        if (el('avatar-name'))         el('avatar-name').textContent         = user.name      || '';
+        if (el('avatar-email'))        el('avatar-email').textContent        = user.email     || '';
+        if (el('avatar-role-badge'))   el('avatar-role-badge').textContent   = user.role      || '';
+        if (el('profile-name'))        el('profile-name').textContent        = user.name      || '—';
+        if (el('profile-email'))       el('profile-email').textContent       = user.email     || '—';
+        if (el('profile-id'))          el('profile-id').textContent          = user.studentId || '—';
+        if (el('profile-faculty'))     el('profile-faculty').textContent     = user.faculty   || '—';
+        if (el('profile-role'))        el('profile-role').textContent        = user.role      || '—';
+        if (window.CampusOneAvatar && typeof window.CampusOneAvatar.render === 'function') {
+          window.CampusOneAvatar.render(user);
+        }
+      }
 
-      // ── Nav header ─────────────────────────────────────────────────────
-      if (el('nav-initials'))   el('nav-initials').textContent   = initials;
-      if (el('nav-user-name'))  el('nav-user-name').textContent  = session.name  || '';
-      if (el('nav-user-email')) el('nav-user-email').textContent = session.email || '';
+      // ── Initial nav/profile display ────────────────────────────────────
+      applyUserDisplay(session);
 
       // ── Role-aware header ───────────────────────────────────────────────
       var STAFF_ROLES = ['supervisor', 'staff', 'admin', 'technician'];
@@ -325,18 +344,20 @@ $currentUser = requireAuth();
         if (emergencyBtn) emergencyBtn.style.display = 'none';
       }
 
-      // ── Avatar card ────────────────────────────────────────────────────
-      if (el('avatar-big-initials')) el('avatar-big-initials').textContent = initials;
-      if (el('avatar-name'))         el('avatar-name').textContent         = session.name  || '';
-      if (el('avatar-email'))        el('avatar-email').textContent        = session.email || '';
-      if (el('avatar-role-badge'))   el('avatar-role-badge').textContent   = session.role  || '';
+      // ── Shared field validation helpers ────────────────────────────────
+      function showFieldError(fieldId, message) {
+        var field = el(fieldId);
+        var error = el(fieldId + '-error');
+        if (field) { field.classList.add('is-error'); field.setAttribute('aria-invalid', 'true'); }
+        if (error) { error.textContent = message; error.classList.add('is-visible'); }
+      }
 
-      // ── Account info rows ──────────────────────────────────────────────
-      if (el('profile-name'))    el('profile-name').textContent    = session.name      || '—';
-      if (el('profile-email'))   el('profile-email').textContent   = session.email     || '—';
-      if (el('profile-id'))      el('profile-id').textContent      = session.studentId || '—';
-      if (el('profile-faculty')) el('profile-faculty').textContent = session.faculty   || '—';
-      if (el('profile-role'))    el('profile-role').textContent    = session.role      || '—';
+      function clearFieldError(fieldId) {
+        var field = el(fieldId);
+        var error = el(fieldId + '-error');
+        if (field) { field.classList.remove('is-error'); field.removeAttribute('aria-invalid'); }
+        if (error) { error.textContent = ''; error.classList.remove('is-visible'); }
+      }
 
       // ── Dropdowns ──────────────────────────────────────────────────────
       function initDropdown(triggerId, panelId) {
@@ -376,24 +397,6 @@ $currentUser = requireAuth();
       // ── Change password form ───────────────────────────────────────────
       var cpForm = el('change-password-form');
       if (cpForm) {
-        function showPasswordError(fieldId, message) {
-          var field = el(fieldId);
-          var error = el(fieldId + '-error');
-          field.classList.add('is-error');
-          field.setAttribute('aria-invalid', 'true');
-          error.textContent = message;
-          error.classList.add('is-visible');
-        }
-
-        function clearPasswordError(fieldId) {
-          var field = el(fieldId);
-          var error = el(fieldId + '-error');
-          field.classList.remove('is-error');
-          field.removeAttribute('aria-invalid');
-          error.textContent = '';
-          error.classList.remove('is-visible');
-        }
-
         cpForm.addEventListener('submit', function (e) {
           e.preventDefault();
           var current = el('cp-current').value;
@@ -402,17 +405,17 @@ $currentUser = requireAuth();
           var errEl   = el('cp-error');
           var okEl    = el('cp-success');
           var submitBtn = el('cp-submit');
-          ['cp-current', 'cp-new', 'cp-confirm'].forEach(clearPasswordError);
+          ['cp-current', 'cp-new', 'cp-confirm'].forEach(clearFieldError);
           errEl.textContent = '';
           errEl.classList.remove('is-visible');
-          okEl.style.display = 'none';
+          okEl.classList.remove('is-visible');
 
           var hasError = false;
-          if (!current) { showPasswordError('cp-current', 'Enter your current password.'); hasError = true; }
-          if (!newPw) { showPasswordError('cp-new', 'Enter a new password.'); hasError = true; }
-          else if (newPw.length < 8) { showPasswordError('cp-new', 'New password must be at least 8 characters.'); hasError = true; }
-          if (!confirm) { showPasswordError('cp-confirm', 'Confirm your new password.'); hasError = true; }
-          else if (newPw && newPw !== confirm) { showPasswordError('cp-confirm', 'New passwords do not match.'); hasError = true; }
+          if (!current) { showFieldError('cp-current', 'Enter your current password.'); hasError = true; }
+          if (!newPw) { showFieldError('cp-new', 'Enter a new password.'); hasError = true; }
+          else if (newPw.length < 8) { showFieldError('cp-new', 'New password must be at least 8 characters.'); hasError = true; }
+          if (!confirm) { showFieldError('cp-confirm', 'Confirm your new password.'); hasError = true; }
+          else if (newPw && newPw !== confirm) { showFieldError('cp-confirm', 'New passwords do not match.'); hasError = true; }
           if (hasError) return;
 
           submitBtn.disabled = true;
@@ -432,12 +435,12 @@ $currentUser = requireAuth();
             submitBtn.disabled = false;
             submitBtn.textContent = 'Update password';
             if (data.success) {
-              okEl.style.display = '';
+              okEl.classList.add('is-visible');
               cpForm.reset();
             } else if (data.errors) {
-              if (data.errors.currentPassword) showPasswordError('cp-current', data.errors.currentPassword);
-              if (data.errors.newPassword) showPasswordError('cp-new', data.errors.newPassword);
-              if (data.errors.confirmPassword) showPasswordError('cp-confirm', data.errors.confirmPassword);
+              if (data.errors.currentPassword) showFieldError('cp-current', data.errors.currentPassword);
+              if (data.errors.newPassword) showFieldError('cp-new', data.errors.newPassword);
+              if (data.errors.confirmPassword) showFieldError('cp-confirm', data.errors.confirmPassword);
             } else {
               errEl.textContent = data.error || 'Could not update password. Please try again.';
               errEl.classList.add('is-visible');
@@ -451,6 +454,62 @@ $currentUser = requireAuth();
           });
         });
       }
+
+      // ── Notification settings ──────────────────────────────────────────
+      var notifInputs = [
+        { el: el('notif-maintenance'),   key: 'maintenance',   def: true  },
+        { el: el('notif-lost-found'),    key: 'lostFound',     def: true  },
+        { el: el('notif-announcements'), key: 'announcements', def: false },
+      ];
+      var notifStatus = el('notif-status');
+      var prefs = session.notifPrefs || {};
+
+      function showNotifStatus(msg, isError) {
+        if (!notifStatus) return;
+        notifStatus.textContent = msg;
+        notifStatus.classList.toggle('alert-error', Boolean(isError));
+        notifStatus.classList.toggle('alert-success', !isError);
+        notifStatus.classList.add('is-visible');
+      }
+
+      notifInputs.forEach(function (item) {
+        if (!item.el) return;
+        item.el.checked = (item.key in prefs) ? Boolean(prefs[item.key]) : item.def;
+
+        item.el.addEventListener('change', function () {
+          var changedInput = item.el;
+          var prevChecked = !changedInput.checked;
+          var formData = new FormData();
+          formData.append('action', 'update_notifications');
+          notifInputs.forEach(function (entry) {
+            if (entry.el) formData.append(entry.key, entry.el.checked ? '1' : '0');
+          });
+
+          fetch('/includes/profile-handler.php', {
+            method: 'POST',
+            body: formData
+          })
+          .then(function (res) { return res.json(); })
+          .then(function (data) {
+            if (data.success) {
+              if (data.user) {
+                session = data.user;
+                window.CURRENT_USER = data.user;
+              } else if (data.notifPrefs) {
+                session.notifPrefs = data.notifPrefs;
+              }
+              showNotifStatus('Notification preferences saved.', false);
+            } else {
+              changedInput.checked = prevChecked;
+              showNotifStatus(data.error || 'Could not save notification settings.', true);
+            }
+          })
+          .catch(function () {
+            changedInput.checked = prevChecked;
+            showNotifStatus('Network error. Could not save notification settings.', true);
+          });
+        });
+      });
     })();
   </script>
 <script src="../public/js/back-button.js"></script>

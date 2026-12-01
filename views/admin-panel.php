@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../middleware/auth.php';
 $currentUser = requireRole(['admin']);
 ?>
 <!doctype html>
@@ -66,7 +66,7 @@ $currentUser = requireRole(['admin']);
 
     /* Inline edit modal */
     .admin-modal { position:fixed; inset:0; background:rgba(0,0,0,.45); display:flex; align-items:center; justify-content:center; z-index:900; }
-    .admin-modal__card { background:#fff; border-radius:var(--radius-card); padding:var(--space-6); width:min(440px,95vw); box-shadow:var(--shadow-lg); }
+    .admin-modal__card { background:#fff; border-radius:var(--radius-card); padding:var(--space-6); width:min(440px,95vw); max-height:90vh; overflow-y:auto; box-shadow:var(--shadow-lg); }
     .admin-modal__title { font-size:var(--text-lg); font-weight:700; margin-block-end:var(--space-4); }
     .admin-modal__grid { display:grid; gap:var(--space-4); }
     .admin-modal .form-group { display:flex; flex-direction:column; gap:4px; }
@@ -476,6 +476,13 @@ $currentUser = requireRole(['admin']);
           <label for="eu-studentid">Student ID</label>
           <input id="eu-studentid" type="text" placeholder="(optional)">
         </div>
+        <div class="form-group">
+          <label for="eu-status">Account Status</label>
+          <select id="eu-status">
+            <option value="1">Active</option>
+            <option value="0">Inactive</option>
+          </select>
+        </div>
       </div>
       <div class="admin-modal__footer">
         <button type="button" class="btn btn-outline" id="eu-cancel">Cancel</button>
@@ -857,6 +864,8 @@ $currentUser = requireRole(['admin']);
       el('eu-role').value = user.role || 'student';
       el('eu-faculty').value = user.faculty || '';
       el('eu-studentid').value = user.studentId || '';
+      el('eu-status').value = user.isActive === false ? '0' : '1';
+      el('eu-status').disabled = Number(user.id) === Number(session.id);
       el('edit-user-modal').style.display = 'flex';
     }
     el('eu-cancel').addEventListener('click', function(){ el('edit-user-modal').style.display='none'; });
@@ -869,7 +878,8 @@ $currentUser = requireRole(['admin']);
         email: el('eu-email').value.trim().toLowerCase(),
         role: el('eu-role').value,
         faculty: el('eu-faculty').value.trim() || null,
-        studentId: el('eu-studentid').value.trim() || null
+        studentId: el('eu-studentid').value.trim() || null,
+        isActive: el('eu-status').value === '1'
       };
       var pw = el('eu-password').value.trim();
       if (pw) updated.password = pw;

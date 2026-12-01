@@ -1,4 +1,4 @@
-﻿/* ==========================================================================
+/* ==========================================================================
    CampusOne – profile.css
    Styles for profile.php: app navbar, dropdowns, mobile menu,
    emergency button, profile layout, avatar, toggle switches.
@@ -511,6 +511,27 @@
   padding-inline: var(--space-5);
   border-block-end: 1px solid var(--color-border);
   background-color: var(--color-bg);
+}
+
+.profile-section__header--actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.profile-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.profile-form__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
 }
 
 .profile-section__title {

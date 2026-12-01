@@ -1,3 +1,10 @@
+<?php
+require_once __DIR__ . '/../middleware/auth.php';
+if ($user = getCurrentUser()) {
+    header('Location: ' . getRoleHome($user['role']));
+    exit;
+}
+?>
 <!doctype html>
 <html lang="en">
 <head>
@@ -278,6 +285,13 @@
             <span id="reg-confirm-error" class="form-error" role="alert"></span>
           </div>
 
+          <div class="auth-links">
+            <label class="form-checkbox-group">
+              <input type="checkbox" id="reg-remember" name="remember" class="form-checkbox">
+              <span>Remember me</span>
+            </label>
+          </div>
+
           <button type="submit" id="reg-submit" class="btn btn-primary btn-lg">Create account</button>
 
         </form>
@@ -301,6 +315,7 @@
       var facultySelect = document.getElementById('reg-faculty');
       var passInput     = document.getElementById('reg-password');
       var confirmInput  = document.getElementById('reg-confirm-password');
+      var rememberInput = document.getElementById('reg-remember');
       var summaryAlert  = document.getElementById('reg-summary-error');
       var submitBtn     = document.getElementById('reg-submit');
       if (!form) return;
@@ -430,6 +445,7 @@
         formData.append('confirmPassword', confirm);
         formData.append('studentId', id);
         formData.append('faculty', faculty);
+        formData.append('remember', (rememberInput && rememberInput.checked) ? '1' : '0');
 
         fetch('/includes/register-handler.php', {
           method: 'POST',
@@ -438,6 +454,13 @@
         .then(function (res) { return res.json(); })
         .then(function (data) {
           if (data.success) {
+            try {
+              if (rememberInput && rememberInput.checked) {
+                localStorage.setItem('campusone_remembered_email', email);
+              } else {
+                localStorage.removeItem('campusone_remembered_email');
+              }
+            } catch (err) {}
             window.location.replace(data.redirect || '/views/home.php');
           } else if (data.errors) {
             // Show field-specific errors from backend
