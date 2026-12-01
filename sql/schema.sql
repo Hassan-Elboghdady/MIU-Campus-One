@@ -10,7 +10,10 @@ CREATE TABLE IF NOT EXISTS users (
                                     'lost-found-staff','lost-found-manager','admin')),
     student_id      VARCHAR(20) DEFAULT NULL,
     faculty         VARCHAR(100) DEFAULT NULL,
-    avatar_url      VARCHAR(500) DEFAULT NULL,
+    avatar_url      TEXT DEFAULT NULL,
+    notif_maintenance   BOOLEAN NOT NULL DEFAULT TRUE,
+    notif_lost_found    BOOLEAN NOT NULL DEFAULT TRUE,
+    notif_announcements BOOLEAN NOT NULL DEFAULT FALSE,
     is_active       BOOLEAN NOT NULL DEFAULT TRUE,
     created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -24,6 +27,17 @@ CREATE TABLE IF NOT EXISTS password_resets (
     token           VARCHAR(64) NOT NULL UNIQUE,
     expires_at      TIMESTAMP NOT NULL,
     used            BOOLEAN DEFAULT FALSE,
+    created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 2B. REMEMBER ME TOKENS
+
+CREATE TABLE IF NOT EXISTS remember_tokens (
+    id              SERIAL PRIMARY KEY,
+    user_id         INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    selector        VARCHAR(24) NOT NULL UNIQUE,
+    token_hash      VARCHAR(64) NOT NULL,
+    expires_at      TIMESTAMP NOT NULL,
     created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -219,3 +233,4 @@ CREATE INDEX IF NOT EXISTS idx_tasks_status       ON tasks(status);
 CREATE INDEX IF NOT EXISTS idx_lf_items_status    ON lf_items(status);
 CREATE INDEX IF NOT EXISTS idx_lf_claims_item     ON lf_claims(item_id);
 CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id, is_read);
+CREATE INDEX IF NOT EXISTS idx_remember_user      ON remember_tokens(user_id);

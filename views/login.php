@@ -1,3 +1,10 @@
+<?php
+require_once __DIR__ . '/../middleware/auth.php';
+if ($user = getCurrentUser()) {
+    header('Location: ' . getRoleHome($user['role']));
+    exit;
+}
+?>
 <!doctype html>
 <html lang="en">
 <head>
@@ -216,6 +223,7 @@
           var formData = new FormData();
           formData.append('email', email);
           formData.append('password', password);
+          formData.append('remember', (rememberInput && rememberInput.checked) ? '1' : '0');
 
           fetch('/includes/login-handler.php', {
             method: 'POST',

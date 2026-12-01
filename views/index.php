@@ -1,4 +1,9 @@
-﻿<!doctype html>
+<?php
+require_once __DIR__ . '/../middleware/auth.php';
+$currentUser = getCurrentUser();
+$dashboardHref = $currentUser ? getRoleHome($currentUser['role']) : 'login.php';
+?>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -37,8 +42,12 @@
       </nav>
 
       <div class="site-header__actions">
-        <a href="login.php" class="btn-outline" id="header-login-btn">Log In</a>
-        <a href="register.php" class="btn-solid" id="header-register-btn">Get Started</a>
+        <?php if ($currentUser): ?>
+          <a href="<?php echo htmlspecialchars($dashboardHref); ?>" class="btn-solid" id="header-login-btn">Go to Home</a>
+        <?php else: ?>
+          <a href="login.php" class="btn-outline" id="header-login-btn">Log In</a>
+          <a href="register.php" class="btn-solid" id="header-register-btn">Get Started</a>
+        <?php endif; ?>
       </div>
 
       <button id="menu-toggle" class="menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="header-nav" type="button">
@@ -79,11 +88,18 @@
           </p>
 
           <div class="hero__actions">
-            <a href="login.php" class="hero-btn-primary" id="hero-login-btn">
-              Log in to get started
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
-            </a>
-            <a href="register.php" class="hero-btn-ghost" id="hero-register-btn">Create an account</a>
+            <?php if ($currentUser): ?>
+              <a href="<?php echo htmlspecialchars($dashboardHref); ?>" class="hero-btn-primary" id="hero-login-btn">
+                Go to Home
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+              </a>
+            <?php else: ?>
+              <a href="login.php" class="hero-btn-primary" id="hero-login-btn">
+                Log in to get started
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+              </a>
+              <a href="register.php" class="hero-btn-ghost" id="hero-register-btn">Create an account</a>
+            <?php endif; ?>
           </div>
 
           <div class="hero__pills" aria-label="Key features">

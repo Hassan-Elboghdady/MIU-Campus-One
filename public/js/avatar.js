@@ -1,17 +1,7 @@
 (function () {
-  var PHOTO_KEY = 'campusone_profile_photos';
-
-  function getPhotos() {
-    try {
-      return JSON.parse(localStorage.getItem(PHOTO_KEY) || '{}');
-    } catch (error) {
-      return {};
-    }
-  }
-
-  function getPhoto(email) {
-    if (!email) return '';
-    return getPhotos()[email.toLowerCase()] || '';
+  function getPhoto(user) {
+    if (!user || !user.avatarUrl) return '';
+    return user.avatarUrl;
   }
 
   function initialsFor(user) {
@@ -50,7 +40,7 @@
 
   function render(user) {
     if (!user) return;
-    var photo = getPhoto(user.email);
+    var photo = getPhoto(user);
     var initials = initialsFor(user);
     document.querySelectorAll('.profile-trigger__avatar').forEach(function (avatar) {
       setAvatar(avatar, photo, initials, '');
@@ -60,88 +50,100 @@
     if (removeButton) removeButton.hidden = !photo;
   }
 
-  function showError(message) {
-    var error = document.getElementById('avatar-error');
-    if (error) {
-      error.textContent = message;
-      error.classList.add('is-visible');
-      error.classList.add('is-error');
-      error.classList.remove('is-success');
-    }
+  function showStatus(message, isSuccess) {
+    var status = document.getElementById('avatar-error');
+    if (!status) return;
+    status.textContent = message;
+    status.classList.add('is-visible');
+    status.classList.toggle('is-success', Boolean(isSuccess));
+    status.classList.toggle('is-error', !isSuccess);
   }
 
   function removePhoto(user) {
-    try {
-      var photos = getPhotos();
-      delete photos[user.email.toLowerCase()];
-      localStorage.setItem(PHOTO_KEY, JSON.stringify(photos));
-      render(user);
-      var status = document.getElementById('avatar-error');
-      if (status) {
-        status.textContent = 'Profile photo removed.';
-        status.classList.add('is-visible', 'is-success');
-        status.classList.remove('is-error');
+    var formData = new FormData();
+    formData.append('action', 'remove_avatar');
+
+    fetch('/includes/profile-handler.php', {
+      method: 'POST',
+      body: formData
+    })
+    .then(function (res) { return res.json(); })
+    .then(function (data) {
+      if (data.success) {
+        user.avatarUrl = null;
+        if (window.CURRENT_USER) window.CURRENT_USER.avatarUrl = null;
+        if (data.user) window.CURRENT_USER = data.user;
+        render(window.CURRENT_USER || user);
+        showStatus('Profile photo removed.', true);
+      } else {
+        showStatus(data.error || 'Could not remove your photo. Please try again.', false);
       }
-    } catch (error) {
-      showError('Could not remove your photo. Please try again.');
-    }
+    })
+    .catch(function () {
+      showStatus('Could not remove your photo. Please try again.', false);
+    });
   }
 
   window.CampusOneAvatar = { render: render };
 
   function savePhoto(file, user) {
     if (!file.type || file.type.indexOf('image/') !== 0) {
-      showError('Choose an image file.');
+      showStatus('Choose an image file.', false);
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      showError('Choose an image smaller than 5 MB.');
+      showStatus('Choose an image smaller than 5 MB.', false);
       return;
     }
 
     var reader = new FileReader();
     reader.onerror = function () {
-      showError('Could not read that image. Please try another file.');
+      showStatus('Could not read that image. Please try another file.', false);
     };
     reader.onload = function () {
       var image = new Image();
       image.onerror = function () {
-        showError('That image could not be opened. Please try another file.');
+        showStatus('That image could not be opened. Please try another file.', false);
       };
       image.onload = function () {
-        var scale = Math.min(1, 512 / Math.max(image.width, image.height));
+        var scale = Math.min(1, 256 / Math.max(image.width, image.height));
         var canvas = document.createElement('canvas');
         canvas.width = Math.max(1, Math.round(image.width * scale));
         canvas.height = Math.max(1, Math.round(image.height * scale));
         canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
         canvas.toBlob(function (blob) {
           if (!blob) {
-            showError('Could not process that image. Please try another file.');
+            showStatus('Could not process that image. Please try another file.', false);
             return;
           }
-          var compressed = new FileReader();
-          compressed.onerror = function () {
-            showError('Could not save that image. Please try again.');
-          };
-          compressed.onload = function () {
-            try {
-              var photos = getPhotos();
-              photos[user.email.toLowerCase()] = compressed.result;
-              localStorage.setItem(PHOTO_KEY, JSON.stringify(photos));
-              var error = document.getElementById('avatar-error');
-              if (error) {
-                error.textContent = 'Profile photo updated.';
-                error.classList.add('is-visible');
-                error.classList.add('is-success');
-                error.classList.remove('is-error');
+
+          var formData = new FormData();
+          formData.append('action', 'upload_avatar');
+          formData.append('avatar', blob, 'avatar.jpg');
+
+          fetch('/includes/profile-handler.php', {
+            method: 'POST',
+            body: formData
+          })
+          .then(function (res) { return res.json(); })
+          .then(function (data) {
+            if (data.success && data.avatarUrl) {
+              user.avatarUrl = data.avatarUrl;
+              if (data.user) {
+                window.CURRENT_USER = data.user;
+              } else if (window.CURRENT_USER) {
+                window.CURRENT_USER.avatarUrl = data.avatarUrl;
               }
-              render(user);
-            } catch (error) {
-              showError('Could not save your photo in this browser. Try a smaller image or free storage space.');
+              render(window.CURRENT_USER || user);
+              showStatus('Profile photo updated.', true);
+            } else {
+              showStatus(data.error || 'Could not save your photo. Please try again.', false);
             }
-          };
-          compressed.readAsDataURL(blob);
-        }, 'image/jpeg', 0.82);
+          })
+          .catch(function () {
+            showStatus('Could not save your photo. Please try again.', false);
+          });
+        }, 'image/jpeg', 0.80);
       };
       image.src = reader.result;
     };
@@ -149,19 +151,14 @@
   }
 
   function init() {
-    var user;
-    try {
-      user = (window.CURRENT_USER || null);
-    } catch (error) {
-      user = null;
-    }
+    var user = window.CURRENT_USER || null;
     if (!user) return;
 
     render(user);
     var removeButton = document.getElementById('avatar-remove-btn');
     if (removeButton) {
       removeButton.addEventListener('click', function () {
-        removePhoto(user);
+        removePhoto(window.CURRENT_USER || user);
       });
     }
     var input = document.getElementById('avatar-file-input');
@@ -171,24 +168,13 @@
         var error = document.getElementById('avatar-error');
         if (error) {
           error.textContent = '';
-          error.classList.remove('is-visible');
-          error.classList.remove('is-error', 'is-success');
+          error.classList.remove('is-visible', 'is-error', 'is-success');
         }
-        if (file) savePhoto(file, user);
+        if (file) savePhoto(file, window.CURRENT_USER || user);
         input.value = '';
       });
     }
   }
 
   document.addEventListener('DOMContentLoaded', init);
-  window.addEventListener('storage', function (event) {
-    if (event.key !== PHOTO_KEY && event.key !== 'campusone_session') return;
-    var user;
-    try {
-      user = (window.CURRENT_USER || null);
-    } catch (error) {
-      user = null;
-    }
-    render(user);
-  });
 })();

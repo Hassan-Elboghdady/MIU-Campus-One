@@ -11,7 +11,8 @@
  */
 
 require_once __DIR__ . '/../config/database.php';
-session_start();
+require_once __DIR__ . '/../middleware/auth.php';
+require_once __DIR__ . '/../models/User.php';
 
 header('Content-Type: application/json');
 
@@ -25,6 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 // Get input
 $email    = trim($_POST['email'] ?? '');
 $password = $_POST['password'] ?? '';
+$remember = filter_var($_POST['remember'] ?? false, FILTER_VALIDATE_BOOLEAN);
 
 // Validate
 if (empty($email) || empty($password)) {
@@ -35,9 +37,7 @@ if (empty($email) || empty($password)) {
 
 // Look up user
 $pdo  = Database::get();
-$stmt = $pdo->prepare("SELECT id, name, email, password, role, student_id, faculty, is_active FROM users WHERE LOWER(email) = LOWER(?)");
-$stmt->execute([$email]);
-$user = $stmt->fetch();
+$user = User::findByEmail($pdo, $email);
 
 if (!$user) {
     http_response_code(401);
@@ -60,27 +60,16 @@ if (!password_verify($password, $user['password'])) {
 }
 
 // Start session — store user info (never store password in session)
-$_SESSION['user'] = [
-    'id'        => $user['id'],
-    'name'      => $user['name'],
-    'email'     => $user['email'],
-    'role'      => $user['role'],
-    'studentId' => $user['student_id'],
-    'faculty'   => $user['faculty'],
-];
+session_regenerate_id(true);
+$_SESSION['user'] = User::toSessionArray($user);
 
-// Return success with redirect URL
-$roleHome = [
-    'student'            => '/views/home.php',
-    'staff'              => '/views/staff-dashboard.php',
-    'technician'         => '/views/staff-dashboard.php',
-    'manager'            => '/views/manager-dashboard.php',
-    'lost-found-staff'   => '/views/staff-lost-found.php',
-    'lost-found-manager' => '/views/maneger-lost-found.php',
-    'admin'              => '/views/admin-panel.php',
-];
+if ($remember) {
+    issueRememberToken($pdo, (int) $user['id']);
+} else {
+    clearRememberToken($pdo);
+}
 
-$redirect = $roleHome[$user['role']] ?? '/views/home.php';
+$redirect = getRoleHome($user['role']);
 
 echo json_encode([
     'success'  => true,

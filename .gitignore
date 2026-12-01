@@ -1,6 +1,2 @@
-# Database and mail credentials (do not push)
-config/database.php
-config/mail.php
-
 # Composer dependencies (run `composer install`)
 vendor/

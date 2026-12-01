@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../middleware/auth.php';
 $currentUser = requireRole(['lost-found-staff', 'lost-found-manager', 'admin']);
 ?>
 <!doctype html>

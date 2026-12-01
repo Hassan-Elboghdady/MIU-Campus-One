@@ -10,7 +10,9 @@
  */
 
 require_once __DIR__ . '/../config/database.php';
-session_start();
+require_once __DIR__ . '/../middleware/auth.php';
+require_once __DIR__ . '/../models/User.php';
+require_once __DIR__ . '/../utils/validation.php';
 
 header('Content-Type: application/json');
 
@@ -27,6 +29,7 @@ $password   = $_POST['password'] ?? '';
 $confirm    = $_POST['confirmPassword'] ?? '';
 $studentId  = trim($_POST['studentId'] ?? '');
 $faculty    = trim($_POST['faculty'] ?? '');
+$remember   = filter_var($_POST['remember'] ?? false, FILTER_VALIDATE_BOOLEAN);
 
 $errors = [];
 
@@ -36,25 +39,13 @@ if (empty($name)) {
 }
 
 // ── Validate email ──
-if (empty($email)) {
-    $errors['email'] = 'Email is required.';
-} elseif (!preg_match('/^[a-zA-Z0-9._%+\-]+@(miuegypt\.edu\.eg|miu\.edu\.eg)$/i', $email)) {
-    $errors['email'] = 'Must be a valid @miuegypt.edu.eg or @miu.edu.eg address.';
+if ($emailErr = validateMiuEmail($email)) {
+    $errors['email'] = $emailErr;
 }
 
 // ── Validate password (same rules as frontend) ──
-if (empty($password)) {
-    $errors['password'] = 'Password is required.';
-} else {
-    $pwErrors = [];
-    if (strlen($password) < 8)          $pwErrors[] = 'at least 8 characters';
-    if (!preg_match('/[A-Z]/', $password)) $pwErrors[] = 'one uppercase letter';
-    if (!preg_match('/[a-z]/', $password)) $pwErrors[] = 'one lowercase letter';
-    if (!preg_match('/[0-9]/', $password)) $pwErrors[] = 'one number';
-    if (!preg_match('/[^A-Za-z0-9]/', $password)) $pwErrors[] = 'one special character';
-    if (!empty($pwErrors)) {
-        $errors['password'] = 'Password needs: ' . implode(', ', $pwErrors) . '.';
-    }
+if ($pwErr = validatePasswordStrength($password)) {
+    $errors['password'] = $pwErr;
 }
 
 // ── Validate confirm password ──
@@ -65,21 +56,14 @@ if (empty($confirm)) {
 }
 
 // ── Validate student ID ──
-if (empty($studentId)) {
-    $errors['studentId'] = 'Student ID is required.';
-} elseif (!preg_match('/^\d{4}-\d{4,5}$/', $studentId)) {
-    $errors['studentId'] = 'Invalid format. Use YYYY-NNNNN (e.g. 2022-12345).';
+if ($sidErr = validateStudentId($studentId)) {
+    $errors['studentId'] = $sidErr;
 }
 
 // ── Validate faculty ──
-$validFaculties = [
-    'Engineering', 'Computer Science', 'Business', 'Mass Communication',
-    'Oral & Dental Medicine', 'Pharmacy', 'Arts & Design', 'Languages',
-    'Dentistry', 'Language & Translation'
-];
 if (empty($faculty)) {
     $errors['faculty'] = 'Please select your faculty.';
-} elseif (!in_array($faculty, $validFaculties, true)) {
+} elseif (!in_array($faculty, getValidFaculties(), true)) {
     $errors['faculty'] = 'Invalid faculty selection.';
 }
 
@@ -91,19 +75,15 @@ if (!empty($errors)) {
 }
 
 // ── Check for duplicate email ──
-$pdo  = Database::get();
-$stmt = $pdo->prepare("SELECT id FROM users WHERE LOWER(email) = LOWER(?)");
-$stmt->execute([$email]);
-if ($stmt->fetch()) {
+$pdo = Database::get();
+if (User::emailExists($pdo, $email)) {
     http_response_code(409);
     echo json_encode(['success' => false, 'errors' => ['email' => 'An account with this email already exists.']]);
     exit;
 }
 
 // ── Check for duplicate student ID ──
-$stmt = $pdo->prepare("SELECT id FROM users WHERE student_id = ?");
-$stmt->execute([$studentId]);
-if ($stmt->fetch()) {
+if (User::studentIdExists($pdo, $studentId)) {
     http_response_code(409);
     echo json_encode(['success' => false, 'errors' => ['studentId' => 'This Student ID is already registered.']]);
     exit;
@@ -118,17 +98,32 @@ $stmt = $pdo->prepare("
     RETURNING id
 ");
 $stmt->execute([$name, strtolower($email), $hashedPassword, $studentId, $faculty]);
-$newId = $stmt->fetchColumn();
+$newId = (int) $stmt->fetchColumn();
+
+$createdUser = User::findById($pdo, $newId);
 
 // ── Start session ──
-$_SESSION['user'] = [
-    'id'        => $newId,
-    'name'      => $name,
-    'email'     => strtolower($email),
-    'role'      => 'student',
-    'studentId' => $studentId,
-    'faculty'   => $faculty,
+session_regenerate_id(true);
+$_SESSION['user'] = $createdUser ? User::toSessionArray($createdUser) : [
+    'id'         => $newId,
+    'name'       => $name,
+    'email'      => strtolower($email),
+    'role'       => 'student',
+    'studentId'  => $studentId,
+    'faculty'    => $faculty,
+    'avatarUrl'  => null,
+    'notifPrefs' => [
+        'maintenance'   => true,
+        'lostFound'     => true,
+        'announcements' => false,
+    ],
 ];
+
+if ($remember) {
+    issueRememberToken($pdo, $newId);
+} else {
+    clearRememberToken($pdo);
+}
 
 echo json_encode([
     'success'  => true,

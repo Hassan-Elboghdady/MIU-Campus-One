@@ -11,11 +11,13 @@
  */
 
 require_once __DIR__ . '/../config/database.php';
-require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../middleware/auth.php';
+require_once __DIR__ . '/../models/User.php';
+require_once __DIR__ . '/../utils/validation.php';
 
 header('Content-Type: application/json');
 
-$user = requireRole(['admin']);
+$user = requireApiRole(['admin']);
 $pdo  = Database::get();
 
 $method = $_SERVER['REQUEST_METHOD'];
@@ -86,31 +88,15 @@ switch ($method) {
 
         $errors = [];
 
-        if (empty($name))     $errors['name']     = 'Full name is required.';
-        if (empty($email))    $errors['email']    = 'Email is required.';
-        elseif (!preg_match('/^[a-zA-Z0-9._%+\-]+@(miuegypt\.edu\.eg|miu\.edu\.eg)$/i', $email))
-            $errors['email'] = 'Must be a valid @miuegypt.edu.eg or @miu.edu.eg address.';
+        if (empty($name)) $errors['name'] = 'Full name is required.';
+        if ($emailErr = validateMiuEmail($email)) $errors['email'] = $emailErr;
+        if ($pwErr = validatePasswordStrength($password)) $errors['password'] = $pwErr;
 
-        if (empty($password)) $errors['password'] = 'Password is required.';
-        else {
-            $pwErr = [];
-            if (strlen($password) < 8)              $pwErr[] = 'at least 8 characters';
-            if (!preg_match('/[A-Z]/', $password))   $pwErr[] = 'one uppercase letter';
-            if (!preg_match('/[a-z]/', $password))   $pwErr[] = 'one lowercase letter';
-            if (!preg_match('/[0-9]/', $password))   $pwErr[] = 'one number';
-            if (!preg_match('/[^A-Za-z0-9]/', $password)) $pwErr[] = 'one special character';
-            if (!empty($pwErr))
-                $errors['password'] = 'Password needs: ' . implode(', ', $pwErr) . '.';
-        }
-
-        $validRoles = ['student', 'staff', 'technician', 'manager', 'lost-found-staff', 'lost-found-manager', 'admin'];
-        if (!in_array($role, $validRoles, true))
+        if (!in_array($role, getValidRoles(), true))
             $errors['role'] = 'Invalid role.';
 
         if ($role === 'student') {
-            if (empty($studentId)) $errors['studentId'] = 'Student ID is required.';
-            elseif (!preg_match('/^\d{4}-\d{4,5}$/', $studentId))
-                $errors['studentId'] = 'Invalid format. Use YYYY-NNNNN.';
+            if ($sidErr = validateStudentId($studentId)) $errors['studentId'] = $sidErr;
             if (empty($faculty)) $errors['faculty'] = 'Faculty is required for students.';
         }
 
@@ -121,23 +107,17 @@ switch ($method) {
         }
 
         // Check duplicate email
-        $stmt = $pdo->prepare("SELECT id FROM users WHERE LOWER(email) = LOWER(?)");
-        $stmt->execute([$email]);
-        if ($stmt->fetch()) {
+        if (User::emailExists($pdo, $email)) {
             http_response_code(409);
             echo json_encode(['success' => false, 'errors' => ['email' => 'An account with this email already exists.']]);
             exit;
         }
 
         // Check duplicate student ID
-        if ($role === 'student' && !empty($studentId)) {
-            $stmt = $pdo->prepare("SELECT id FROM users WHERE student_id = ?");
-            $stmt->execute([$studentId]);
-            if ($stmt->fetch()) {
-                http_response_code(409);
-                echo json_encode(['success' => false, 'errors' => ['studentId' => 'This Student ID is already registered.']]);
-                exit;
-            }
+        if ($role === 'student' && !empty($studentId) && User::studentIdExists($pdo, $studentId)) {
+            http_response_code(409);
+            echo json_encode(['success' => false, 'errors' => ['studentId' => 'This Student ID is already registered.']]);
+            exit;
         }
 
         // Insert
@@ -189,57 +169,50 @@ switch ($method) {
         }
 
         // Verify user exists
-        $stmt = $pdo->prepare("SELECT id, email FROM users WHERE id = ?");
-        $stmt->execute([$id]);
-        $existing = $stmt->fetch();
+        $existing = User::findById($pdo, $id);
         if (!$existing) {
             http_response_code(404);
             echo json_encode(['success' => false, 'error' => 'User not found.']);
             exit;
         }
 
+        $isActive = array_key_exists('isActive', $input)
+            ? filter_var($input['isActive'], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE)
+            : (bool) $existing['is_active'];
+
         $errors = [];
-        if (empty($name))  $errors['name']  = 'Full name is required.';
-        if (empty($email)) $errors['email'] = 'Email is required.';
-        elseif (!preg_match('/^[a-zA-Z0-9._%+\-]+@(miuegypt\.edu\.eg|miu\.edu\.eg)$/i', $email))
-            $errors['email'] = 'Must be a valid @miuegypt.edu.eg or @miu.edu.eg address.';
+        if ($isActive === null) {
+            $errors['isActive'] = 'Invalid account status.';
+        } elseif ($id === (int) $user['id'] && $isActive === false) {
+            $errors['isActive'] = 'You cannot deactivate your own account.';
+        }
+        if (empty($name)) $errors['name'] = 'Full name is required.';
+        if ($emailErr = validateMiuEmail($email)) $errors['email'] = $emailErr;
 
-        $validRoles = ['student', 'staff', 'technician', 'manager', 'lost-found-staff', 'lost-found-manager', 'admin'];
         if (empty($role)) $errors['role'] = 'Role is required.';
-        elseif (!in_array($role, $validRoles, true)) $errors['role'] = 'Invalid role.';
+        elseif (!in_array($role, getValidRoles(), true)) $errors['role'] = 'Invalid role.';
 
-        if (!empty($studentId) && !preg_match('/^\d{4}-\d{4,5}$/', $studentId)) {
-            $errors['studentId'] = 'Invalid format. Use YYYY-NNNNN.';
+        if (!empty($studentId)) {
+            if ($sidErr = validateStudentId($studentId)) {
+                $errors['studentId'] = $sidErr;
+            }
         }
 
         // If changing email, check for duplicates
-        if (!empty($email) && strtolower($email) !== strtolower($existing['email'])) {
-            $stmt = $pdo->prepare("SELECT id FROM users WHERE LOWER(email) = LOWER(?) AND id != ?");
-            $stmt->execute([$email, $id]);
-            if ($stmt->fetch()) {
-                $errors['email'] = 'An account with this email already exists.';
-            }
+        if (empty($errors['email']) && strtolower($email) !== strtolower($existing['email']) && User::emailExists($pdo, $email, $id)) {
+            $errors['email'] = 'An account with this email already exists.';
         }
 
         // Check duplicate student ID if provided
-        if (!empty($studentId) && empty($errors['studentId'])) {
-            $stmt = $pdo->prepare("SELECT id FROM users WHERE student_id = ? AND id != ?");
-            $stmt->execute([$studentId, $id]);
-            if ($stmt->fetch()) {
-                $errors['studentId'] = 'This Student ID is already registered.';
-            }
+        if (!empty($studentId) && empty($errors['studentId']) && User::studentIdExists($pdo, $studentId, $id)) {
+            $errors['studentId'] = 'This Student ID is already registered.';
         }
 
         // If password provided, validate it
         if (!empty($password)) {
-            $pwErr = [];
-            if (strlen($password) < 8)              $pwErr[] = 'at least 8 characters';
-            if (!preg_match('/[A-Z]/', $password))   $pwErr[] = 'one uppercase letter';
-            if (!preg_match('/[a-z]/', $password))   $pwErr[] = 'one lowercase letter';
-            if (!preg_match('/[0-9]/', $password))   $pwErr[] = 'one number';
-            if (!preg_match('/[^A-Za-z0-9]/', $password)) $pwErr[] = 'one special character';
-            if (!empty($pwErr))
-                $errors['password'] = 'Password needs: ' . implode(', ', $pwErr) . '.';
+            if ($pwErr = validatePasswordStrength($password)) {
+                $errors['password'] = $pwErr;
+            }
         }
 
         if (!empty($errors)) {
@@ -249,8 +222,8 @@ switch ($method) {
         }
 
         // Build update
-        $sql = "UPDATE users SET name = ?, email = ?, role = ?, student_id = ?, faculty = ?, updated_at = NOW()";
-        $params = [$name, strtolower($email), $role, $studentId ?: null, $faculty ?: null];
+        $sql = "UPDATE users SET name = ?, email = ?, role = ?, student_id = ?, faculty = ?, is_active = ?, updated_at = NOW()";
+        $params = [$name, strtolower($email), $role, $studentId ?: null, $faculty ?: null, $isActive ? 'true' : 'false'];
 
         if (!empty($password)) {
             $sql .= ", password = ?";

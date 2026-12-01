@@ -7,11 +7,13 @@
  */
 
 require_once __DIR__ . '/../config/database.php';
-require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../middleware/auth.php';
+require_once __DIR__ . '/../models/User.php';
+require_once __DIR__ . '/../utils/validation.php';
 
 header('Content-Type: application/json');
 
-$user = requireAuth();
+$user = requireApiAuth();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
@@ -30,18 +32,8 @@ if (empty($currentPassword)) {
 }
 
 // Validate new password (same rules as registration)
-if (empty($newPassword)) {
-    $errors['newPassword'] = 'New password is required.';
-} else {
-    $pwErrors = [];
-    if (strlen($newPassword) < 8)              $pwErrors[] = 'at least 8 characters';
-    if (!preg_match('/[A-Z]/', $newPassword))   $pwErrors[] = 'one uppercase letter';
-    if (!preg_match('/[a-z]/', $newPassword))   $pwErrors[] = 'one lowercase letter';
-    if (!preg_match('/[0-9]/', $newPassword))   $pwErrors[] = 'one number';
-    if (!preg_match('/[^A-Za-z0-9]/', $newPassword)) $pwErrors[] = 'one special character';
-    if (!empty($pwErrors)) {
-        $errors['newPassword'] = 'Password needs: ' . implode(', ', $pwErrors) . '.';
-    }
+if ($pwErr = validatePasswordStrength($newPassword, 'New password is required.')) {
+    $errors['newPassword'] = $pwErr;
 }
 
 if (empty($confirm)) {
@@ -61,10 +53,8 @@ if (!empty($errors)) {
 }
 
 // Verify current password
-$pdo  = Database::get();
-$stmt = $pdo->prepare("SELECT password FROM users WHERE id = ?");
-$stmt->execute([$user['id']]);
-$row = $stmt->fetch();
+$pdo = Database::get();
+$row = User::findById($pdo, (int) $user['id']);
 
 if (!$row || !password_verify($currentPassword, $row['password'])) {
     http_response_code(401);

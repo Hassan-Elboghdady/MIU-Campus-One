@@ -2,13 +2,16 @@
 /**
  * Logout Handler
  *
- * Destroys the session and returns JSON.
+ * Clears Remember Me token (if present), destroys the session, and returns JSON.
  * Usage: fetch('/includes/logout-handler.php', { method: 'POST' })
  */
 
-session_start();
+require_once __DIR__ . '/../middleware/auth.php';
 
 header('Content-Type: application/json');
+
+// Clear persistent Remember Me cookie and DB token
+clearRememberToken();
 
 // Clear session data
 $_SESSION = [];
@@ -25,4 +28,3 @@ if (ini_get('session.use_cookies')) {
 session_destroy();
 
 echo json_encode(['success' => true, 'redirect' => '/views/login.php']);
-
