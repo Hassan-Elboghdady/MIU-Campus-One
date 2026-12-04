@@ -1,4 +1,4 @@
-﻿/**
+/**
  * student-nav.js
  * Renders the authenticated app navbar on all three student pages.
  * Uses class names from profile.css (app-header, app-nav, dropdown, etc.).
@@ -50,10 +50,10 @@ export function renderNav() {
   const currentPage = getCurrentPage();
 
   const navLinks = [
-    { href: 'map.php',        label: 'Campus Map',     file: 'map.php'        },
-    { href: 'emergency.php',  label: 'Emergency Map',  file: 'emergency.php'  },
-    { href: 'my-reports.php', label: 'My Reports',     file: 'my-reports.php' },
-    { href: 'lost-found.html', label: 'Lost & Found',   file: 'lost-found.html' },
+    { href: 'map.php',             label: 'Campus Map',     file: 'map.php'            },
+    { href: 'emergency.php',       label: 'Emergency Map',  file: 'emergency.php'      },
+    { href: 'my-reports.php',      label: 'My Reports',     file: 'my-reports.php'     },
+    { href: 'lost-and-found.php',  label: 'Lost & Found',   file: 'lost-and-found.php' },
   ];
 
   const initials = getInitials(user ? user.name : '');
@@ -196,7 +196,9 @@ export function renderNav() {
   // Logout
   document.getElementById('logout-btn').addEventListener('click', () => {
     clearSession();
-    window.location.replace('login.php');
+    fetch('/includes/logout-handler.php', { method: 'POST' })
+      .then(() => window.location.replace('/views/login.php'))
+      .catch(() => window.location.replace('/views/login.php'));
   });
 
   // Outside click closes dropdowns
@@ -264,14 +266,20 @@ const STATUS_ICONS = {
   [STATUSES.SUBMITTED]:   `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="6" cy="6" r="5"/><line x1="6" y1="4" x2="6" y2="6.5"/><circle cx="6" cy="8" r=".5" fill="currentColor" stroke="none"/></svg>`,
   [STATUSES.ASSIGNED]:    `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="6" cy="4" r="2"/><path d="M2 11c0-2.21 1.79-4 4-4s4 1.79 4 4"/></svg>`,
   [STATUSES.IN_PROGRESS]: `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="6" cy="6" r="5"/><path d="M6 3v3l2 1"/></svg>`,
+  [STATUSES.ON_HOLD]:     `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="6" cy="6" r="5"/><line x1="4.75" y1="4" x2="4.75" y2="8"/><line x1="7.25" y1="4" x2="7.25" y2="8"/></svg>`,
   [STATUSES.RESOLVED]:    `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="6" cy="6" r="5"/><path d="M3.5 6l2 2 3-3"/></svg>`,
+  [STATUSES.CLOSED]:      `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="6" cy="6" r="5"/><path d="M3.5 6l2 2 3-3"/></svg>`,
+  [STATUSES.REJECTED]:    `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="6" cy="6" r="5"/><line x1="4" y1="4" x2="8" y2="8"/><line x1="8" y1="4" x2="4" y2="8"/></svg>`,
 };
 
 const STATUS_LABELS = {
   [STATUSES.SUBMITTED]:   'Submitted',
   [STATUSES.ASSIGNED]:    'Assigned',
   [STATUSES.IN_PROGRESS]: 'In progress',
+  [STATUSES.ON_HOLD]:     'On hold',
   [STATUSES.RESOLVED]:    'Resolved',
+  [STATUSES.CLOSED]:      'Closed',
+  [STATUSES.REJECTED]:    'Rejected',
 };
 
 /**

@@ -1,4 +1,4 @@
-﻿/* ==========================================================================
+/* ==========================================================================
    CampusOne - my-reports.css
    Styles for my-reports.php: list view, status filter tabs, details view,
    status timeline, image grid, image viewer dialog.
@@ -90,8 +90,20 @@
 }
 
 /* --------------------------------------------------------------------------
-   Details grid
+   Details layout & grid
    -------------------------------------------------------------------------- */
+.details-layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.details-main-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
 .details-grid {
   display: grid;
   gap: var(--space-6);
@@ -99,9 +111,84 @@
 
 @media (min-width: 900px) {
   .details-grid {
-    grid-template-columns: 1fr 300px;
+    grid-template-columns: 1fr 320px;
     align-items: start;
   }
+}
+
+/* --------------------------------------------------------------------------
+   Report comments
+   -------------------------------------------------------------------------- */
+.report-comments-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.report-comments-empty {
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+  margin: 0;
+}
+
+.report-comment-item {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+}
+
+.report-comment-item__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block-end: var(--space-2);
+}
+
+.report-comment-item__author {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.report-comment-item__role {
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+  text-transform: capitalize;
+  padding: 1px 8px;
+  border-radius: 9999px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+
+.report-comment-item__time {
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+  margin-inline-start: auto;
+}
+
+.report-comment-item__message {
+  font-size: var(--text-sm);
+  color: var(--color-ink);
+  line-height: 1.6;
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.report-comment-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--color-border);
+}
+
+.report-comment-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-block-start: var(--space-1);
 }
 
 /* --------------------------------------------------------------------------

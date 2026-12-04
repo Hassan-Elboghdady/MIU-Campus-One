@@ -1,8 +1,7 @@
-﻿/**
+/**
  * report.js - Report an issue page logic
  */
 import { requireLogin, ROLE_HOME, renderFooter, validateRequired, showError, clearError } from './common.js';
-import { renderNav } from './student-nav.js';
 import { BUILDINGS, createReport } from './reports-service.js';
 
 const user = requireLogin();
@@ -25,7 +24,16 @@ function resizeImage(file) {
       const canvas = document.createElement('canvas');
       canvas.width = width; canvas.height = height;
       canvas.getContext('2d').drawImage(img, 0, 0, width, height);
-      resolve(canvas.toDataURL('image/jpeg', 0.85));
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+      canvas.toBlob((blob) => {
+        if (blob) {
+          const baseName = (file.name || 'photo').replace(/\.[^.]+$/, '');
+          const resizedFile = new File([blob], `${baseName}.jpg`, { type: 'image/jpeg' });
+          resolve({ file: resizedFile, dataUrl });
+        } else {
+          resolve({ file, dataUrl });
+        }
+      }, 'image/jpeg', 0.82);
     };
     img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not load image.')); };
     img.src = url;
@@ -68,7 +76,7 @@ async function processFiles(files) {
   for (const file of images) {
     if (file.size > MAX_FILE_BYTES) return showError(fi, err, `"${file.name}" exceeds the 5 MB limit.`);
     try {
-      selectedImages.push({ file, dataUrl: await resizeImage(file) });
+      selectedImages.push(await resizeImage(file));
     } catch {
       try {
         const fr = new FileReader();
@@ -150,7 +158,7 @@ function showSuccess(report) {
   const idEl = el('success-report-id'), vb = el('success-view-btn'), sa = el('success-staff-assigned');
   if (idEl) idEl.textContent = rId;
   if (vb) vb.href = `my-reports.php?id=${encodeURIComponent(rId)}`;
-  if (sa) sa.textContent = (typeof report === 'object' && report.assignedTo) ? `Dispatched to: ${report.assignedTo.name} (${report.assignedTo.role})` : 'Dispatched to Campus Maintenance Staff';
+  if (sa) sa.textContent = (typeof report === 'object' && report.assignedTo) ? `Dispatched to: ${report.assignedTo.name} (${report.assignedTo.role})` : 'Sent to Maintenance Staff — awaiting review';
   const wrap = el('report-form-wrapper'), sc = el('report-success');
   if (wrap) { wrap.hidden = true; wrap.style.display = 'none'; }
   if (sc) { sc.hidden = false; sc.style.display = 'flex'; sc.focus(); }
@@ -188,19 +196,19 @@ async function handleSubmit(e) {
       description: el('field-description').value.trim(),
       building: el('field-building').value,
       room: el('field-room').value.trim(),
-      images: selectedImages.map(img => img.dataUrl),
+      files: selectedImages.map(img => img.file),
       category: el('field-category')?.value || 'auto',
-      assignedTechId: (el('field-target-staff')?.value !== 'auto') ? el('field-target-staff')?.value : ''
     });
     showSuccess(report);
   } catch (err) {
     if (alert) { alert.textContent = err.message || 'Something went wrong. Please try again.'; alert.classList.add('is-visible'); }
-    btn.classList.remove('is-loading'); btn.disabled = false;
+  } finally {
+    btn.classList.remove('is-loading');
+    btn.disabled = false;
   }
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  renderNav();
   renderFooter();
 
   const bldg = el('field-building');
