@@ -51,15 +51,16 @@ CREATE TABLE IF NOT EXISTS reports (
     description     TEXT NOT NULL,
     category        VARCHAR(30) NOT NULL
                     CHECK (category IN ('electrical','plumbing','hvac','structural',
-                                        'cleaning','furniture','network','other')),
+                                        'cleaning','furniture','network','carpentry',
+                                        'elevator','painting','general','other')),
     priority        VARCHAR(10) NOT NULL DEFAULT 'medium'
-                    CHECK (priority IN ('low','medium','high','urgent')),
+                    CHECK (priority IN ('low','medium','high','urgent','emergency')),
     status          VARCHAR(20) NOT NULL DEFAULT 'submitted'
                     CHECK (status IN ('submitted','assigned','in_progress','on_hold',
                                       'resolved','closed','rejected')),
     building        VARCHAR(100) NOT NULL,
     floor_number    VARCHAR(10) DEFAULT NULL,
-    room_number     VARCHAR(20) DEFAULT NULL,
+    room_number     VARCHAR(100) DEFAULT NULL,
     created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     resolved_at     TIMESTAMP DEFAULT NULL
@@ -70,7 +71,7 @@ CREATE TABLE IF NOT EXISTS reports (
 CREATE TABLE IF NOT EXISTS report_photos (
     id              SERIAL PRIMARY KEY,
     report_id       INT NOT NULL REFERENCES reports(id) ON DELETE CASCADE,
-    url             VARCHAR(500) NOT NULL,
+    url             TEXT NOT NULL,
     created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -95,7 +96,7 @@ CREATE TABLE IF NOT EXISTS tasks (
     status          VARCHAR(20) NOT NULL DEFAULT 'pending'
                     CHECK (status IN ('pending','in_progress','on_hold','resolved','cancelled')),
     priority        VARCHAR(10) NOT NULL DEFAULT 'medium'
-                    CHECK (priority IN ('low','medium','high','urgent')),
+                    CHECK (priority IN ('low','medium','high','urgent','emergency')),
     notes           TEXT DEFAULT NULL,
     estimated_hours DECIMAL(5,1) DEFAULT NULL,
     created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,

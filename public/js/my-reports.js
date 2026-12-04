@@ -1,9 +1,9 @@
-﻿/**
+/**
  * my-reports.js - My reports list and details view
  */
 import { requireLogin, ROLE_HOME, renderFooter } from './common.js';
-import { renderNav, renderStatusBadge } from './student-nav.js';
-import { getMyReports, getReportById, deleteReport } from './reports-service.js';
+import { renderStatusBadge } from './student-nav.js';
+import { getMyReports, getReportById, deleteReport, addReportComment } from './reports-service.js';
 
 const user = requireLogin();
 if (user && user.role !== 'student') {
@@ -73,14 +73,11 @@ function initDeleteModal() {
       closeDeleteModal();
       try {
         await deleteReport(rId);
-      } catch {
-        try {
-          const list = JSON.parse(localStorage.getItem('campusone_reports') || '[]').filter(r => r.id !== rId && r.taskId !== rId);
-          localStorage.setItem('campusone_reports', JSON.stringify(list));
-        } catch {}
+        showToast('Report deleted successfully.', 'success');
+        if (typeof cb === 'function') cb();
+      } catch (err) {
+        showToast(err.message || 'Could not delete report.', 'error');
       }
-      showToast('Report deleted successfully.', 'success');
-      if (typeof cb === 'function') cb();
     });
   }
 }
@@ -262,6 +259,8 @@ function buildDetailsHtml(report) {
   const rows = [
     ['Report ID', esc(report.id)],
     ['Status', `${renderStatusBadge(st)} ${isResolved ? '<span class="finished-badge" style="margin-inline-start:6px;">Finished</span>' : ''}`],
+    ['Category', esc(report.categoryLabel || report.category || 'General Maint.')],
+    ['Priority', esc((report.priority || 'medium').toUpperCase())],
     ['Building', esc(report.building)],
     ['Room / area', esc(report.room)],
     ['Submitted', formatDateTime(report.createdAt)],
@@ -269,21 +268,68 @@ function buildDetailsHtml(report) {
     ['Description', `<p class="details-description">${esc(report.description)}</p>`]
   ];
 
+  const commentsListHtml = renderCommentsListHtml(report.comments || []);
+
   return `
     <div class="details-layout">
       ${finishedBanner}
-      <div class="details-card">
-        <div class="details-card__header">Report details</div>
-        <div class="details-card__body">
-          ${rows.map(([label, val]) => `<div class="detail-row"><span class="detail-row__label">${label}</span><span class="detail-row__value">${val}</span></div>`).join('')}
-          ${imgHtml}
+      <div class="details-grid">
+        <div class="details-main-col">
+          <div class="details-card">
+            <div class="details-card__header">Report details</div>
+            <div class="details-card__body">
+              ${rows.map(([label, val]) => `<div class="detail-row"><span class="detail-row__label">${label}</span><span class="detail-row__value">${val}</span></div>`).join('')}
+              ${imgHtml}
+            </div>
+          </div>
+
+          <div class="details-card" id="report-comments-card">
+            <div class="details-card__header">Comments</div>
+            <div class="details-card__body">
+              <div id="report-comments-list" class="report-comments-list" aria-live="polite">
+                ${commentsListHtml}
+              </div>
+              <form id="report-comment-form" class="report-comment-form" novalidate>
+                <label class="form-label" for="report-comment-input">Add a comment or follow-up</label>
+                <textarea
+                  id="report-comment-input"
+                  class="form-input"
+                  rows="3"
+                  maxlength="2000"
+                  placeholder="Write an update or question for maintenance staff..."
+                  required
+                ></textarea>
+                <span id="report-comment-error" class="form-error" aria-live="polite"></span>
+                <div class="report-comment-form__actions">
+                  <button type="submit" class="btn btn-primary btn-sm" id="report-comment-submit">Post comment</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <div class="details-sidebar">
+          <div class="details-card"><div class="details-card__header">Assigned to</div><div class="details-card__body">${assignedHtml}</div></div>
+          <div class="details-card"><div class="details-card__header">Status timeline</div><div class="details-card__body">${timelineHtml}</div></div>
         </div>
       </div>
-      <div class="details-sidebar">
-        <div class="details-card"><div class="details-card__header">Assigned to</div><div class="details-card__body">${assignedHtml}</div></div>
-        <div class="details-card"><div class="details-card__header">Status timeline</div><div class="details-card__body">${timelineHtml}</div></div>
-      </div>
     </div>`;
+}
+
+function renderCommentsListHtml(comments) {
+  if (!comments || !comments.length) {
+    return '<p class="empty-state__text report-comments-empty">No comments yet.</p>';
+  }
+  return comments.map((c) => `
+    <div class="report-comment-item">
+      <div class="report-comment-item__header">
+        <span class="report-comment-item__author">${esc(c.authorName)}</span>
+        <span class="report-comment-item__role">${esc((c.authorRole || '').replace(/-/g, ' '))}</span>
+        <time class="report-comment-item__time" datetime="${esc(c.createdAt)}">${formatDateTime(c.createdAt)}</time>
+      </div>
+      <p class="report-comment-item__message">${esc(c.message)}</p>
+    </div>
+  `).join('');
 }
 
 async function loadDetails(id) {
@@ -322,12 +368,42 @@ async function loadDetails(id) {
     });
   });
 
+  const commentForm = container.querySelector('#report-comment-form');
+  const commentInput = container.querySelector('#report-comment-input');
+  const commentErr = container.querySelector('#report-comment-error');
+  const commentSubmit = container.querySelector('#report-comment-submit');
+  const commentsList = container.querySelector('#report-comments-list');
+
+  if (commentForm && commentInput) {
+    commentForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (commentErr) { commentErr.textContent = ''; commentErr.classList.remove('is-visible'); }
+      const msg = commentInput.value.trim();
+      if (!msg) {
+        if (commentErr) { commentErr.textContent = 'Please write a comment before posting.'; commentErr.classList.add('is-visible'); }
+        commentInput.focus();
+        return;
+      }
+      if (commentSubmit) { commentSubmit.disabled = true; commentSubmit.textContent = 'Posting…'; }
+      try {
+        const added = await addReportComment(report.id, msg);
+        report.comments = [...(report.comments || []), added];
+        if (commentsList) commentsList.innerHTML = renderCommentsListHtml(report.comments);
+        commentInput.value = '';
+        showToast('Comment posted.', 'success');
+      } catch (err) {
+        if (commentErr) { commentErr.textContent = err.message || 'Could not post comment.'; commentErr.classList.add('is-visible'); }
+      } finally {
+        if (commentSubmit) { commentSubmit.disabled = false; commentSubmit.textContent = 'Post comment'; }
+      }
+    });
+  }
+
   initImageViewer();
 }
 
 // ── BOOT ──────────────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
-  renderNav();
   renderFooter();
   initDeleteModal();
 

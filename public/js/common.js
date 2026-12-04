@@ -1,4 +1,4 @@
-﻿/**
+/**
  * common.js - Shared utilities for CampusOne
  *
  * WARNING: This auth is NOT real security.
@@ -71,7 +71,7 @@ const storage = {
 // --------------------------------------------------------------------------
 const SESSION_KEY = 'campusone_session';
 
-export function getUser()        { return storage.get(SESSION_KEY); }
+export function getUser()        { return (typeof window !== 'undefined' && window.CURRENT_USER) ? window.CURRENT_USER : storage.get(SESSION_KEY); }
 export function setSession(user) { const { password: _pw, ...safe } = user; storage.set(SESSION_KEY, safe); }
 export function clearSession()   { storage.remove(SESSION_KEY); }
 
