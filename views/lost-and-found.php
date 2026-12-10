@@ -176,9 +176,9 @@ $currentUser = requireAuth();
               <label for="photo">Photo</label>
               <label class="photo-drop" for="photo">
                 <span class="photo-icon">▧</span>
-                <span class="photo-copy"><strong>Click to upload or drag a photo</strong><small>JPG or PNG, up to 10 MB</small></span>
+                <span class="photo-copy"><strong>Click to upload or drag a photo</strong><small>JPG, PNG, or WebP, up to 5 MB</small></span>
               </label>
-              <input id="photo" name="photo" type="file" accept="image/png,image/jpeg" hidden>
+              <input id="photo" name="photo" type="file" accept="image/png,image/jpeg,image/webp" hidden>
             </div>
           </div>
           <div class="security-row" hidden>
