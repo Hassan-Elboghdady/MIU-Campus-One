@@ -97,10 +97,10 @@ $currentUser = requireRole(['manager', 'admin']);
             <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="3"/><path d="M1 14c0-3.3 2.7-5 5-5"/><circle cx="13" cy="5" r="2"/><path d="M11 14c0-2.2 1-4 2-4"/></svg>
             Manage Team
           </a>
-          <a href="task-details.php" class="btn btn-primary" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;">
+          <button type="button" class="btn btn-primary" id="new-task-btn" style="display:inline-flex;align-items:center;gap:6px;">
             <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="3" x2="8" y2="13"/><line x1="3" y1="8" x2="13" y2="8"/></svg>
             New Task
-          </a>
+          </button>
         </div>
       </div>
 
@@ -184,6 +184,85 @@ $currentUser = requireRole(['manager', 'admin']);
     </div>
   </main>
 
+  <!-- ===== NEW TASK MODAL ===== -->
+  <div class="modal-overlay" id="new-task-modal" role="dialog" aria-modal="true" aria-labelledby="new-task-title" style="display:none">
+    <div class="modal-card">
+      <div class="modal-card__header">
+        <h2 class="modal-card__title" id="new-task-title">Create Maintenance Task</h2>
+        <button type="button" class="modal-card__close" id="new-task-close" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="3" x2="15" y2="15"/><line x1="15" y1="3" x2="3" y2="15"/></svg>
+        </button>
+      </div>
+      <div class="modal-card__body">
+        <div class="form-group">
+          <label for="nt-title" class="form-label">Title <span class="required-mark" aria-hidden="true">*</span></label>
+          <input type="text" class="form-input" id="nt-title" maxlength="200" placeholder="e.g. Inspect AC compressor in Lab A204">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3);">
+          <div class="form-group">
+            <label for="nt-building" class="form-label">Building <span class="required-mark" aria-hidden="true">*</span></label>
+            <select class="form-select" id="nt-building">
+              <option value="">Select building…</option>
+              <option value="Building R">Building R</option>
+              <option value="Building N">Building N</option>
+              <option value="MAIN">MAIN</option>
+              <option value="Building P">Building P</option>
+              <option value="Building S">Building S</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="nt-room" class="form-label">Room / Area <span class="required-mark" aria-hidden="true">*</span></label>
+            <input type="text" class="form-input" id="nt-room" maxlength="100" placeholder="e.g. Lab 204">
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3);">
+          <div class="form-group">
+            <label for="nt-category" class="form-label">Category</label>
+            <select class="form-select" id="nt-category">
+              <option value="auto">Auto-detect</option>
+              <option value="electrical">Electrical</option>
+              <option value="plumbing">Plumbing</option>
+              <option value="hvac">HVAC</option>
+              <option value="carpentry">Carpentry</option>
+              <option value="elevator">Elevator</option>
+              <option value="painting">Painting</option>
+              <option value="network">Network</option>
+              <option value="cleaning">Cleaning</option>
+              <option value="furniture">Furniture</option>
+              <option value="structural">Structural</option>
+              <option value="general">General Maint.</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="nt-priority" class="form-label">Priority</label>
+            <select class="form-select" id="nt-priority">
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+              <option value="high">High</option>
+              <option value="urgent">Urgent</option>
+              <option value="emergency">Emergency</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="nt-assign" class="form-label">Assign Technician <span style="font-weight:400;color:var(--color-muted)">(optional)</span></label>
+          <select class="form-select" id="nt-assign">
+            <option value="">— Unassigned —</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="nt-desc" class="form-label">Description <span class="required-mark" aria-hidden="true">*</span></label>
+          <textarea class="status-note-area" id="nt-desc" rows="3" maxlength="2000" placeholder="Describe the maintenance task…"></textarea>
+          <span class="form-error" id="nt-error" role="alert"></span>
+        </div>
+      </div>
+      <div class="modal-card__footer">
+        <button type="button" class="btn btn-outline" id="new-task-cancel">Cancel</button>
+        <button type="button" class="btn btn-primary" id="new-task-submit">Create Task</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ===== RESPOND TO REQUEST MODAL ===== -->
   <div class="modal-overlay" id="respond-modal" role="dialog" aria-modal="true" aria-labelledby="respond-title" style="display:none">
     <div class="modal-card">
@@ -243,6 +322,13 @@ $currentUser = requireRole(['manager', 'admin']);
       var session = initRoleNav('manager');
       if (!session) return;
 
+      var state = {
+        stats: {},
+        team: [],
+        tasks: [],
+        requests: []
+      };
+
       /* ── STAT CARDS ── */
       var statDefs = [
         { key: 'total',      label: 'Total Requests', cls: 'stat-card--total',      icon: '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="14" height="14" rx="2"/><line x1="7" y1="8" x2="13" y2="8"/><line x1="7" y1="11" x2="11" y2="11"/></svg>' },
@@ -253,11 +339,10 @@ $currentUser = requireRole(['manager', 'admin']);
       ];
 
       function renderStats() {
-        var stats = getStats();
+        var stats = state.stats || {};
         var grid  = document.getElementById('stat-grid');
         if (!grid) return;
         grid.innerHTML = statDefs.map(function (def) {
-          var val = stats[def.key] || 0;
           return '<div class="stat-card ' + def.cls + '">' +
             '<div class="stat-card__icon">' + def.icon + '</div>' +
             '<div class="stat-card__value" data-stat-key="' + def.key + '">0</div>' +
@@ -265,41 +350,48 @@ $currentUser = requireRole(['manager', 'admin']);
           '</div>';
         }).join('');
         grid.querySelectorAll('.stat-card__value').forEach(function (el) {
-          animateCounter(el, stats[el.dataset.statKey] || 0, 900);
+          animateCounter(el, stats[el.dataset.statKey] || 0, 700);
         });
       }
-      renderStats();
 
       /* ── STAFF ACTIVITY GRID ── */
       function renderStaffActivity() {
-        var techs = getTechs();
-        var tasks = getTasks();
+        var techs = state.team || [];
+        var tasks = state.tasks || [];
+        var reqs  = state.requests || [];
         var grid  = document.getElementById('staff-activity-grid');
         if (!grid) return;
 
-        grid.innerHTML = techs.map(function (tech) {
-          var myTasks   = tasks.filter(function (t) { return t.assignedTo === tech.id; });
-          var pending   = myTasks.filter(function (t) { return t.status === 'pending'; }).length;
-          var progress  = myTasks.filter(function (t) { return t.status === 'in_progress'; }).length;
-          var resolved  = myTasks.filter(function (t) { return t.status === 'resolved'; }).length;
-          var onHold    = myTasks.filter(function (t) { return t.status === 'on_hold'; }).length;
-          var total     = myTasks.length;
-          var pct       = total ? Math.round((resolved / total) * 100) : 0;
-          var ini       = (tech.name || '?').trim().split(/\s+/).map(function(w){return w[0];}).slice(0,2).join('').toUpperCase();
+        if (!techs.length) {
+          grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;padding-block:var(--space-6)"><p class="empty-state__title">No technicians found</p></div>';
+          return;
+        }
 
-          var pendingRequests = (getChangeRequests()||[]).filter(function(r){ return r.staffId === tech.id && r.status === 'pending'; });
-          var reqBadge = pendingRequests.length ? '<span class="req-badge req-badge--pending">' + pendingRequests.length + ' Request' + (pendingRequests.length>1?'s':'') + '</span>' : '';
+        grid.innerHTML = techs.map(function (tech) {
+          var myTasks  = tasks.filter(function (t) { return Number(t.assignedTo) === Number(tech.id); });
+          var pending  = myTasks.filter(function (t) { return t.status === 'pending'; }).length;
+          var progress = myTasks.filter(function (t) { return t.status === 'in_progress'; }).length;
+          var resolved = myTasks.filter(function (t) { return t.status === 'resolved'; }).length;
+          var onHold   = myTasks.filter(function (t) { return t.status === 'on_hold'; }).length;
+          var total    = myTasks.length;
+          var pct      = total ? Math.round((resolved / total) * 100) : 0;
+          var ini      = (tech.name || '?').trim().split(/\s+/).map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase();
+
+          var pendingRequests = reqs.filter(function (r) { return Number(r.staffId) === Number(tech.id) && r.status === 'pending'; });
+          var reqBadge = pendingRequests.length
+            ? '<span class="req-badge req-badge--pending">' + pendingRequests.length + ' Request' + (pendingRequests.length > 1 ? 's' : '') + '</span>'
+            : '';
 
           return '<div class="manager-staff-card" id="staff-card-' + tech.id + '">' +
             '<div class="manager-staff-card__top">' +
-              '<div class="team-card__avatar" style="width:44px;height:44px;font-size:var(--text-md);">' + ini + '</div>' +
+              '<div class="team-card__avatar" style="width:44px;height:44px;font-size:var(--text-md);">' + escHtml(ini) + '</div>' +
               '<div style="flex:1;">' +
                 '<div style="display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap;">' +
-                  '<span class="team-card__name">' + tech.name + '</span>' + reqBadge +
+                  '<span class="team-card__name">' + escHtml(tech.name) + '</span>' + reqBadge +
                 '</div>' +
-                '<span class="team-card__role">' + tech.role + ' · ' + availChip(tech.availability) + '</span>' +
+                '<span class="team-card__role">' + escHtml(tech.role) + ' · ' + availChip(tech.availability) + '</span>' +
               '</div>' +
-              '<a href="manager-dashboard.php?tech=' + tech.id + '" class="btn btn-sm btn-outline" style="text-decoration:none;white-space:nowrap;">View Tasks</a>' +
+              '<a href="manager-dashboard.php?tech=' + encodeURIComponent(tech.id) + '" class="btn btn-sm btn-outline" style="text-decoration:none;white-space:nowrap;">View Tasks</a>' +
             '</div>' +
             '<div class="manager-staff-card__stats">' +
               '<div class="msc-stat"><span class="msc-stat__num" style="color:var(--color-maint-pending)">' + pending + '</span><span class="msc-stat__label">Pending</span></div>' +
@@ -316,13 +408,12 @@ $currentUser = requireRole(['manager', 'admin']);
           '</div>';
         }).join('');
       }
-      renderStaffActivity();
 
       /* ── CHANGE REQUESTS SECTION ── */
       var activeRequestId = null;
 
       function renderRequests() {
-        var requests = getChangeRequests() || [];
+        var requests = state.requests || [];
         var list     = document.getElementById('requests-list');
         var badge    = document.getElementById('req-pending-count');
         var pending  = requests.filter(function (r) { return r.status === 'pending'; });
@@ -332,14 +423,6 @@ $currentUser = requireRole(['manager', 'admin']);
           else badge.style.display = 'none';
         }
 
-        /* notification dot */
-        var dot = document.getElementById('notif-dot');
-        var nList = document.getElementById('notif-list');
-        if (pending.length) {
-          if (dot) dot.style.display = 'block';
-          if (nList) nList.innerHTML = '<div class="dropdown__item" style="pointer-events:none;flex-direction:column;align-items:flex-start;"><span style="font-weight:700;color:var(--color-ink)">' + pending.length + ' pending staff request' + (pending.length>1?'s':'') + '</span><span style="font-size:var(--text-xs);color:var(--color-muted)">Review them in the requests section.</span></div>';
-        }
-
         if (!list) return;
 
         if (!requests.length) {
@@ -347,53 +430,47 @@ $currentUser = requireRole(['manager', 'admin']);
           return;
         }
 
-        var typeLabels = { reassign:'Reassign Task', extension:'Deadline Extension', resources:'Additional Resources', clarification:'Needs Clarification', other:'Other' };
-        var statusColors = { pending: 'var(--color-maint-pending)', answered: 'var(--color-maint-resolved)', rejected: 'var(--color-priority-emergency)' };
+        var typeLabels   = { parts:'Parts Needed', reassign:'Reassign Task', extension:'Deadline Extension', resources:'Additional Resources', clarification:'Needs Clarification', other:'Other' };
+        var statusColors = { pending: 'var(--color-maint-pending)', approved: 'var(--color-maint-resolved)', noted: 'var(--color-maint-resolved)', rejected: 'var(--color-priority-emergency)' };
 
-        list.innerHTML = requests.slice().reverse().map(function (req) {
-          var taskTitle = '';
-          if (req.taskId) {
-            var t = getTaskById(req.taskId);
-            if (t) taskTitle = t.id + ' – ' + t.title;
-          }
+        list.innerHTML = requests.map(function (req) {
+          var taskTitle = req.taskId ? (req.taskId + (req.taskTitle ? ' – ' + req.taskTitle : '')) : '';
           var isPending = req.status === 'pending';
+          var ini = (req.staffName || '?').trim().split(/\s+/).map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase();
           return '<div class="request-card" id="req-card-' + req.id + '">' +
             '<div class="request-card__header">' +
               '<div style="display:flex;align-items:center;gap:var(--space-3);">' +
-                '<div class="request-card__avatar">' + (req.staffName||'?').trim().split(/\s+/).map(function(w){return w[0];}).slice(0,2).join('').toUpperCase() + '</div>' +
+                '<div class="request-card__avatar">' + escHtml(ini) + '</div>' +
                 '<div>' +
-                  '<div class="request-card__name">' + (req.staffName || 'Staff') + '</div>' +
-                  '<div class="request-card__type">' + (typeLabels[req.type] || req.type) + (taskTitle ? ' · ' + taskTitle : '') + '</div>' +
+                  '<div class="request-card__name">' + escHtml(req.staffName || 'Staff') + '</div>' +
+                  '<div class="request-card__type">' + escHtml(typeLabels[req.type] || req.type) + (taskTitle ? ' · ' + escHtml(taskTitle) : '') + '</div>' +
                 '</div>' +
               '</div>' +
               '<div style="display:flex;align-items:center;gap:var(--space-2);">' +
-                '<span style="font-size:var(--text-xs);font-weight:700;padding:3px 8px;border-radius:var(--radius-sm);background:' + (statusColors[req.status]||'gray') + '22;color:' + (statusColors[req.status]||'gray') + ';text-transform:uppercase;letter-spacing:.06em">' + req.status + '</span>' +
-                '<span style="font-size:var(--text-xs);color:var(--color-muted)">' + fmtDate(req.createdAt) + '</span>' +
+                '<span style="font-size:var(--text-xs);font-weight:700;padding:3px 8px;border-radius:var(--radius-sm);background:' + (statusColors[req.status] || 'gray') + '22;color:' + (statusColors[req.status] || 'gray') + ';text-transform:uppercase;letter-spacing:.06em">' + escHtml(req.status) + '</span>' +
+                '<span style="font-size:var(--text-xs);color:var(--color-muted)">' + escHtml(fmtDate(req.createdAt)) + '</span>' +
               '</div>' +
             '</div>' +
-            '<div class="request-card__message">' + req.message + '</div>' +
-            (req.managerNote ? '<div class="request-card__reply"><strong>Your reply:</strong> ' + req.managerNote + '</div>' : '') +
+            '<div class="request-card__message">' + escHtml(req.message) + '</div>' +
+            (req.managerNote ? '<div class="request-card__reply"><strong>Your reply:</strong> ' + escHtml(req.managerNote) + '</div>' : '') +
             (isPending ? '<div style="margin-block-start:var(--space-3);">' +
               '<button type="button" class="btn btn-sm btn-primary" data-req-id="' + req.id + '" id="respond-btn-' + req.id + '">Respond</button>' +
             '</div>' : '') +
           '</div>';
         }).join('');
 
-        /* wire respond buttons */
         list.querySelectorAll('[data-req-id]').forEach(function (btn) {
           btn.addEventListener('click', function () {
-            activeRequestId = btn.dataset.reqId;
-            var req = (getChangeRequests()||[]).find(function(r){ return r.id === activeRequestId; });
+            activeRequestId = Number(btn.dataset.reqId);
+            var req = state.requests.find(function (r) { return Number(r.id) === activeRequestId; });
             if (!req) return;
-            var typeLabels2 = { reassign:'Reassign Task', extension:'Deadline Extension', resources:'Additional Resources', clarification:'Needs Clarification', other:'Other' };
             var infoEl = document.getElementById('respond-request-info');
-            if (infoEl) infoEl.innerHTML = '<strong>' + (req.staffName||'Staff') + '</strong> · ' + (typeLabels2[req.type]||req.type) + '<br><span style="color:var(--color-muted)">' + req.message + '</span>';
+            if (infoEl) infoEl.innerHTML = '<strong>' + escHtml(req.staffName || 'Staff') + '</strong> · ' + escHtml(typeLabels[req.type] || req.type) + '<br><span style="color:var(--color-muted)">' + escHtml(req.message) + '</span>';
             var modal2 = document.getElementById('respond-modal');
             if (modal2) { modal2.style.display = 'flex'; document.body.style.overflow = 'hidden'; }
           });
         });
       }
-      renderRequests();
 
       /* ── RESPOND MODAL ── */
       var respondModal  = document.getElementById('respond-modal');
@@ -403,26 +480,101 @@ $currentUser = requireRole(['manager', 'admin']);
       var respondNote   = document.getElementById('respond-note');
       var respondNoteErr= document.getElementById('respond-note-error');
 
-      function closeRespondModal() { if (respondModal) { respondModal.style.display='none'; document.body.style.overflow=''; } }
+      function closeRespondModal() { if (respondModal) { respondModal.style.display = 'none'; document.body.style.overflow = ''; } }
       if (respondClose)  respondClose.addEventListener('click', closeRespondModal);
       if (respondCancel) respondCancel.addEventListener('click', closeRespondModal);
-      respondModal && respondModal.addEventListener('click', function(e){ if(e.target===respondModal) closeRespondModal(); });
+      respondModal && respondModal.addEventListener('click', function (e) { if (e.target === respondModal) closeRespondModal(); });
 
       if (respondSubmit) {
         respondSubmit.addEventListener('click', function () {
           var note = (respondNote ? respondNote.value : '').trim();
           if (!note) {
-            if (respondNoteErr) { respondNoteErr.textContent='Please write a reply.'; respondNoteErr.classList.add('is-visible'); }
+            if (respondNoteErr) { respondNoteErr.textContent = 'Please write a reply.'; respondNoteErr.classList.add('is-visible'); }
             return;
           }
-          if (respondNoteErr) { respondNoteErr.textContent=''; respondNoteErr.classList.remove('is-visible'); }
-          var action  = document.getElementById('respond-action') ? document.getElementById('respond-action').value : 'noted';
-          var newStatus = action === 'approved' ? 'answered' : (action === 'rejected' ? 'rejected' : 'answered');
-          updateChangeRequest(activeRequestId, { status: newStatus, managerNote: note });
-          closeRespondModal();
-          if (respondNote) respondNote.value = '';
-          showToast('Reply sent to staff member.', 'success');
-          renderRequests();
+          if (respondNoteErr) { respondNoteErr.textContent = ''; respondNoteErr.classList.remove('is-visible'); }
+          var action = document.getElementById('respond-action') ? document.getElementById('respond-action').value : 'noted';
+          respondSubmit.disabled = true;
+          respondSubmit.textContent = 'Sending…';
+          RolesApi.respondChangeRequest(activeRequestId, action, note)
+            .then(function () {
+              closeRespondModal();
+              if (respondNote) respondNote.value = '';
+              showToast('Reply sent to staff member.', 'success');
+              return refreshAll();
+            })
+            .catch(function (err) {
+              showToast(err.message || 'Could not send reply.', 'error');
+            })
+            .finally(function () {
+              respondSubmit.disabled = false;
+              respondSubmit.textContent = 'Send Reply';
+            });
+        });
+      }
+
+      /* ── NEW TASK MODAL ── */
+      var newTaskModal  = document.getElementById('new-task-modal');
+      var newTaskBtn    = document.getElementById('new-task-btn');
+      var newTaskClose  = document.getElementById('new-task-close');
+      var newTaskCancel = document.getElementById('new-task-cancel');
+      var newTaskSubmit = document.getElementById('new-task-submit');
+      var ntErr         = document.getElementById('nt-error');
+
+      function openNewTaskModal() {
+        var sel = document.getElementById('nt-assign');
+        if (sel) sel.innerHTML = buildTechOptions('');
+        if (ntErr) { ntErr.textContent = ''; ntErr.classList.remove('is-visible'); }
+        if (newTaskModal) { newTaskModal.style.display = 'flex'; document.body.style.overflow = 'hidden'; }
+      }
+      function closeNewTaskModal() {
+        if (newTaskModal) { newTaskModal.style.display = 'none'; document.body.style.overflow = ''; }
+      }
+      if (newTaskBtn)    newTaskBtn.addEventListener('click', openNewTaskModal);
+      if (newTaskClose)  newTaskClose.addEventListener('click', closeNewTaskModal);
+      if (newTaskCancel) newTaskCancel.addEventListener('click', closeNewTaskModal);
+      newTaskModal && newTaskModal.addEventListener('click', function (e) { if (e.target === newTaskModal) closeNewTaskModal(); });
+
+      if (newTaskSubmit) {
+        newTaskSubmit.addEventListener('click', function () {
+          var title    = (document.getElementById('nt-title').value || '').trim();
+          var building = (document.getElementById('nt-building').value || '').trim();
+          var room     = (document.getElementById('nt-room').value || '').trim();
+          var category = document.getElementById('nt-category').value;
+          var priority = document.getElementById('nt-priority').value;
+          var assignTo = document.getElementById('nt-assign').value;
+          var desc     = (document.getElementById('nt-desc').value || '').trim();
+
+          if (!title || !building || !room || !desc) {
+            if (ntErr) { ntErr.textContent = 'Title, building, room, and description are required.'; ntErr.classList.add('is-visible'); }
+            return;
+          }
+          if (ntErr) { ntErr.textContent = ''; ntErr.classList.remove('is-visible'); }
+
+          newTaskSubmit.disabled = true;
+          newTaskSubmit.textContent = 'Creating…';
+          MaintApi.createTask({
+            title: title,
+            building: building,
+            room: room,
+            category: category,
+            priority: priority,
+            assigned_to: assignTo || null,
+            description: desc
+          }).then(function (task) {
+            closeNewTaskModal();
+            document.getElementById('nt-title').value = '';
+            document.getElementById('nt-building').value = '';
+            document.getElementById('nt-room').value = '';
+            document.getElementById('nt-desc').value = '';
+            showToast('Task ' + task.id + ' created.', 'success');
+            return refreshAll();
+          }).catch(function (err) {
+            if (ntErr) { ntErr.textContent = err.message || 'Could not create task.'; ntErr.classList.add('is-visible'); }
+          }).finally(function () {
+            newTaskSubmit.disabled = false;
+            newTaskSubmit.textContent = 'Create Task';
+          });
         });
       }
 
@@ -430,76 +582,81 @@ $currentUser = requireRole(['manager', 'admin']);
       var sortCol = 'reportedAt', sortAsc = false;
       var currentFilter = { search: '', status: '', priority: '', tech: '' };
 
-      /* Read ?tech= URL param and pre-filter */
-      (function(){
+      function applyTechUrlParam() {
         var params = new URLSearchParams(window.location.search);
         var techId = params.get('tech');
-        if (!techId) return;
-        var tech = getTechById(techId);
+        if (!techId || document.getElementById('tech-filter-banner')) return;
+        var tech = state.team.find(function (t) { return String(t.id) === String(techId); });
         if (!tech) return;
-        currentFilter.tech = techId;
+        currentFilter.tech = String(tech.id);
         var banner = document.createElement('div');
         banner.id = 'tech-filter-banner';
         banner.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:var(--radius);padding:10px 16px;margin-block-end:var(--space-4);font-size:var(--text-sm);';
-        banner.innerHTML = '<span><strong style="color:#1D4ED8">Filtered:</strong> Showing tasks for <strong>' + tech.name + '</strong></span>' +
+        banner.innerHTML = '<span><strong style="color:#1D4ED8">Filtered:</strong> Showing tasks for <strong>' + escHtml(tech.name) + '</strong></span>' +
           '<a href="manager-dashboard.php" style="font-size:12px;font-weight:600;color:#1D4ED8;text-decoration:none;">&times; Clear filter</a>';
         var wrap = document.querySelector('.data-table-wrap');
         if (wrap) wrap.insertBefore(banner, wrap.firstChild);
         setTimeout(function () {
           var sec = document.getElementById('tasks-section') || wrap;
           if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          var sel = document.getElementById('tbl-filter-tech');
-          if (sel) sel.value = techId;
-        }, 200);
-      })();
-
+        }, 150);
+      }
 
       function buildTechOptions(selectedId) {
-        var techs = getTechs();
-        var opts = '<option value="">— Unassigned —</option>';
-        techs.forEach(function (t) { opts += '<option value="' + t.id + '"' + (t.id===selectedId?' selected':'') + '>' + t.name + '</option>'; });
+        var techs = state.team || [];
+        var opts  = '<option value="">— Unassigned —</option>';
+        techs.forEach(function (t) {
+          var sel = Number(t.id) === Number(selectedId) ? ' selected' : '';
+          opts += '<option value="' + t.id + '"' + sel + '>' + escHtml(t.name) + '</option>';
+        });
         return opts;
       }
 
-      var PRIO_ORDER = { emergency:0, high:1, medium:2, low:3 };
+      var PRIO_ORDER = { emergency: 0, urgent: 1, high: 2, medium: 3, low: 4 };
 
       function renderTable() {
-        var allTasks = getTasks();
+        var allTasks = state.tasks || [];
         var q = currentFilter.search.toLowerCase();
         var filtered = allTasks.filter(function (t) {
-          return (!q || (t.id+t.title+t.building+t.room).toLowerCase().indexOf(q)!==-1) &&
-                 (!currentFilter.status   || t.status===currentFilter.status) &&
-                 (!currentFilter.priority || t.priority===currentFilter.priority) &&
-                 (!currentFilter.tech     || t.assignedTo===currentFilter.tech);
+          return (!q || (t.id + ' ' + (t.reportId || '') + ' ' + t.title + ' ' + t.building + ' ' + t.room).toLowerCase().indexOf(q) !== -1) &&
+                 (!currentFilter.status   || t.status === currentFilter.status) &&
+                 (!currentFilter.priority || t.priority === currentFilter.priority) &&
+                 (!currentFilter.tech     || String(t.assignedTo || '') === String(currentFilter.tech));
         });
         filtered = filtered.slice().sort(function (a, b) {
-          var va = a[sortCol]||'', vb = b[sortCol]||'';
-          if (sortCol==='priority') { va=PRIO_ORDER[va]!==undefined?PRIO_ORDER[va]:99; vb=PRIO_ORDER[vb]!==undefined?PRIO_ORDER[vb]:99; return sortAsc?va-vb:vb-va; }
-          if (sortCol==='reportedAt') { va=new Date(va).getTime()||0; vb=new Date(vb).getTime()||0; return sortAsc?va-vb:vb-va; }
-          va=String(va).toLowerCase(); vb=String(vb).toLowerCase();
-          return sortAsc?(va<vb?-1:va>vb?1:0):(vb<va?-1:vb>va?1:0);
+          var va = a[sortCol] || '', vb = b[sortCol] || '';
+          if (sortCol === 'priority') { va = PRIO_ORDER[va] !== undefined ? PRIO_ORDER[va] : 99; vb = PRIO_ORDER[vb] !== undefined ? PRIO_ORDER[vb] : 99; return sortAsc ? va - vb : vb - va; }
+          if (sortCol === 'reportedAt') { va = new Date(va).getTime() || 0; vb = new Date(vb).getTime() || 0; return sortAsc ? va - vb : vb - va; }
+          va = String(va).toLowerCase(); vb = String(vb).toLowerCase();
+          return sortAsc ? (va < vb ? -1 : va > vb ? 1 : 0) : (vb < va ? -1 : vb > va ? 1 : 0);
         });
 
         var tbody   = document.getElementById('tbl-body');
         var countEl = document.getElementById('tbl-count');
-        document.querySelectorAll('.data-table th').forEach(function(th){ th.classList.toggle('is-sorted',th.dataset.col===sortCol); var ic=th.querySelector('.sort-icon'); if(ic&&th.dataset.col===sortCol) ic.textContent=sortAsc?'↑':'↓'; else if(ic) ic.textContent='↕'; });
+        document.querySelectorAll('.data-table th').forEach(function (th) {
+          th.classList.toggle('is-sorted', th.dataset.col === sortCol);
+          var ic = th.querySelector('.sort-icon');
+          if (ic && th.dataset.col === sortCol) ic.textContent = sortAsc ? '↑' : '↓';
+          else if (ic) ic.textContent = '↕';
+        });
         if (countEl) countEl.textContent = filtered.length + ' of ' + allTasks.length + ' requests';
         if (!tbody) return;
 
-        var techs = getTechs();
+        if (!filtered.length) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:var(--space-8);color:var(--color-muted);">No maintenance tasks match your filters.</td></tr>';
+          return;
+        }
+
         tbody.innerHTML = filtered.map(function (task) {
-          var techName = '—';
-          if (task.assignedTo) { var tech=techs.find(function(t){return t.id===task.assignedTo;}); if(tech) techName=tech.name; }
-          var isStudentRpt = !!(task.reportId || (task.log && task.log.some(function(l){ return l.action === 'Report Submitted'; })));
-          var rptBadge = isStudentRpt ? ' <span style="font-size:0.7rem;font-weight:600;color:#1D4ED8;background:#EFF6FF;padding:2px 6px;border-radius:4px;border:1px solid #BFDBFE;">Student</span>' : '';
-          return '<tr data-task-id="' + task.id + '" role="row">' +
-            '<td class="td-id">' + task.id + '</td>' +
-            '<td><a href="task-details.php?id=' + encodeURIComponent(task.id) + '" style="color:var(--color-ink);font-weight:600;text-decoration:none;" onmouseover="this.style.color=\'var(--color-primary)\'" onmouseout="this.style.color=\'var(--color-ink)\'">' + task.title + '</a>' + rptBadge + '</td>' +
+          var rptBadge = task.isStudentReport ? ' <span style="font-size:0.7rem;font-weight:600;color:#1D4ED8;background:#EFF6FF;padding:2px 6px;border-radius:4px;border:1px solid #BFDBFE;">Student</span>' : '';
+          return '<tr data-task-id="' + escHtml(task.id) + '" role="row">' +
+            '<td class="td-id">' + escHtml(task.id) + '</td>' +
+            '<td><a href="task-details.php?id=' + encodeURIComponent(task.id) + '" style="color:var(--color-ink);font-weight:600;text-decoration:none;" onmouseover="this.style.color=\'var(--color-primary)\'" onmouseout="this.style.color=\'var(--color-ink)\'">' + escHtml(task.title) + '</a>' + rptBadge + '</td>' +
             '<td>' + priorityChip(task.priority) + '</td>' +
             '<td>' + statusChip(task.status) + '</td>' +
-            '<td><select class="assign-select" data-task-id="' + task.id + '" aria-label="Assign technician">' + buildTechOptions(task.assignedTo) + '</select></td>' +
-            '<td class="td-muted">' + task.building + ' · ' + task.room + '</td>' +
-            '<td class="td-muted">' + fmtDate(task.reportedAt) + '</td>' +
+            '<td><select class="assign-select" data-task-id="' + escHtml(task.id) + '" aria-label="Assign technician">' + buildTechOptions(task.assignedTo) + '</select></td>' +
+            '<td class="td-muted">' + escHtml(task.building) + ' · ' + escHtml(task.room) + '</td>' +
+            '<td class="td-muted">' + escHtml(fmtDate(task.reportedAt)) + '</td>' +
           '</tr>';
         }).join('');
 
@@ -507,42 +664,63 @@ $currentUser = requireRole(['manager', 'admin']);
           sel.addEventListener('change', function (e) {
             e.stopPropagation();
             var taskId = sel.dataset.taskId;
-            var techId = sel.value;
-            var tasks2 = getTasks();
-            var task2  = tasks2.find(function(t){return t.id===taskId;});
-            if (!task2) return;
-            var prevTech = task2.assignedTo;
-            task2.assignedTo = techId;
-            task2.log = task2.log || [];
-            task2.log.push({ actor: session.name + ' (Manager)', action: 'Technician ' + (techId?'assigned':'unassigned'), note: techId ? 'Assigned to ' + (getTechById(techId)||{name:techId}).name + '.' : 'Unassigned.', ts: new Date().toISOString() });
-            updateTask(task2);
-            var techs2 = getTechs();
-            if (prevTech) { var pt=techs2.find(function(t){return t.id===prevTech;}); if(pt&&pt.activeTasks>0) pt.activeTasks--; }
-            if (techId)   { var nt=techs2.find(function(t){return t.id===techId;}); if(nt) nt.activeTasks=(nt.activeTasks||0)+1; }
-            saveTechs(techs2);
-            var assignedTech = techId ? getTechById(techId) : null;
-            showToast(assignedTech ? 'Assigned to ' + assignedTech.name : 'Technician unassigned.', 'success');
-            renderStats();
-            renderStaffActivity();
+            var techId = sel.value ? Number(sel.value) : null;
+            sel.disabled = true;
+            MaintApi.assignTask(taskId, techId)
+              .then(function () {
+                var assignedTech = techId ? state.team.find(function (t) { return Number(t.id) === techId; }) : null;
+                showToast(assignedTech ? 'Assigned to ' + assignedTech.name : 'Technician unassigned.', 'success');
+                return refreshAll();
+              })
+              .catch(function (err) {
+                showToast(err.message || 'Assignment failed.', 'error');
+                renderTable();
+              });
           });
         });
 
-        tbody.querySelectorAll('tr[data-task-id]').forEach(function(row){
-          row.addEventListener('click', function(e){ if(e.target.tagName==='SELECT'||e.target.tagName==='OPTION'||e.target.tagName==='A') return; window.location.href='task-details.php?id='+encodeURIComponent(row.dataset.taskId); });
+        tbody.querySelectorAll('tr[data-task-id]').forEach(function (row) {
+          row.addEventListener('click', function (e) {
+            if (e.target.tagName === 'SELECT' || e.target.tagName === 'OPTION' || e.target.tagName === 'A') return;
+            window.location.href = 'task-details.php?id=' + encodeURIComponent(row.dataset.taskId);
+          });
         });
       }
-      renderTable();
 
       document.querySelectorAll('.data-table th[data-col]').forEach(function (th) {
         th.addEventListener('click', function () {
-          var col = th.dataset.col; if (!col||col==='assignedTo') return;
-          if (sortCol===col) sortAsc=!sortAsc; else { sortCol=col; sortAsc=true; }
+          var col = th.dataset.col; if (!col || col === 'assignedTo') return;
+          if (sortCol === col) sortAsc = !sortAsc; else { sortCol = col; sortAsc = true; }
           renderTable();
         });
       });
-      document.getElementById('tbl-search').addEventListener('input', function(){ currentFilter.search=this.value; renderTable(); });
-      document.getElementById('tbl-filter-status').addEventListener('change', function(){ currentFilter.status=this.value; renderTable(); });
-      document.getElementById('tbl-filter-priority').addEventListener('change', function(){ currentFilter.priority=this.value; renderTable(); });
+      document.getElementById('tbl-search').addEventListener('input', function () { currentFilter.search = this.value; renderTable(); });
+      document.getElementById('tbl-filter-status').addEventListener('change', function () { currentFilter.status = this.value; renderTable(); });
+      document.getElementById('tbl-filter-priority').addEventListener('change', function () { currentFilter.priority = this.value; renderTable(); });
+
+      function refreshAll() {
+        return Promise.all([
+          MaintApi.getStats(),
+          MaintApi.getTeam(),
+          MaintApi.getTasks(),
+          RolesApi.getChangeRequests()
+        ]).then(function (res) {
+          state.stats    = res[0] || {};
+          state.team     = res[1] || [];
+          state.tasks    = res[2] || [];
+          state.requests = res[3] || [];
+          applyTechUrlParam();
+          renderStats();
+          renderStaffActivity();
+          renderRequests();
+          renderTable();
+          if (typeof initNotificationsBell === 'function') initNotificationsBell();
+        }).catch(function (err) {
+          showToast(err.message || 'Failed to load dashboard data.', 'error');
+        });
+      }
+
+      refreshAll();
 
     })();
   </script>

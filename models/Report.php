@@ -166,6 +166,34 @@ class Report {
                 }
             }
 
+            // Create corresponding unassigned maintenance task for Sprint 3 operations
+            $taskStmt = $pdo->prepare("
+                INSERT INTO tasks (report_id, status, priority)
+                VALUES (?, 'pending', ?)
+                RETURNING id
+            ");
+            $taskStmt->execute([(int) $row['id'], $data['priority']]);
+            $taskId = (int) $taskStmt->fetchColumn();
+
+            $locationNote = 'Reported via campus portal: ' . $data['building'] . ($data['room'] !== '' ? ' - ' . $data['room'] : '');
+            $pdo->prepare("
+                INSERT INTO task_activity_log (task_id, user_id, action, old_value, new_value, comment)
+                VALUES (?, ?, 'task_created', NULL, 'pending', ?)
+            ")->execute([$taskId, $studentId, $locationNote]);
+
+            // Notify active managers with maintenance notifications enabled
+            $mgrStmt = $pdo->query("SELECT id FROM users WHERE role = 'manager' AND is_active = TRUE AND notif_maintenance = TRUE");
+            $notifStmt = $pdo->prepare("
+                INSERT INTO notifications (user_id, title, message, type, link)
+                VALUES (?, ?, ?, 'new_report', ?)
+            ");
+            $notifTitle = 'New Maintenance Report: ' . $ticketId;
+            $notifMsg   = $data['title'] . ' (' . $data['building'] . ' · ' . $data['room'] . ')';
+            $notifLink  = 'task-details.php?id=' . $taskId;
+            foreach ($mgrStmt->fetchAll(PDO::FETCH_COLUMN) as $mgrId) {
+                $notifStmt->execute([(int) $mgrId, $notifTitle, $notifMsg, $notifLink]);
+            }
+
             $pdo->commit();
         } catch (Throwable $e) {
             if ($pdo->inTransaction()) {
@@ -443,6 +471,9 @@ class Report {
             ");
             $stmt->execute([(int) $row['task_id']]);
             foreach ($stmt->fetchAll() as $log) {
+                if ($log['action'] === 'task_created') {
+                    continue;
+                }
                 $status = $log['new_value'] ?: $row['status'];
                 $parts  = [];
                 if (!empty($log['actor_name'])) {
