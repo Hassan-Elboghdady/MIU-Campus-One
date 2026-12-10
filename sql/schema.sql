@@ -144,22 +144,30 @@ CREATE TABLE IF NOT EXISTS change_requests (
 -- 9. LOST & FOUND ITEMS
 
 CREATE TABLE IF NOT EXISTS lf_items (
-    id              SERIAL PRIMARY KEY,
-    submitted_by    INT NOT NULL REFERENCES users(id),
-    title           VARCHAR(200) NOT NULL,
-    description     TEXT NOT NULL,
-    category        VARCHAR(30) NOT NULL
-                    CHECK (category IN ('electronics','clothing','documents','keys',
-                                        'bags','accessories','books','other')),
-    building        VARCHAR(100) NOT NULL,
-    floor_number    VARCHAR(10) DEFAULT NULL,
-    room_number     VARCHAR(20) DEFAULT NULL,
-    status          VARCHAR(20) NOT NULL DEFAULT 'pending'
-                    CHECK (status IN ('pending','approved','rejected','claimed','handed_over','expired')),
-    moderated_by    INT DEFAULT NULL REFERENCES users(id),
-    moderated_at    TIMESTAMP DEFAULT NULL,
-    created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    id                 SERIAL PRIMARY KEY,
+    submitted_by       INT NOT NULL REFERENCES users(id),
+    item_type          VARCHAR(10) NOT NULL DEFAULT 'found'
+                       CHECK (item_type IN ('lost','found')),
+    source             VARCHAR(20) NOT NULL DEFAULT 'report'
+                       CHECK (source IN ('report','inventory')),
+    title              VARCHAR(200) NOT NULL,
+    description        TEXT NOT NULL,
+    category           VARCHAR(30) NOT NULL
+                       CHECK (category IN ('electronics','clothing','documents','keys',
+                                           'bags','accessories','books','phone','wallet',
+                                           'id_card','bag','laptop','clothes','other')),
+    color              VARCHAR(60) DEFAULT NULL,
+    building           VARCHAR(100) NOT NULL,
+    floor_number       VARCHAR(10) DEFAULT NULL,
+    room_number        VARCHAR(20) DEFAULT NULL,
+    event_date         DATE DEFAULT NULL,
+    handed_to_security BOOLEAN NOT NULL DEFAULT FALSE,
+    status             VARCHAR(20) NOT NULL DEFAULT 'pending'
+                       CHECK (status IN ('pending','approved','rejected','claimed','handed_over','expired')),
+    moderated_by       INT DEFAULT NULL REFERENCES users(id),
+    moderated_at       TIMESTAMP DEFAULT NULL,
+    created_at         TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at         TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 
@@ -168,23 +176,30 @@ CREATE TABLE IF NOT EXISTS lf_items (
 CREATE TABLE IF NOT EXISTS lf_item_photos (
     id              SERIAL PRIMARY KEY,
     item_id         INT NOT NULL REFERENCES lf_items(id) ON DELETE CASCADE,
-    url             VARCHAR(500) NOT NULL
+    url             TEXT NOT NULL
 );
 
 
 -- 11. L&F CLAIMS
 
 CREATE TABLE IF NOT EXISTS lf_claims (
-    id              SERIAL PRIMARY KEY,
-    item_id         INT NOT NULL REFERENCES lf_items(id),
-    claimant_id     INT NOT NULL REFERENCES users(id),
-    proof           TEXT NOT NULL,
-    status          VARCHAR(20) NOT NULL DEFAULT 'pending'
-                    CHECK (status IN ('pending','approved','rejected')),
-    pickup_code     VARCHAR(10) DEFAULT NULL,
-    reviewed_by     INT DEFAULT NULL REFERENCES users(id),
-    reviewed_at     TIMESTAMP DEFAULT NULL,
-    created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    id                SERIAL PRIMARY KEY,
+    item_id           INT NOT NULL REFERENCES lf_items(id),
+    claimant_id       INT NOT NULL REFERENCES users(id),
+    student_id_number VARCHAR(20) DEFAULT NULL,
+    lost_location     VARCHAR(200) DEFAULT NULL,
+    proof             TEXT NOT NULL,
+    answer_one        TEXT DEFAULT NULL,
+    answer_two        TEXT DEFAULT NULL,
+    status            VARCHAR(20) NOT NULL DEFAULT 'pending'
+                      CHECK (status IN ('pending','approved','rejected','collected')),
+    pickup_code       VARCHAR(10) DEFAULT NULL,
+    code_expires_at   TIMESTAMP DEFAULT NULL,
+    reviewed_by       INT DEFAULT NULL REFERENCES users(id),
+    reviewed_at       TIMESTAMP DEFAULT NULL,
+    collected_by      INT DEFAULT NULL REFERENCES users(id),
+    collected_at      TIMESTAMP DEFAULT NULL,
+    created_at        TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 
