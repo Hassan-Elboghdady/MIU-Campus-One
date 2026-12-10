@@ -150,41 +150,44 @@ $currentUser = requireRole(['manager', 'admin']);
       var session = initMaintNav(['supervisor', 'manager', 'admin']);
       if (!session) return;
 
-      /* Footer */
-      (function () {
-        var el = document.getElementById('site-footer');
-        if (el) el.innerHTML = '<div class="container"><div class="footer-inner"><div><div class="footer-brand"><img src="../public/images/logo.png" alt="MIU logo" loading="lazy"><span class="footer-brand-name">CampusOne</span></div><p class="footer-tagline">The campus web app for MIU students and staff.</p></div></div><div class="footer-bottom"><p>&copy; ' + new Date().getFullYear() + ' Misr International University. All rights reserved.</p></div></div>';
-      })();
-
+      var allTechs = [];
       var filterState = { search: '', avail: '', role: '' };
 
-      /* Initials helper */
       function initials(name) {
         return (name || '?').trim().split(/\s+/).map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase();
       }
 
-      /* Get tasks assigned to a tech */
-      function techTaskCount(techId) {
-        return getTasks().filter(function (t) { return t.assignedTo === techId && t.status !== 'resolved'; }).length;
+      function populateRoleFilter() {
+        var sel = document.getElementById('team-filter-role');
+        if (!sel) return;
+        var seen = {};
+        var opts = '<option value="">All Roles</option>';
+        allTechs.forEach(function (t) {
+          var r = t.role || 'General Maint.';
+          if (!seen[r]) {
+            seen[r] = true;
+            opts += '<option value="' + escHtml(r) + '">' + escHtml(r) + '</option>';
+          }
+        });
+        sel.innerHTML = opts;
+        if (filterState.role) sel.value = filterState.role;
       }
 
-      /* Render team grid */
       function renderTeam() {
-        var techs   = getTechs();
-        var q       = filterState.search.toLowerCase();
-        var avail   = filterState.avail;
-        var role    = filterState.role;
+        var q     = filterState.search.toLowerCase();
+        var avail = filterState.avail;
+        var role  = filterState.role;
 
-        var filtered = techs.filter(function (t) {
-          var matchQ    = !q    || (t.name + t.role + t.email).toLowerCase().indexOf(q) !== -1;
-          var matchA    = !avail || t.availability === avail;
-          var matchR    = !role  || t.role === role;
+        var filtered = allTechs.filter(function (t) {
+          var matchQ = !q     || (t.name + ' ' + t.role + ' ' + t.email).toLowerCase().indexOf(q) !== -1;
+          var matchA = !avail || t.availability === avail;
+          var matchR = !role  || t.role === role;
           return matchQ && matchA && matchR;
         });
 
         var grid  = document.getElementById('team-grid');
         var count = document.getElementById('team-count');
-        if (count) count.textContent = filtered.length + ' of ' + techs.length + ' technician' + (techs.length !== 1 ? 's' : '');
+        if (count) count.textContent = filtered.length + ' of ' + allTechs.length + ' technician' + (allTechs.length !== 1 ? 's' : '');
 
         if (!filtered.length) {
           grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1">' +
@@ -195,26 +198,25 @@ $currentUser = requireRole(['manager', 'admin']);
         }
 
         grid.innerHTML = filtered.map(function (tech) {
-          var activeCount = techTaskCount(tech.id);
-          /* Availability select options */
-          var availOpts = ['available','on_duty','busy','off_shift'].map(function (a) {
+          var activeCount = tech.activeTasks || 0;
+          var availOpts = ['available', 'on_duty', 'busy', 'off_shift'].map(function (a) {
             var labels = { available: 'Available', on_duty: 'On Duty', busy: 'Busy', off_shift: 'Off Shift' };
             return '<option value="' + a + '"' + (tech.availability === a ? ' selected' : '') + '>' + labels[a] + '</option>';
           }).join('');
 
           return '<div class="team-card" id="tech-card-' + tech.id + '">' +
             '<div class="team-card__top">' +
-              '<div class="team-card__avatar">' + initials(tech.name) + '</div>' +
+              '<div class="team-card__avatar">' + escHtml(initials(tech.name)) + '</div>' +
               '<div class="team-card__info">' +
-                '<div class="team-card__name">' + tech.name + '</div>' +
-                '<div class="team-card__role">' + tech.role + '</div>' +
+                '<div class="team-card__name">' + escHtml(tech.name) + '</div>' +
+                '<div class="team-card__role">' + escHtml(tech.role) + '</div>' +
               '</div>' +
             '</div>' +
 
             '<div class="team-card__meta">' +
               '<div class="team-card__meta-row">' +
                 '<span class="team-card__meta-label">Availability</span>' +
-                '<select class="assign-select" data-tech-id="' + tech.id + '" aria-label="Change availability for ' + tech.name + '">' + availOpts + '</select>' +
+                '<select class="assign-select" data-tech-id="' + tech.id + '" aria-label="Change availability for ' + escHtml(tech.name) + '">' + availOpts + '</select>' +
               '</div>' +
               '<div class="team-card__meta-row">' +
                 '<span class="team-card__meta-label">Active tasks</span>' +
@@ -222,11 +224,11 @@ $currentUser = requireRole(['manager', 'admin']);
               '</div>' +
               '<div class="team-card__meta-row">' +
                 '<span class="team-card__meta-label">Phone</span>' +
-                '<span class="team-card__meta-value">' + tech.phone + '</span>' +
+                '<span class="team-card__meta-value">' + escHtml(tech.phone || '—') + '</span>' +
               '</div>' +
               '<div class="team-card__meta-row">' +
                 '<span class="team-card__meta-label">Email</span>' +
-                '<span class="team-card__meta-value" style="font-size:var(--text-xs)">' + tech.email + '</span>' +
+                '<span class="team-card__meta-value" style="font-size:var(--text-xs)">' + escHtml(tech.email) + '</span>' +
               '</div>' +
             '</div>' +
 
@@ -235,33 +237,33 @@ $currentUser = requireRole(['manager', 'admin']);
                 '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="2" width="10" height="12" rx="1"/><line x1="6" y1="5" x2="10" y2="5"/><line x1="6" y1="8" x2="10" y2="8"/></svg>' +
                 'Tasks: <span class="task-count-badge__num">' + activeCount + '</span>' +
               '</span>' +
-              '<a href="manager-dashboard.php?tech=' + tech.id + '" class="btn btn-sm btn-outline" style="text-decoration:none;">View Tasks</a>' +
+              '<a href="manager-dashboard.php?tech=' + encodeURIComponent(tech.id) + '" class="btn btn-sm btn-outline" style="text-decoration:none;">View Tasks</a>' +
             '</div>' +
           '</div>';
         }).join('');
 
-        /* Wire availability changes */
         grid.querySelectorAll('.assign-select[data-tech-id]').forEach(function (sel) {
           sel.addEventListener('change', function () {
-            var techId = sel.dataset.techId;
-            var techs  = getTechs();
-            var tech   = techs.find(function (t) { return t.id === techId; });
-            if (!tech) return;
-            tech.availability = sel.value;
-            saveTechs(techs);
-            /* Refresh chip label in parent card header */
-            var card = document.getElementById('tech-card-' + techId);
-            if (card) {
-              /* Re-read availability chip to update visually if needed */
-            }
-            showToast(tech.name + '\'s status updated to ' + sel.options[sel.selectedIndex].text + '.', 'success');
+            var techId = Number(sel.dataset.techId);
+            var newVal = sel.value;
+            sel.disabled = true;
+            MaintApi.updateTeamMember(techId, { availability: newVal })
+              .then(function (updated) {
+                var idx = allTechs.findIndex(function (t) { return Number(t.id) === techId; });
+                if (idx !== -1) allTechs[idx] = updated;
+                showToast(updated.name + '\'s status updated to ' + sel.options[sel.selectedIndex].text + '.', 'success');
+              })
+              .catch(function (err) {
+                showToast(err.message || 'Could not update availability.', 'error');
+                renderTeam();
+              })
+              .finally(function () {
+                sel.disabled = false;
+              });
           });
         });
       }
 
-      renderTeam();
-
-      /* Wire filters */
       document.getElementById('team-search').addEventListener('input', function () {
         filterState.search = this.value;
         renderTeam();
@@ -274,6 +276,16 @@ $currentUser = requireRole(['manager', 'admin']);
         filterState.role = this.value;
         renderTeam();
       });
+
+      MaintApi.getTeam()
+        .then(function (team) {
+          allTechs = team || [];
+          populateRoleFilter();
+          renderTeam();
+        })
+        .catch(function (err) {
+          showToast(err.message || 'Could not load maintenance team.', 'error');
+        });
 
     })();
   </script>

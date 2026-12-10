@@ -147,107 +147,46 @@ $currentUser = requireRole(['staff', 'technician']);
       var session = initMaintNav();
       if (!session) return;
 
-      /* Footer */
-      (function () {
-        var el = document.getElementById('site-footer');
-        if (el) el.innerHTML = '<div class="container"><div class="footer-inner"><div><div class="footer-brand"><img src="../public/images/logo.png" alt="MIU logo" loading="lazy"><span class="footer-brand-name">CampusOne</span></div><p class="footer-tagline">The campus web app for MIU students and staff.</p></div></div><div class="footer-bottom"><p>&copy; ' + new Date().getFullYear() + ' Misr International University. All rights reserved.</p></div></div>';
-      })();
+      var myTasksData = [];
 
-
-      /* ------------------------------------------------------------------
-         Identify the signed-in user against the technician list.
-         We match by email first, then by name (case-insensitive).
-         This works even before formal role/account system is built.
-         ------------------------------------------------------------------ */
-      var allTechs = getTechs();
-      var sessionName  = (session.name  || '').trim().toLowerCase();
-      var sessionEmail = (session.email || '').trim().toLowerCase();
-
-      /* Try email match first, then name match */
-      var myTech = allTechs.find(function (t) {
-        return t.email.toLowerCase() === sessionEmail;
-      });
-      if (!myTech && sessionName) {
-        myTech = allTechs.find(function (t) {
-          return t.name.trim().toLowerCase() === sessionName;
-        });
-      }
-
-      var myTechId  = myTech ? myTech.id : null;
-      var isPersonal = !!myTech; /* true = show only this person's tasks */
-
-      /* Update page heading + subtitle */
       var hEl = document.getElementById('page-heading');
       var sEl = document.getElementById('page-subheading');
 
-      /* Banner shown below heading */
       var bannerEl = document.createElement('div');
       bannerEl.id = 'tasks-banner';
+      if (hEl) hEl.textContent = 'My Tasks';
+      if (sEl) sEl.textContent = 'Showing tasks assigned to ' + (session.name || 'you') + '. Tap any task to view details or update its status.';
+      bannerEl.style.cssText =
+        'background:var(--color-primary-tint);border:1px solid rgba(184,0,8,0.18);' +
+        'border-radius:var(--radius);padding:10px 14px;font-size:var(--text-sm);' +
+        'color:var(--color-primary);font-weight:600;display:flex;align-items:center;gap:8px;';
+      bannerEl.innerHTML =
+        '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="7"/><line x1="8" y1="5" x2="8" y2="8"/><circle cx="8" cy="11" r=".5" fill="currentColor" stroke="none"/></svg>' +
+        'Signed in as <strong style="margin-inline:4px">' + escHtml(session.name || 'Staff') + '</strong> — showing your assigned tasks only.';
 
-      if (isPersonal) {
-        if (hEl) hEl.textContent = 'My Tasks';
-        if (sEl) sEl.textContent =
-          'Showing tasks assigned to ' + myTech.name +
-          ' (' + myTech.role + '). Tap any task to view details or update its status.';
-        bannerEl.style.cssText =
-          'background:var(--color-primary-tint);border:1px solid rgba(184,0,8,0.18);' +
-          'border-radius:var(--radius);padding:10px 14px;font-size:var(--text-sm);' +
-          'color:var(--color-primary);font-weight:600;display:flex;align-items:center;gap:8px;';
-        bannerEl.innerHTML =
-          '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="7"/><line x1="8" y1="5" x2="8" y2="8"/><circle cx="8" cy="11" r=".5" fill="currentColor" stroke="none"/></svg>' +
-          'Signed in as <strong style="margin-inline:4px">' + myTech.name + '</strong> — showing your assigned tasks only.';
-      } else {
-        if (hEl) hEl.textContent = 'All Tasks';
-        if (sEl) sEl.textContent =
-          'Showing all maintenance tasks across campus. ' +
-          'No technician account matched for "' + (session.name || 'you') + '".';
-        bannerEl.style.cssText =
-          'background:#F8F9FA;border:1px solid var(--color-border);' +
-          'border-radius:var(--radius);padding:10px 14px;font-size:var(--text-sm);' +
-          'color:var(--color-muted);font-weight:500;display:flex;align-items:center;gap:8px;';
-        bannerEl.innerHTML =
-          '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="7"/><line x1="8" y1="5" x2="8" y2="8"/><circle cx="8" cy="11" r=".5" fill="currentColor" stroke="none"/></svg>' +
-          'No matching technician found for <strong style="margin-inline:4px">' +
-          (session.name || 'your account') +
-          '</strong> — displaying all tasks.';
-      }
-
-      /* Insert banner just above the filter bar */
       var filterBar = document.querySelector('.tasks-filter-bar');
       if (filterBar && filterBar.parentNode) {
         filterBar.parentNode.insertBefore(bannerEl, filterBar);
       }
 
-      /* Active filters */
       var activeFilters = { status: 'all', priority: 'all' };
 
-
-      /* Location icon SVG */
       var locIcon = '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="7" r="3"/><path d="M8 1C4.69 1 2 3.69 2 7c0 5 6 9 6 9s6-4 6-9c0-3.31-2.69-6-6-6z"/></svg>';
       var calIcon = '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="3" width="14" height="12" rx="1"/><line x1="1" y1="7" x2="15" y2="7"/><line x1="5" y1="1" x2="5" y2="4"/><line x1="11" y1="1" x2="11" y2="4"/></svg>';
-      var tagIcon  = '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2h6l6 6-6 6-6-6V2z"/><circle cx="5" cy="5" r="1" fill="currentColor" stroke="none"/></svg>';
+      var tagIcon = '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2h6l6 6-6 6-6-6V2z"/><circle cx="5" cy="5" r="1" fill="currentColor" stroke="none"/></svg>';
 
-      /* Render task list */
       function renderTasks() {
-        var allTasks = getTasks();
+        var tasks = myTasksData.slice();
 
-        /* Filter by matched technician if signed-in user is a technician */
-        var tasks = isPersonal && myTechId
-          ? allTasks.filter(function (t) { return t.assignedTo === myTechId; })
-          : allTasks;
-
-        /* Apply status filter */
         if (activeFilters.status !== 'all') {
           tasks = tasks.filter(function (t) { return t.status === activeFilters.status; });
         }
-        /* Apply priority filter */
         if (activeFilters.priority !== 'all') {
           tasks = tasks.filter(function (t) { return t.priority === activeFilters.priority; });
         }
 
-        /* Sort: emergency first, then by date */
-        var PRIO_ORDER = { emergency: 0, high: 1, medium: 2, low: 3 };
-        tasks = tasks.slice().sort(function (a, b) {
+        var PRIO_ORDER = { emergency: 0, urgent: 1, high: 2, medium: 3, low: 4 };
+        tasks.sort(function (a, b) {
           var pa = PRIO_ORDER[a.priority] !== undefined ? PRIO_ORDER[a.priority] : 99;
           var pb = PRIO_ORDER[b.priority] !== undefined ? PRIO_ORDER[b.priority] : 99;
           if (pa !== pb) return pa - pb;
@@ -262,56 +201,58 @@ $currentUser = requireRole(['staff', 'technician']);
           list.innerHTML = '<div class="empty-state">' +
             '<div class="empty-state__icon"><svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="6" width="32" height="36" rx="2"/><line x1="16" y1="18" x2="32" y2="18"/><line x1="16" y1="24" x2="32" y2="24"/><line x1="16" y1="30" x2="24" y2="30"/></svg></div>' +
             '<p class="empty-state__title">No tasks found</p>' +
-            '<p class="empty-state__text">No tasks match the selected filters. Try clearing a filter above.</p>' +
+            '<p class="empty-state__text">No tasks match the selected filters, or you have not claimed any tasks yet.</p>' +
             '</div>';
           return;
         }
 
         list.innerHTML = tasks.map(function (task) {
-          var isStudentReport = !!(task.reportId || task.reportedBy);
-          var studentBadge = isStudentReport
+          var studentBadge = task.isStudentReport
             ? '<span class="req-badge req-badge--student" style="background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE;font-weight:600;font-size:0.75rem;padding:2px 8px;border-radius:12px;">Student Report</span>'
             : '';
 
-          return '<a href="task-details.php?id=' + encodeURIComponent(task.id) + '" class="task-card" data-priority="' + task.priority + '" id="task-' + task.id + '">' +
+          return '<a href="task-details.php?id=' + encodeURIComponent(task.id) + '" class="task-card" data-priority="' + escHtml(task.priority) + '" id="task-' + escHtml(task.id) + '">' +
             '<div class="task-card__header">' +
-              '<span class="task-card__title">' + task.title + '</span>' +
+              '<span class="task-card__title">' + escHtml(task.title) + '</span>' +
               '<div class="task-card__chips">' +
                 priorityChip(task.priority) +
                 statusChip(task.status) +
                 studentBadge +
               '</div>' +
             '</div>' +
-            '<p class="task-card__desc">' + task.description + '</p>' +
+            '<p class="task-card__desc">' + escHtml(task.description) + '</p>' +
             '<div class="task-card__meta">' +
-              '<span class="task-card__meta-item">' + locIcon + task.building + ' · ' + task.room + '</span>' +
-              '<span class="task-card__meta-item">' + tagIcon  + task.category + '</span>' +
-              '<span class="task-card__meta-item">' + calIcon  + fmtDate(task.reportedAt) + '</span>' +
-              (task.reportedBy ? '<span class="task-card__meta-item" style="color:#2563EB;font-weight:600;">Reported by: ' + task.reportedBy + '</span>' : '') +
-              '<span class="task-card__meta-item" style="margin-inline-start:auto;font-size:var(--text-xs);font-family:monospace;color:var(--color-muted)">' + task.id + (task.reportId ? ' (' + task.reportId + ')' : '') + '</span>' +
+              '<span class="task-card__meta-item">' + locIcon + escHtml(task.building) + ' · ' + escHtml(task.room) + '</span>' +
+              '<span class="task-card__meta-item">' + tagIcon + escHtml(task.category) + '</span>' +
+              '<span class="task-card__meta-item">' + calIcon + escHtml(fmtDate(task.reportedAt)) + '</span>' +
+              (task.reportedBy ? '<span class="task-card__meta-item" style="color:#2563EB;font-weight:600;">Reported by: ' + escHtml(task.reportedBy) + '</span>' : '') +
+              '<span class="task-card__meta-item" style="margin-inline-start:auto;font-size:var(--text-xs);font-family:monospace;color:var(--color-muted)">' + escHtml(task.id) + (task.reportId ? ' (' + escHtml(task.reportId) + ')' : '') + '</span>' +
             '</div>' +
           '</a>';
         }).join('');
       }
 
-      renderTasks();
-
-      /* Wire filter buttons */
       document.querySelectorAll('.tasks-filter-btn').forEach(function (btn) {
         btn.addEventListener('click', function () {
           var type  = btn.dataset.filterType;
           var value = btn.dataset.filterValue;
           activeFilters[type] = value;
-
-          /* Update active state for the group */
           document.querySelectorAll('[data-filter-type="' + type + '"]').forEach(function (b) {
             b.classList.toggle('is-active', b.dataset.filterValue === value);
             b.setAttribute('aria-pressed', String(b.dataset.filterValue === value));
           });
-
           renderTasks();
         });
       });
+
+      MaintApi.getTasks({ scope: 'mine' })
+        .then(function (tasks) {
+          myTasksData = tasks || [];
+          renderTasks();
+        })
+        .catch(function (err) {
+          showToast(err.message || 'Could not load your tasks.', 'error');
+        });
 
     })();
   </script>

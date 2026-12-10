@@ -521,8 +521,9 @@ $currentUser = requireRole(['admin']);
 
     var el = function (id) { return document.getElementById(id); };
 
-    /* ── User data from database ── */
+    /* ── User & Maintenance data from database ── */
     var _cachedUsers = null;
+    var _maintState = { tasks: [], team: [], requests: [], stats: {}, activity: [] };
 
     function fetchUsers(callback) {
       fetch('/includes/admin-users-handler.php')
@@ -537,30 +538,61 @@ $currentUser = requireRole(['admin']);
       return _cachedUsers || [];
     }
 
+    function fetchMaintState() {
+      return Promise.all([
+        MaintApi.getTasks(),
+        MaintApi.getTeam(),
+        RolesApi.getChangeRequests(),
+        MaintApi.getStats(),
+        MaintApi.getActivity(60)
+      ]).then(function (res) {
+        _maintState.tasks    = res[0] || [];
+        _maintState.team     = res[1] || [];
+        _maintState.requests = res[2] || [];
+        _maintState.stats    = res[3] || {};
+        _maintState.activity = res[4] || [];
+
+        var sel = el('admin-filter-tech');
+        if (sel) {
+          var prev = sel.value;
+          sel.innerHTML = '<option value="">All Technicians</option>';
+          _maintState.team.forEach(function (t) {
+            var o = document.createElement('option');
+            o.value = t.id;
+            o.textContent = t.name;
+            sel.appendChild(o);
+          });
+          if (prev) sel.value = prev;
+        }
+        renderAdminStats();
+        renderAdminTable();
+      }).catch(function (err) {
+        console.error('Failed to load maintenance state:', err);
+      });
+    }
+
     /* ── ADMIN STATS ── */
     function renderAdminStats() {
-      var tasks  = getTasks();
-      var techs  = getTechs();
-      var reqs   = getChangeRequests() || [];
-      var stats  = getStats();
+      var stats  = _maintState.stats || {};
       var grid   = el('admin-stats-grid');
       if (!grid) return;
       var users  = getAllUsers();
       var defs = [
-        { label:'Total Tasks',      val: stats.total,       icon:'<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="14" height="14" rx="2"/><line x1="7" y1="8" x2="13" y2="8"/><line x1="7" y1="11" x2="11" y2="11"/></svg>', cls:'stat-card--total' },
-        { label:'Pending',          val: stats.pending,     icon:'<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="8"/><line x1="10" y1="6" x2="10" y2="10"/><circle cx="10" cy="14" r=".5" fill="currentColor" stroke="none"/></svg>', cls:'stat-card--pending' },
-        { label:'In Progress',      val: stats.inProgress,  icon:'<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10a8 8 0 1 1-4-6.93"/><polyline points="18,2 18,10 12,10"/></svg>', cls:'stat-card--inprogress' },
-        { label:'Resolved',         val: stats.resolved,    icon:'<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="8"/><polyline points="7,10 9,12 13,8"/></svg>', cls:'stat-card--resolved' },
-        { label:'Emergencies',      val: stats.emergency,   icon:'<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2L2 18h16L10 2z"/><line x1="10" y1="9" x2="10" y2="13"/><circle cx="10" cy="16" r=".6" fill="currentColor" stroke="none"/></svg>', cls:'stat-card--emergency' },
-        { label:'Total Users',      val: users.length,      icon:'<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="6" r="4"/><path d="M2 18c0-4.4 2.7-8 6-8"/><circle cx="16" cy="8" r="2.5"/><path d="M13 18c0-2.8 1.3-5 3-5"/></svg>', cls:'stat-card--total' },
-        { label:'Open Requests',    val: reqs.filter(function(r){return r.status==='pending';}).length, icon:'<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="14" height="14" rx="2"/><line x1="10" y1="7" x2="10" y2="13"/><line x1="7" y1="10" x2="13" y2="10"/></svg>', cls:'stat-card--pending' },
-        { label:'Unassigned Tasks', val: tasks.filter(function(t){return !t.assignedTo;}).length, icon:'<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="4"/><path d="M4 18c0-4 2.7-6 6-6s6 2 6 6"/><line x1="15" y1="3" x2="15" y2="9"/><line x1="12" y1="6" x2="18" y2="6"/></svg>', cls:'stat-card--emergency' },
+        { label:'Total Tasks',      val: stats.total || 0,              icon:'<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="14" height="14" rx="2"/><line x1="7" y1="8" x2="13" y2="8"/><line x1="7" y1="11" x2="11" y2="11"/></svg>', cls:'stat-card--total' },
+        { label:'Pending',          val: stats.pending || 0,            icon:'<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="8"/><line x1="10" y1="6" x2="10" y2="10"/><circle cx="10" cy="14" r=".5" fill="currentColor" stroke="none"/></svg>', cls:'stat-card--pending' },
+        { label:'In Progress',      val: stats.inProgress || 0,         icon:'<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10a8 8 0 1 1-4-6.93"/><polyline points="18,2 18,10 12,10"/></svg>', cls:'stat-card--inprogress' },
+        { label:'Resolved',         val: stats.resolved || 0,           icon:'<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="8"/><polyline points="7,10 9,12 13,8"/></svg>', cls:'stat-card--resolved' },
+        { label:'Emergencies',      val: stats.emergency || 0,          icon:'<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2L2 18h16L10 2z"/><line x1="10" y1="9" x2="10" y2="13"/><circle cx="10" cy="16" r=".6" fill="currentColor" stroke="none"/></svg>', cls:'stat-card--emergency' },
+        { label:'Total Users',      val: users.length || stats.totalUsers || 0, icon:'<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="6" r="4"/><path d="M2 18c0-4.4 2.7-8 6-8"/><circle cx="16" cy="8" r="2.5"/><path d="M13 18c0-2.8 1.3-5 3-5"/></svg>', cls:'stat-card--total' },
+        { label:'Open Requests',    val: stats.openChangeRequests || 0, icon:'<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="14" height="14" rx="2"/><line x1="10" y1="7" x2="10" y2="13"/><line x1="7" y1="10" x2="13" y2="10"/></svg>', cls:'stat-card--pending' },
+        { label:'Unassigned Tasks', val: stats.unassigned || 0,         icon:'<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="4"/><path d="M4 18c0-4 2.7-6 6-6s6 2 6 6"/><line x1="15" y1="3" x2="15" y2="9"/><line x1="12" y1="6" x2="18" y2="6"/></svg>', cls:'stat-card--emergency' },
       ];
       grid.innerHTML = defs.map(function(d){
         return '<div class="stat-card '+d.cls+'"><div class="stat-card__icon">'+d.icon+'</div><div class="stat-card__value">'+d.val+'</div><div class="stat-card__label">'+d.label+'</div></div>';
       }).join('');
     }
     fetchUsers(function() { renderAdminStats(); });
+    fetchMaintState();
 
     /* ── TAB SWITCHING ── */
     document.querySelectorAll('.maint-nav-tab[data-tab]').forEach(function(btn) {
@@ -576,20 +608,15 @@ $currentUser = requireRole(['admin']);
     /* ── ALL TASKS TABLE ── */
     var sortCol = 'reportedAt', sortAsc = false;
     var adminFilter = { search:'', status:'', priority:'', tech:'' };
-    var PRIO_ORDER = { emergency:0, high:1, medium:2, low:3 };
-    (function() {
-      var sel = el('admin-filter-tech');
-      if (!sel) return;
-      getTechs().forEach(function(t){ var o=document.createElement('option'); o.value=t.id; o.textContent=t.name; sel.appendChild(o); });
-    })();
+    var PRIO_ORDER = { emergency:0, urgent:1, high:2, medium:3, low:4 };
     function renderAdminTable() {
-      var allTasks=getTasks(), techs=getTechs();
+      var allTasks=_maintState.tasks||[], techs=_maintState.team||[];
       var q=adminFilter.search.toLowerCase();
       var filtered=allTasks.filter(function(t){
-        return (!q||(t.id+t.title+t.building+t.room+t.reportedBy).toLowerCase().indexOf(q)!==-1)&&
+        return (!q||(t.id+' '+(t.reportId||'')+' '+t.title+' '+t.building+' '+t.room+' '+t.reportedBy).toLowerCase().indexOf(q)!==-1)&&
                (!adminFilter.status||t.status===adminFilter.status)&&
                (!adminFilter.priority||t.priority===adminFilter.priority)&&
-               (!adminFilter.tech||t.assignedTo===adminFilter.tech);
+               (!adminFilter.tech||String(t.assignedTo||'')===String(adminFilter.tech));
       });
       filtered=filtered.slice().sort(function(a,b){
         var va=a[sortCol]||'',vb=b[sortCol]||'';
@@ -602,16 +629,16 @@ $currentUser = requireRole(['admin']);
       if(countEl)countEl.textContent=filtered.length+' of '+allTasks.length+' tasks';
       if(!tbody)return;
       tbody.innerHTML=filtered.map(function(task){
-        var tech=task.assignedTo?techs.find(function(t){return t.id===task.assignedTo;}):null;
+        var tech=task.assignedTech||(task.assignedTo?techs.find(function(t){return Number(t.id)===Number(task.assignedTo);}):null);
         return '<tr style="cursor:pointer" onclick="window.location.href=\'task-details.php?id='+encodeURIComponent(task.id)+'\'">'+
-          '<td class="td-id">'+task.id+'</td>'+
-          '<td style="font-weight:600">'+task.title+'</td>'+
-          '<td class="td-muted">'+task.category+'</td>'+
+          '<td class="td-id">'+escHtml(task.id)+'</td>'+
+          '<td style="font-weight:600">'+escHtml(task.title)+'</td>'+
+          '<td class="td-muted">'+escHtml(task.category)+'</td>'+
           '<td>'+priorityChip(task.priority)+'</td>'+
           '<td>'+statusChip(task.status)+'</td>'+
-          '<td class="td-muted">'+(tech?tech.name:'<em>Unassigned</em>')+'</td>'+
-          '<td class="td-muted">'+task.building+' · '+task.room+'</td>'+
-          '<td class="td-muted">'+fmtDate(task.reportedAt)+'</td>'+
+          '<td class="td-muted">'+(tech?escHtml(tech.name):'<em>Unassigned</em>')+'</td>'+
+          '<td class="td-muted">'+escHtml(task.building)+' · '+escHtml(task.room)+'</td>'+
+          '<td class="td-muted">'+escHtml(fmtDate(task.reportedAt))+'</td>'+
         '</tr>';
       }).join('');
     }
@@ -1043,18 +1070,18 @@ $currentUser = requireRole(['admin']);
 
     /* ── TEAM TAB ── */
     function renderAdminTeam() {
-      var techs=getTechs(), tasks=getTasks(), grid=el('admin-team-grid');
+      var techs=_maintState.team||[], tasks=_maintState.tasks||[], grid=el('admin-team-grid');
       if(!grid)return;
       grid.innerHTML=techs.map(function(tech){
-        var myTasks=tasks.filter(function(t){return t.assignedTo===tech.id;});
+        var myTasks=tasks.filter(function(t){return Number(t.assignedTo)===Number(tech.id);});
         var resolved=myTasks.filter(function(t){return t.status==='resolved';}).length;
         var pct=myTasks.length?Math.round((resolved/myTasks.length)*100):0;
         var ini=(tech.name||'?').trim().split(/\s+/).map(function(w){return w[0];}).slice(0,2).join('').toUpperCase();
         return '<div class="manager-staff-card">'+
           '<div class="manager-staff-card__top">'+
-            '<div class="team-card__avatar" style="width:44px;height:44px;font-size:var(--text-md);">'+ini+'</div>'+
-            '<div style="flex:1"><div class="team-card__name">'+tech.name+'</div><div class="team-card__role">'+tech.role+' · '+availChip(tech.availability)+'</div></div>'+
-            '<a href="manager-dashboard.php?tech='+tech.id+'" class="btn btn-sm btn-outline" style="text-decoration:none">View Tasks</a>'+
+            '<div class="team-card__avatar" style="width:44px;height:44px;font-size:var(--text-md);">'+escHtml(ini)+'</div>'+
+            '<div style="flex:1"><div class="team-card__name">'+escHtml(tech.name)+'</div><div class="team-card__role">'+escHtml(tech.role)+' · '+availChip(tech.availability)+'</div></div>'+
+            '<a href="manager-dashboard.php?tech='+encodeURIComponent(tech.id)+'" class="btn btn-sm btn-outline" style="text-decoration:none">View Tasks</a>'+
           '</div>'+
           '<div class="manager-staff-card__stats">'+
             '<div class="msc-stat"><span class="msc-stat__num">'+myTasks.filter(function(t){return t.status==='pending';}).length+'</span><span class="msc-stat__label">Pending</span></div>'+
@@ -1069,61 +1096,58 @@ $currentUser = requireRole(['admin']);
         '</div>';
       }).join('');
     }
-    el('tab-team').addEventListener('click', renderAdminTeam);
+    el('tab-team').addEventListener('click', function () { fetchMaintState().then(renderAdminTeam); });
 
     /* ── REQUESTS TAB ── */
     function renderAdminRequests() {
-      var requests=getChangeRequests()||[], list=el('admin-requests-list'), badge=el('admin-req-badge');
+      var requests=_maintState.requests||[], list=el('admin-requests-list'), badge=el('admin-req-badge');
       var pending=requests.filter(function(r){return r.status==='pending';});
       if(badge){if(pending.length){badge.style.display='inline-flex';badge.textContent=pending.length;}else badge.style.display='none';}
       if(!list)return;
       if(!requests.length){list.innerHTML='<div class="empty-state" style="padding-block:var(--space-8)"><p class="empty-state__title">No requests submitted</p></div>';return;}
-      var typeLabels={reassign:'Reassign',extension:'Extension',resources:'Resources',clarification:'Clarification',other:'Other'};
-      var statusColors={pending:'var(--color-maint-pending)',answered:'var(--color-maint-resolved)',rejected:'var(--color-priority-emergency)'};
+      var typeLabels={parts:'Parts',reassign:'Reassign',extension:'Extension',resources:'Resources',clarification:'Clarification',other:'Other'};
+      var statusColors={pending:'var(--color-maint-pending)',approved:'var(--color-maint-resolved)',noted:'var(--color-maint-resolved)',rejected:'var(--color-priority-emergency)'};
       list.innerHTML='<div style="display:flex;flex-direction:column;gap:var(--space-3);">'+
-        requests.slice().reverse().map(function(req){
-          var taskTitle='';if(req.taskId){var t=getTaskById(req.taskId);if(t)taskTitle=t.id+' – '+t.title;}
+        requests.map(function(req){
+          var taskTitle=req.taskId?(req.taskId+(req.taskTitle?' – '+req.taskTitle:'')):'';
           return '<div class="request-card">'+
             '<div class="request-card__header">'+
               '<div style="display:flex;align-items:center;gap:var(--space-3);">'+
-                '<div class="request-card__avatar">'+(req.staffName||'?').trim().split(/\s+/).map(function(w){return w[0];}).slice(0,2).join('').toUpperCase()+'</div>'+
-                '<div><div class="request-card__name">'+(req.staffName||'Staff')+'</div><div class="request-card__type">'+(typeLabels[req.type]||req.type)+(taskTitle?' · '+taskTitle:'')+'</div></div>'+
+                '<div class="request-card__avatar">'+escHtml((req.staffName||'?').trim().split(/\s+/).map(function(w){return w[0];}).slice(0,2).join('').toUpperCase())+'</div>'+
+                '<div><div class="request-card__name">'+escHtml(req.staffName||'Staff')+'</div><div class="request-card__type">'+escHtml(typeLabels[req.type]||req.type)+(taskTitle?' · '+escHtml(taskTitle):'')+'</div></div>'+
               '</div>'+
               '<div style="display:flex;align-items:center;gap:var(--space-2);">'+
-                '<span style="font-size:var(--text-xs);font-weight:700;padding:3px 8px;border-radius:var(--radius-sm);background:'+(statusColors[req.status]||'gray')+'22;color:'+(statusColors[req.status]||'gray')+';text-transform:uppercase">'+req.status+'</span>'+
-                '<span style="font-size:var(--text-xs);color:var(--color-muted)">'+fmtDate(req.createdAt)+'</span>'+
+                '<span style="font-size:var(--text-xs);font-weight:700;padding:3px 8px;border-radius:var(--radius-sm);background:'+(statusColors[req.status]||'gray')+'22;color:'+(statusColors[req.status]||'gray')+';text-transform:uppercase">'+escHtml(req.status)+'</span>'+
+                '<span style="font-size:var(--text-xs);color:var(--color-muted)">'+escHtml(fmtDate(req.createdAt))+'</span>'+
               '</div>'+
             '</div>'+
-            '<div class="request-card__message">'+req.message+'</div>'+
-            (req.managerNote?'<div class="request-card__reply"><strong>Manager reply:</strong> '+req.managerNote+'</div>':'')+
+            '<div class="request-card__message">'+escHtml(req.message)+'</div>'+
+            (req.managerNote?'<div class="request-card__reply"><strong>Manager reply:</strong> '+escHtml(req.managerNote)+'</div>':'')+
           '</div>';
         }).join('')+
       '</div>';
     }
-    el('tab-requests').addEventListener('click', renderAdminRequests);
+    el('tab-requests').addEventListener('click', function () { fetchMaintState().then(renderAdminRequests); });
 
     /* ── ACTIVITY LOG ── */
     function renderAdminActivity() {
-      var tasks=getTasks(), timeline=el('admin-activity-timeline');
+      var allEntries=_maintState.activity||[], timeline=el('admin-activity-timeline');
       if(!timeline)return;
-      var allEntries=[];
-      tasks.forEach(function(task){(task.log||[]).forEach(function(entry){allEntries.push({task:task,entry:entry});});});
-      allEntries.sort(function(a,b){return new Date(b.entry.ts).getTime()-new Date(a.entry.ts).getTime();});
       if(!allEntries.length){timeline.innerHTML='<p style="color:var(--color-muted);font-size:var(--text-sm)">No activity recorded yet.</p>';return;}
       var DOT='<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="4"/></svg>';
       var CHK='<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="2,6 5,9 10,3"/></svg>';
-      timeline.innerHTML=allEntries.slice(0,60).map(function(item,idx){
+      timeline.innerHTML=allEntries.slice(0,60).map(function(entry,idx){
         return '<div class="maint-timeline-item">'+
           '<div class="maint-timeline-dot">'+(idx===0?CHK:DOT)+'</div>'+
           '<div class="maint-timeline-content">'+
-            '<div class="maint-timeline-action">'+item.entry.action+' <a href="task-details.php?id='+encodeURIComponent(item.task.id)+'" style="font-size:var(--text-xs);color:var(--color-muted);font-family:monospace;text-decoration:none;">'+item.task.id+'</a></div>'+
-            (item.entry.note?'<div class="maint-timeline-note">'+item.entry.note+'</div>':'')+
-            '<div class="maint-timeline-meta"><span>'+item.entry.actor+'</span><span>·</span><span>'+fmtDateTime(item.entry.ts)+'</span></div>'+
+            '<div class="maint-timeline-action">'+escHtml(entry.action)+' <a href="task-details.php?id='+encodeURIComponent(entry.taskId)+'" style="font-size:var(--text-xs);color:var(--color-muted);font-family:monospace;text-decoration:none;">'+escHtml(entry.taskId)+'</a></div>'+
+            (entry.note?'<div class="maint-timeline-note">'+escHtml(entry.note)+'</div>':'')+
+            '<div class="maint-timeline-meta"><span>'+escHtml(entry.actor)+'</span><span>·</span><span>'+escHtml(fmtDateTime(entry.ts))+'</span></div>'+
           '</div>'+
         '</div>';
       }).join('');
     }
-    el('tab-activity').addEventListener('click', renderAdminActivity);
+    el('tab-activity').addEventListener('click', function () { fetchMaintState().then(renderAdminActivity); });
 
     /* ── RESET DATA ── */
     el('reset-data-btn') && el('reset-data-btn').addEventListener('click', function(){

@@ -36,6 +36,9 @@ INSERT INTO users (name, email, password, role, student_id, faculty) VALUES
 ('Mohamed Salah',      'm.salah@miu.edu.eg',                'NEEDS_HASH', 'staff',              NULL, NULL),
 ('Khaled Ibrahim',     'k.ibrahim@miu.edu.eg',              'NEEDS_HASH', 'staff',              NULL, NULL),
 
+-- Update technician specialties & phones (idempotent)
+-- (Applied in Sprint 3 migration)
+
 -- Lost & Found Staff
 ('Nour El-Din Fawzy',  'lostandfound@miuegypt.edu.eg',      'NEEDS_HASH', 'lost-found-staff',   NULL, NULL),
 ('Layla Hassan',       'lf.staff1@miuegypt.edu.eg',         'NEEDS_HASH', 'lost-found-staff',   NULL, NULL),

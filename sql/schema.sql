@@ -10,6 +10,10 @@ CREATE TABLE IF NOT EXISTS users (
                                     'lost-found-staff','lost-found-manager','admin')),
     student_id      VARCHAR(20) DEFAULT NULL,
     faculty         VARCHAR(100) DEFAULT NULL,
+    specialty       VARCHAR(100) DEFAULT NULL,
+    availability    VARCHAR(20) NOT NULL DEFAULT 'available'
+                    CHECK (availability IN ('available','on_duty','busy','off_shift')),
+    phone           VARCHAR(30) DEFAULT NULL,
     avatar_url      TEXT DEFAULT NULL,
     notif_maintenance   BOOLEAN NOT NULL DEFAULT TRUE,
     notif_lost_found    BOOLEAN NOT NULL DEFAULT TRUE,
@@ -123,13 +127,14 @@ CREATE TABLE IF NOT EXISTS task_activity_log (
 
 CREATE TABLE IF NOT EXISTS change_requests (
     id              SERIAL PRIMARY KEY,
-    task_id         INT NOT NULL REFERENCES tasks(id),
+    task_id         INT DEFAULT NULL REFERENCES tasks(id) ON DELETE SET NULL,
     requested_by    INT NOT NULL REFERENCES users(id),
     type            VARCHAR(20) NOT NULL
-                    CHECK (type IN ('parts','reassign','extension','other')),
+                    CHECK (type IN ('parts','reassign','extension','resources','clarification','other')),
     description     TEXT NOT NULL,
     status          VARCHAR(20) NOT NULL DEFAULT 'pending'
-                    CHECK (status IN ('pending','approved','rejected')),
+                    CHECK (status IN ('pending','approved','rejected','noted')),
+    manager_note    TEXT DEFAULT NULL,
     reviewed_by     INT DEFAULT NULL REFERENCES users(id),
     reviewed_at     TIMESTAMP DEFAULT NULL,
     created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP
