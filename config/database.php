@@ -5,11 +5,11 @@ class Database {
     private $pdo;
 
     private function __construct() {
-        $host     = 'ep-empty-brook-bhc0tyqz.c-10.eu-central-1.aws.neon.tech';
-        $port     = '5432';
-        $dbname   = 'neondb';
-        $user     = 'neondb_owner';
-        $password = 'npg_EJ6amG0HjBQu';
+        $host = getenv('DB_HOST') ?: 'ep-empty-brook-bhc0tyqz.c-10.eu-central-1.aws.neon.tech';
+        $port = getenv('DB_PORT') ?: '5432';
+        $dbname = getenv('DB_NAME') ?: 'neondb';
+        $user = getenv('DB_USER') ?: 'neondb_owner';
+        $password = getenv('DB_PASSWORD') ?: 'npg_EJ6amG0HjBQu';
 
         $dsn = "pgsql:host=$host;port=$port;dbname=$dbname;sslmode=require";
 
@@ -24,8 +24,9 @@ class Database {
                 PDO::ATTR_EMULATE_PREPARES   => false,
             ]);
         } catch (PDOException $e) {
+            error_log('Database connection failed: ' . $e->getMessage());
             http_response_code(500);
-            die(json_encode(['error' => 'Database connection failed: ' . $e->getMessage()]));
+            die(json_encode(['error' => 'Database connection failed.']));
         }
     }
 

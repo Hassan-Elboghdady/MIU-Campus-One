@@ -85,6 +85,8 @@ function loadEmergencyExits() {
               label: (item.label || 'Emergency Exit').trim(),
               zone: (item.zone || 'Campus Perimeter').trim(),
               description: item.description || '',
+              imageData: typeof item.imageData === 'string' ? item.imageData : '',
+              category: item.category === 'ambulance' ? 'ambulance' : 'exit',
               status: item.status || 'operational',
               placed: item.placed === true && hasCoords,
               x: hasCoords ? Math.max(0, Math.min(1, parseFloat(Number(item.x).toFixed(4)))) : null,
@@ -202,7 +204,7 @@ function findEmergencyExitById(exits, id) {
  * In CampusOne, editing is strictly restricted to admins and supervisors.
  * Students and standard staff are read-only.
  */
-const AUTHORIZED_EMERGENCY_ROLES = ['admin', 'supervisor'];
+const AUTHORIZED_EMERGENCY_ROLES = ['admin'];
 
 function isAuthorizedEmergencyMapEditor(user) {
   if (!user || !user.role) return false;

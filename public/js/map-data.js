@@ -272,6 +272,7 @@ function loadLocations() {
             ...seed,
             name: typeof existing.name === 'string' && existing.name.trim() ? existing.name.trim() : seed.name,
             description: typeof existing.description === 'string' ? existing.description : seed.description,
+            imageData: typeof existing.imageData === 'string' ? existing.imageData : '',
             category: typeof existing.category === 'string' && CATEGORIES[existing.category] ? existing.category : seed.category,
             placed: existing.placed === true && hasValidCoords,
             x: hasValidCoords ? Math.max(0, Math.min(1, parseFloat(Number(existing.x).toFixed(4)))) : seed.x,
@@ -291,6 +292,7 @@ function loadLocations() {
             name: (item.name || 'Untitled Location').trim(),
             category: CATEGORIES[item.category] ? item.category : 'building',
             description: item.description || '',
+            imageData: typeof item.imageData === 'string' ? item.imageData : '',
             placed: item.placed === true && hasValidCoords,
             x: hasValidCoords ? Math.max(0, Math.min(1, parseFloat(Number(item.x).toFixed(4)))) : null,
             y: hasValidCoords ? Math.max(0, Math.min(1, parseFloat(Number(item.y).toFixed(4)))) : null,
@@ -415,7 +417,7 @@ function findById(locations, id) {
  * In CampusOne, editing is restricted to administrators and authorized staff (supervisors).
  * Students and other staff are strictly view-only.
  */
-const AUTHORIZED_MAP_ROLES = ['admin', 'supervisor'];
+const AUTHORIZED_MAP_ROLES = ['admin'];
 
 /**
  * Check if the given user is authorized to edit the campus map.

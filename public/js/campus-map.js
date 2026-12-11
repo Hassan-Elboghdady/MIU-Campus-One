@@ -12,7 +12,7 @@
  *  - Drag-to-reposition existing markers manually
  *  - Sidebar & map bidirectional synchronization
  *  - Add / Edit / Delete location modal
- *  - Full persistence via localStorage
+ *  - Database persistence with explicit import of missing browser data
  */
 
 // (map-data.js globals: CATEGORIES, loadLocations, saveLocations, resetLocations,
@@ -22,6 +22,8 @@
 // Category SVGs
 // --------------------------------------------------------------------------
 const ICON_SVG = {
+  emergency: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5"/><circle cx="12" cy="17" r=".8" fill="currentColor" stroke="none"/></svg>`,
+  ambulance: `<svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18" aria-hidden="true"><path d="M3 6h11a2 2 0 0 1 2 2v1h2.2a2 2 0 0 1 1.6.8L22 12.5V18h-1.2a2.8 2.8 0 0 1-5.6 0H9.8a2.8 2.8 0 0 1-5.6 0H3V6zm2 2v8h.3a2.8 2.8 0 0 1 4.4 0H14V8H5zm12 3v3h3v-1l-1.5-2H17zm-9 5.5a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm10 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zM8 9h2v2h2v2h-2v2H8v-2H6v-2h2V9z"/></svg>`,
   building: `<svg viewBox="0 0 20 20" fill="currentColor" width="14" height="14"><path d="M4 2h12v16H4V2zm2 2v12h8V4H6zm1 2h2v2H7V6zm4 0h2v2h-2V6zm-4 4h2v2H7v-2zm4 0h2v2h-2v-2zm-4 4h2v4H7v-4zm4 0h2v4h-2v-4z"/></svg>`,
   restaurant: `<svg viewBox="0 0 20 20" fill="currentColor" width="14" height="14"><path d="M6 2v6c0 1.1.9 2 2 2h1v8h2v-8h1c1.1 0 2-.9 2-2V2H6zm6 5H8V4h4v3z"/></svg>`,
   supermarket: `<svg viewBox="0 0 20 20" fill="currentColor" width="14" height="14"><path d="M3 3h2l2.2 9.2a1 1 0 001 .8h7.6a1 1 0 001-.8L18 6H6.1M8 17a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zm9 0a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z"/></svg>`,
@@ -87,12 +89,15 @@ class CampusMapApp {
 
     // Autosave state
     this._saveTimer = null;
+    this._dbWriteQueue = Promise.resolve();
     this._statusClearTimer = null;
 
     // State
-    this._locations          = this._isEmergency
-      ? (typeof loadEmergencyExits === 'function' ? loadEmergencyExits() : [])
-      : (typeof loadLocations === 'function' ? loadLocations() : []);
+    this._locations          = [];
+    this._mapDataLoaded      = false;
+    this._databaseRecordIds  = new Set();
+    this._pendingSaveRecords = new Map();
+    this._saveGeneration     = 0;
     this._activeFilter       = 'all';
     this._searchQuery        = '';
     this._sortField          = 'name';
@@ -117,6 +122,8 @@ class CampusMapApp {
 
     this._build();
     this._bindEvents();
+    this._loadDatabaseLocations();
+    if (this._isEmergency) this._loadEmergencyContacts();
   }
 
   // --------------------------------------------------------------------------
@@ -290,6 +297,49 @@ class CampusMapApp {
     this._renderMarkers();
   }
 
+  async _loadDatabaseLocations() {
+    try {
+      const type = this._isEmergency ? 'exit' : 'location';
+      const response = await fetch(`/includes/map-handler.php?type=${type}`, { credentials: 'same-origin' });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.error || 'Unable to load map data.');
+      const records = this._isEmergency ? result.exits : result.locations;
+      if (!Array.isArray(records)) throw new Error('The map API returned an invalid record list.');
+      this._databaseRecordIds = new Set(records.map((record) => record.id));
+      this._locations = records;
+      this._mapDataLoaded = true;
+      this._renderList();
+      this._renderMarkers();
+    } catch (error) {
+      console.error('CampusMapApp: database load failed:', error);
+      this._mapDataLoaded = true;
+      this._renderList();
+      this._updateEditBanner('Map data could not be loaded from the database. Check the Sprint 5 migration and try refreshing.');
+    }
+  }
+
+  async _loadEmergencyContacts() {
+    const list = this._root.querySelector('#emergency-contact-list');
+    if (!list) return;
+    try {
+      const response = await fetch('/includes/emergency-handler.php', { credentials: 'same-origin' });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.error || 'Unable to load emergency contacts.');
+      list.replaceChildren();
+      result.contacts.forEach((contact) => {
+        const item = document.createElement('div');
+        item.className = 'emergency-helpline-item';
+        const title = document.createElement('span'); title.textContent = `${contact.role}: `;
+        const phone = document.createElement('strong'); phone.textContent = contact.phone;
+        item.append(title, phone); list.appendChild(item);
+      });
+      if (!result.contacts.length) list.textContent = 'No active emergency contacts are available.';
+    } catch (error) {
+      console.error('Emergency contacts load failed:', error);
+      list.textContent = 'Emergency contacts could not be loaded.';
+    }
+  }
+
   // --------------------------------------------------------------------------
   // Reset View to Center Image
   // --------------------------------------------------------------------------
@@ -299,9 +349,10 @@ class CampusMapApp {
     const canvasW = rect.width  || this._canvasInner.offsetWidth || 800;
     const canvasH = rect.height || this._canvasInner.offsetHeight || 700;
 
-    const scaleY = (canvasH - 32) / this._imgH;
     const scaleX = (canvasW - 32) / this._imgW;
-    this._scale = Math.min(scaleX, scaleY);
+    // The source image is a tall portrait. Fit its width first so the initial
+    // view is useful and centered instead of showing a tiny strip in the canvas.
+    this._scale = clamp(scaleX, this._opts.minZoom, this._opts.maxZoom);
     if (this._scale <= 0) this._scale = 0.8;
 
     this._panX = (canvasW  - this._imgW  * this._scale) / 2;
@@ -346,6 +397,16 @@ class CampusMapApp {
   }
 
   _applyTransform() {
+    const rect = this._canvasInner.getBoundingClientRect();
+    const scaledW = this._imgW * this._scale;
+    const scaledH = this._imgH * this._scale;
+    // Keep the image centered when it fits, and constrain panning when zoomed in.
+    this._panX = scaledW <= rect.width
+      ? (rect.width - scaledW) / 2
+      : clamp(this._panX, rect.width - scaledW, 0);
+    this._panY = scaledH <= rect.height
+      ? (rect.height - scaledH) / 2
+      : clamp(this._panY, rect.height - scaledH, 0);
     this._imageContainer.style.transform =
       `translate(${this._panX}px, ${this._panY}px) scale(${this._scale})`;
   }
@@ -526,13 +587,12 @@ class CampusMapApp {
       el.style.setProperty('--marker-scale', markerScale.toFixed(2));
 
       const displayLabel = escapeHtml(loc.label || loc.name || 'Emergency Exit');
+      const emergencyIcon = loc.category === 'ambulance' ? ICON_SVG.ambulance : ICON_SVG.emergency;
 
       el.innerHTML = `
         <div class="emergency-marker-pin">
           <div class="emergency-marker-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
-              <path d="M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7"/>
-            </svg>
+            ${loc.category === 'ambulance' ? emergencyIcon : ICON_SVG.emergency}
           </div>
           <div class="emergency-marker-label">${displayLabel}</div>
         </div>
@@ -604,7 +664,7 @@ class CampusMapApp {
     const onUp = () => {
       window.removeEventListener('mousemove', onMove);
       window.removeEventListener('mouseup', onUp);
-      this._persistLocations();
+      this._persistLocations(loc.id);
       this._renderList();
       this._updateEditBanner();
     };
@@ -625,7 +685,7 @@ class CampusMapApp {
     loc.y = parseFloat(normY.toFixed(4));
     loc.placed = true;
 
-    this._persistLocations();
+    this._persistLocations(loc.id);
     this._pendingPlacementId = null;
     this._renderList();
     this._renderMarkers();
@@ -637,6 +697,10 @@ class CampusMapApp {
   // Render Sidebar List
   // --------------------------------------------------------------------------
   _renderList() {
+    if (!this._mapDataLoaded) {
+      this._locationList.textContent = 'Loading map data…';
+      return;
+    }
     const filtered = this._getFiltered();
 
     if (filtered.length === 0) {
@@ -658,6 +722,7 @@ class CampusMapApp {
   }
 
   _tplListItem(loc) {
+    const safeId = escapeHtml(loc.id);
     const isSelected = loc.id === this._selectedId;
     const isPending  = loc.id === this._pendingPlacementId;
     let stateClass = '';
@@ -671,12 +736,8 @@ class CampusMapApp {
       const statusText = loc.status === 'operational' ? 'Operational' : 'Standby';
 
       return `
-        <button class="map-location-item${stateClass}" data-location-id="${loc.id}" type="button">
-          <div class="emergency-marker-icon" style="width:28px;height:28px;border-radius:6px;box-shadow:none;" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14">
-              <path d="M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7"/>
-            </svg>
-          </div>
+        <button class="map-location-item${stateClass}" data-location-id="${safeId}" type="button">
+          <div class="emergency-marker-icon" style="width:28px;height:28px;border-radius:6px;box-shadow:none;" aria-hidden="true">${loc.category === 'ambulance' ? ICON_SVG.ambulance : ICON_SVG.emergency}</div>
           <div class="map-location-info">
             <div class="map-location-name">${escapeHtml(loc.name)}</div>
             <div class="map-location-cat">
@@ -696,7 +757,7 @@ class CampusMapApp {
       : '';
 
     return `
-      <button class="map-location-item${stateClass}" data-location-id="${loc.id}" type="button">
+      <button class="map-location-item${stateClass}" data-location-id="${safeId}" type="button">
         <div class="map-location-icon map-location-icon--${loc.category}">
           ${ICON_SVG[loc.category] || ICON_SVG.building}
         </div>
@@ -796,6 +857,21 @@ class CampusMapApp {
       this._popup.querySelector('.map-popup-desc').textContent = loc.description || 'Misr International University Campus';
     }
 
+    let image = this._popup.querySelector('.map-popup-image');
+    if (!image) {
+      image = document.createElement('img');
+      image.className = 'map-popup-image';
+      image.alt = 'Location photo';
+      this._popup.querySelector('.map-popup-desc').after(image);
+    }
+    const safeImageData = typeof loc.imageData === 'string' && loc.imageData.length <= 600100 &&
+      /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(loc.imageData)
+      ? loc.imageData
+      : '';
+    image.hidden = !safeImageData;
+    if (safeImageData) image.src = safeImageData;
+    else image.removeAttribute('src');
+
     const popupEditBtn = this._popup.querySelector('.map-popup-edit-btn');
     if (popupEditBtn) {
       popupEditBtn.style.display = this._canEdit ? '' : 'none';
@@ -890,6 +966,7 @@ class CampusMapApp {
     if (this._isEmergency) {
       this._editTarget = {
         id:          typeof generateEmergencyExitId === 'function' ? generateEmergencyExitId() : ('exit-' + Date.now()),
+        category:    'exit',
         name:        '',
         label:       'Emergency Exit',
         zone:        'Campus Perimeter',
@@ -932,6 +1009,8 @@ class CampusMapApp {
     if (this._isEmergency) {
       const labelEl = form.querySelector('#form-label');
       if (labelEl) labelEl.value = loc.label || 'Emergency Exit';
+      const emergencyCat = form.querySelector('#form-category');
+      if (emergencyCat) emergencyCat.value = loc.category || 'exit';
       const zoneEl = form.querySelector('#form-zone');
       if (zoneEl) zoneEl.value = loc.zone || 'Campus Perimeter';
       const statusEl = form.querySelector('#form-status');
@@ -971,10 +1050,30 @@ class CampusMapApp {
       form.querySelector('#form-name').focus();
       return;
     }
+    const photo = form.querySelector('#form-image')?.files?.[0];
+    if (photo) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, 1000 / Math.max(img.width, img.height));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          this._editTarget.imageData = canvas.toDataURL('image/jpeg', 0.78);
+          form.querySelector('#form-image').value = '';
+          this._saveLocationFromForm();
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(photo);
+      return;
+    }
 
     if (this._isEmergency) {
       const labelInput = form.querySelector('#form-label');
       if (labelInput) this._editTarget.label = labelInput.value.trim() || 'Emergency Exit';
+      this._editTarget.category = form.querySelector('#form-category')?.value || 'exit';
       const zoneInput = form.querySelector('#form-zone');
       if (zoneInput) this._editTarget.zone = zoneInput.value.trim() || 'Campus Perimeter';
       const statusSelect = form.querySelector('#form-status');
@@ -1001,11 +1100,12 @@ class CampusMapApp {
       this._locations.push(this._editTarget);
     }
 
-    this._persistLocations();
+    const savedId = this._editTarget.id;
+    this._persistLocations(savedId);
     this._closeModal();
     this._renderList();
     this._renderMarkers();
-    this._selectLocation(this._editTarget.id);
+    this._selectLocation(savedId);
   }
 
   _deleteLocation() {
@@ -1018,42 +1118,75 @@ class CampusMapApp {
       }
     }
     this._locations = this._locations.filter((l) => l.id !== id);
-    this._persistLocations();
     this._closeModal();
     this._closePopup();
     this._renderList();
     this._renderMarkers();
+    this._pendingSaveRecords.delete(id);
+    if (!this._pendingSaveRecords.size && this._saveTimer) {
+      clearTimeout(this._saveTimer);
+      this._saveTimer = null;
+    }
+    const generation = ++this._saveGeneration;
+    this._setSaveStatus('saving');
+    this._dbWriteQueue = this._dbWriteQueue.then(async () => {
+      const response = await fetch(`/includes/map-handler.php?type=${this._isEmergency ? 'exit' : 'location'}&id=${encodeURIComponent(id)}`, { method: 'DELETE', credentials: 'same-origin' });
+      if (!response.ok && response.status !== 404) throw new Error('Delete failed');
+      this._databaseRecordIds.delete(id);
+      if (generation === this._saveGeneration && this._pendingSaveRecords.size === 0) this._setSaveStatus('saved');
+    }).catch((err) => {
+      console.error(err);
+      if (generation === this._saveGeneration) this._setSaveStatus('error', 'Delete failed; refresh and retry');
+    });
   }
 
   /**
-   * Automatically persist location changes to browser localStorage.
+   * Automatically persist map data to PostgreSQL.
    * Displays immediate status indicator (Saving…, Saved, Save failed).
    */
-  _persistLocations() {
+  _persistLocations(id) {
     // Only authorized staff and admins can persist changes
-    if (!this._canEdit) return;
+    if (!this._canEdit || !id) return;
+    const record = this._findLocation(id);
+    if (!record) return;
 
+    this._pendingSaveRecords.set(id, { ...record });
+    this._saveGeneration += 1;
     this._setSaveStatus('saving');
-
     if (this._saveTimer) {
       clearTimeout(this._saveTimer);
     }
 
-    this._saveTimer = setTimeout(() => {
+    this._saveTimer = setTimeout(() => this._flushPendingMapSaves(), 150);
+  }
+
+  _flushPendingMapSaves() {
+    if (this._saveTimer) {
+      clearTimeout(this._saveTimer);
+      this._saveTimer = null;
+    }
+    if (!this._pendingSaveRecords.size) return this._dbWriteQueue;
+
+    const batch = [...this._pendingSaveRecords.values()];
+    this._pendingSaveRecords.clear();
+    const generation = this._saveGeneration;
+    this._dbWriteQueue = this._dbWriteQueue.then(async () => {
       try {
-        const ok = this._isEmergency
-          ? saveEmergencyExits(this._locations)
-          : saveLocations(this._locations);
-        if (ok) {
-          this._setSaveStatus('saved');
-        } else {
-          this._setSaveStatus('error', 'Storage failed');
+        const type = this._isEmergency ? 'exit' : 'location';
+        for (const record of batch) {
+          const method = this._databaseRecordIds.has(record.id) ? 'PUT' : 'POST';
+          const response = await fetch(`/includes/map-handler.php?type=${type}`, { method, credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(record) });
+          const result = await response.json();
+          if (!response.ok || !result.success) throw new Error(result.error || 'Database save failed');
+          this._databaseRecordIds.add(record.id);
         }
+        if (generation === this._saveGeneration && this._pendingSaveRecords.size === 0) this._setSaveStatus('saved');
       } catch (err) {
         console.error('CampusMapApp: autosave failed:', err);
-        this._setSaveStatus('error', 'Save failed');
+        if (generation === this._saveGeneration) this._setSaveStatus('error', err.message || 'Save failed');
       }
-    }, 150);
+    });
+    return this._dbWriteQueue;
   }
 
   /**
@@ -1274,6 +1407,8 @@ class CampusMapApp {
             </div>
 
             <div class="map-form-group">
+              <label class="map-form-label" for="form-image">Location photo</label>
+              <input id="form-image" class="map-form-input" type="file" accept="image/*" />
               <label class="map-form-label" for="form-description">Description</label>
               <textarea id="form-description" class="map-form-textarea" placeholder="Brief description of the location…"></textarea>
             </div>
@@ -1369,9 +1504,7 @@ class CampusMapApp {
               <span>Emergency Contacts</span>
             </div>
             <div class="emergency-helpline-numbers">
-              <div class="emergency-helpline-item">Ambulance: <strong>123</strong></div>
-              <div class="emergency-helpline-item">Fire Department: <strong>180</strong></div>
-              <div class="emergency-helpline-item">Emergency Police: <strong>122</strong></div>
+              <div id="emergency-contact-list" class="emergency-helpline-numbers" aria-live="polite"><span>Loading emergency contacts…</span></div>
             </div>
           </div>
         </aside>
@@ -1463,6 +1596,10 @@ class CampusMapApp {
             </div>
 
             <div class="map-form-group">
+              <label class="map-form-label" for="form-category">Category</label>
+              <select id="form-category" class="map-form-select"><option value="exit">Emergency Exit</option><option value="ambulance">Ambulance</option></select>
+              <label class="map-form-label" for="form-image">Location photo</label>
+              <input id="form-image" class="map-form-input" type="file" accept="image/*" />
               <label class="map-form-label" for="form-zone">Campus Zone / Area</label>
               <input id="form-zone" class="map-form-input" type="text" placeholder="e.g. North Academic Wing" />
             </div>
