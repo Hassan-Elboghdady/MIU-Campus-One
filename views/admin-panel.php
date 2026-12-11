@@ -153,6 +153,17 @@ $currentUser = requireRole(['admin']);
             Reset All Data
           </button>
         </div>
+        <section class="data-table-wrap" style="margin-block-start:var(--space-5);padding:var(--space-5)" aria-labelledby="admin-emergency-contacts-title">
+          <h2 id="admin-emergency-contacts-title">Emergency Contacts</h2>
+          <form id="admin-emergency-contact-form" style="display:flex;gap:8px;flex-wrap:wrap;margin-block:12px">
+            <input name="name" required maxlength="100" placeholder="Contact name">
+            <input name="role" required maxlength="100" placeholder="Service / role">
+            <input name="phone" required maxlength="30" placeholder="Phone">
+            <button class="btn btn-primary" type="submit">Add contact</button>
+            <span id="admin-emergency-contact-status" role="status"></span>
+          </form>
+          <div id="admin-emergency-contacts-list" aria-live="polite">Loading contacts…</div>
+        </section>
       </div>
 
       <!-- System-wide stats -->
@@ -1067,6 +1078,54 @@ $currentUser = requireRole(['admin']);
       wireMapCanvas('campus');
       wireMapCanvas('emergency');
     });
+
+    /* Emergency contacts are managed through the Sprint 5 API. */
+    var emergencyContactForm = document.getElementById('admin-emergency-contact-form');
+    var emergencyContactList = document.getElementById('admin-emergency-contacts-list');
+    var emergencyContactStatus = document.getElementById('admin-emergency-contact-status');
+    async function loadEmergencyContactsAdmin() {
+      if (!emergencyContactList) return;
+      emergencyContactList.textContent = 'Loading contacts…';
+      try {
+        var response = await fetch('/includes/emergency-handler.php', { credentials: 'same-origin' });
+        var result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.error || 'Unable to load contacts.');
+        emergencyContactList.replaceChildren();
+        result.contacts.forEach(function(contact) {
+          var row = document.createElement('div'); row.className = 'pin-item';
+          var text = document.createElement('span'); text.className = 'pin-item__label'; text.textContent = contact.name + ' · ' + contact.role + ' · ' + contact.phone;
+          var edit = document.createElement('button'); edit.type = 'button'; edit.className = 'btn btn-outline btn-xs'; edit.textContent = 'Edit';
+          edit.addEventListener('click', async function() {
+            var phone = window.prompt('Update phone number', contact.phone); if (phone === null) return;
+            var body = { id: contact.id, name: contact.name, role: contact.role, phone: phone, building_id: contact.building_id, is_active: true };
+            var saved = await fetch('/includes/emergency-handler.php', { method:'PUT', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) });
+            var data = await saved.json(); if (!saved.ok || !data.success) { emergencyContactStatus.textContent = data.error || 'Update failed.'; return; }
+            loadEmergencyContactsAdmin();
+          });
+          var remove = document.createElement('button'); remove.type = 'button'; remove.className = 'btn btn-outline btn-xs'; remove.textContent = 'Deactivate';
+          remove.addEventListener('click', async function() {
+            if (!confirm('Deactivate this contact?')) return;
+            var deleted = await fetch('/includes/emergency-handler.php?id=' + encodeURIComponent(contact.id), { method:'DELETE', credentials:'same-origin' });
+            var data = await deleted.json(); if (!deleted.ok || !data.success) { emergencyContactStatus.textContent = data.error || 'Deactivate failed.'; return; }
+            loadEmergencyContactsAdmin();
+          });
+          row.append(text, edit, remove); emergencyContactList.appendChild(row);
+        });
+        if (!result.contacts.length) emergencyContactList.textContent = 'No active emergency contacts.';
+      } catch (error) { emergencyContactList.textContent = error.message; }
+    }
+    if (emergencyContactForm) emergencyContactForm.addEventListener('submit', async function(event) {
+      event.preventDefault(); emergencyContactStatus.textContent = 'Saving…';
+      var formData = new FormData(emergencyContactForm);
+      try {
+        var response = await fetch('/includes/emergency-handler.php', { method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name:formData.get('name'),role:formData.get('role'),phone:formData.get('phone')}) });
+        var result = await response.json(); if (!response.ok || !result.success) throw new Error(result.error || 'Save failed.');
+        emergencyContactForm.reset(); emergencyContactStatus.textContent = 'Saved.'; loadEmergencyContactsAdmin();
+      } catch (error) { emergencyContactStatus.textContent = error.message; }
+    });
+    var mapsTabButton = document.getElementById('tab-maps');
+    if (mapsTabButton) mapsTabButton.addEventListener('click', loadEmergencyContactsAdmin);
+    loadEmergencyContactsAdmin();
 
     /* ── TEAM TAB ── */
     function renderAdminTeam() {

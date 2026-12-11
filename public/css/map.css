@@ -14,6 +14,13 @@
   background: var(--color-bg);
 }
 
+/* Keep the map screen fixed to the viewport; the location list owns scrolling. */
+html:has(.map-page),
+body:has(.map-page) {
+  height: 100%;
+  overflow: hidden;
+}
+
 .map-layout {
   display: grid;
   grid-template-columns: 340px 1fr;
@@ -173,12 +180,20 @@
 /* Location List */
 .map-location-list {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #94a3b8 transparent;
   padding: 8px 12px;
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
+
+.map-location-list::-webkit-scrollbar { width: 6px; }
+.map-location-list::-webkit-scrollbar-track { background: transparent; }
+.map-location-list::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 999px; }
 
 .map-location-item {
   display: flex;
@@ -348,6 +363,9 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
+  overscroll-behavior: contain;
+  touch-action: none;
+  user-select: none;
   cursor: grab;
 }
 

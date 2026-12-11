@@ -28,7 +28,7 @@ $currentUser = requireAuth();
   <header class="app-header" id="app-header">
     <div class="container">
 
-      <a href="home.php" class="app-header__logo" aria-label="Go to CampusOne home">
+      <a href="<?php echo (($currentUser['role'] ?? '') === 'admin') ? 'admin-panel.php' : 'home.php'; ?>" class="app-header__logo" aria-label="Go to CampusOne home">
         <img src="../public/images/logo.png" alt="Misr International University logo" width="36" height="36">
         <div class="app-header__logo-text">
           <span class="app-header__logo-abbr">MIU</span>
@@ -39,14 +39,23 @@ $currentUser = requireAuth();
       </a>
 
       <nav class="app-nav" id="app-nav" aria-label="Main navigation">
+        <?php if (($currentUser['role'] ?? '') === 'admin'): ?>
+        <a href="admin-panel.php" class="app-nav__link" id="nav-admin">Admin Panel</a>
+        <a href="manager-dashboard.php" class="app-nav__link" id="nav-manager">Manager View</a>
+        <a href="maneger-lost-found.php" class="app-nav__link" id="nav-lost-found">Lost &amp; Found</a>
+        <a href="manager-dashboard.php" class="app-nav__link" id="nav-tasks">All Tasks</a>
+        <?php endif; ?>
         <a href="map.php"           class="app-nav__link" aria-current="page" id="nav-map">Campus Map</a>
         <a href="emergency.php"     class="app-nav__link" id="nav-emergency">Emergency Map</a>
+        <?php if (($currentUser['role'] ?? '') !== 'admin'): ?>
         <a href="my-reports.php"    class="app-nav__link" id="nav-maintenance">My Reports</a>
         <a href="lost-and-found.php" class="app-nav__link" id="nav-lostfound">Lost &amp; Found</a>
+        <?php endif; ?>
         <a href="report.php"        class="app-nav__link" id="nav-report">Report an Issue</a>
       </nav>
 
       <div class="app-header__actions">
+        <?php if (($currentUser['role'] ?? '') === 'admin'): ?><span class="role-badge role-badge--admin" id="nav-role-badge">Admin</span><?php endif; ?>
 
         <!-- Notifications -->
         <div class="dropdown" id="notif-dropdown">

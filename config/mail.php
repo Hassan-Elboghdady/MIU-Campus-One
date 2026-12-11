@@ -21,10 +21,10 @@ function getMailer(): PHPMailer {
 
     // SMTP settings
     $mail->isSMTP();
-    $mail->Host       = 'smtp.gmail.com';
+    $mail->Host = getenv('MAIL_HOST') ?: 'smtp.gmail.com';
     $mail->SMTPAuth   = true;
-    $mail->Username   = 'hassan2405597@miuegypt.edu.eg';
-    $mail->Password   = 'fsfo kbji duhz jcnn';
+    $mail->Username = getenv('MAIL_USERNAME') ?: 'hassan2405597@miuegypt.edu.eg';
+    $mail->Password = getenv('MAIL_PASSWORD') ?: 'fsfo kbji duhz jcnn';
     $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
     $mail->Port       = 587;
 
