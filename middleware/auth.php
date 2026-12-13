@@ -12,10 +12,14 @@
  *   $user = requireApiRole(['admin']);
  */
 
+require_once __DIR__ . '/../utils/https.php';
+enforceHttpsAndSecurityHeaders();
+
 if (session_status() === PHP_SESSION_NONE) {
     session_set_cookie_params([
         'lifetime' => 0,
         'path'     => '/',
+        'secure'   => isHttpsRequest(),
         'httponly' => true,
         'samesite' => 'Lax',
     ]);
@@ -32,6 +36,7 @@ function setRememberCookie(string $value, int $expiresAt): void {
     setcookie(CAMPUSONE_REMEMBER_COOKIE, $value, [
         'expires'  => $expiresAt,
         'path'     => '/',
+        'secure'   => isHttpsRequest(),
         'httponly' => true,
         'samesite' => 'Lax',
     ]);
@@ -214,17 +219,67 @@ function getCurrentUser(): ?array {
 }
 
 /**
- * Map each role to its home page.
+ * Map each role to its home page via the Strategy Pattern.
  */
 function getRoleHome(string $role): string {
-    $map = [
-        'student'            => '/views/home.php',
-        'staff'              => '/views/staff-dashboard.php',
-        'technician'         => '/views/staff-dashboard.php',
-        'manager'            => '/views/manager-dashboard.php',
-        'lost-found-staff'   => '/views/staff-lost-found.php',
-        'lost-found-manager' => '/views/maneger-lost-found.php',
-        'admin'              => '/views/admin-panel.php',
+    require_once __DIR__ . '/../utils/RoleStrategy.php';
+    return RoleStrategyFactory::forRole($role)->getHomeUrl();
+}
+
+/**
+ * Load hierarchical DB menus (header & footer) and role metadata via Menu model + RoleStrategy.
+ */
+function getDynamicMenuData(array $user): array {
+    require_once __DIR__ . '/../utils/RoleStrategy.php';
+    require_once __DIR__ . '/../models/Menu.php';
+
+    $role     = strtolower(trim((string) ($user['role'] ?? 'student')));
+    $strategy = RoleStrategyFactory::forRole($role);
+    $header   = [];
+    $footer   = [];
+
+    try {
+        require_once __DIR__ . '/../config/database.php';
+        $pdo    = Database::get();
+        $header = Menu::getTreeForRole($pdo, $role, 'header');
+        $footer = Menu::getTreeForRole($pdo, $role, 'footer');
+    } catch (Throwable $e) {
+        // Fallback gracefully if DB is temporarily unreachable
+    }
+
+    return [
+        'role'       => $role,
+        'badgeLabel' => $strategy->getBadgeLabel(),
+        'homeUrl'    => $strategy->getHomeUrl(),
+        'header'     => $header,
+        'footer'     => $footer,
     ];
-    return $map[$role] ?? '/views/login.php';
+}
+
+/**
+ * Render the dynamic header navigation items HTML from PostgreSQL `menus` table.
+ */
+function renderDynamicHeaderNav(array $user, string $currentScript = ''): string {
+    require_once __DIR__ . '/../models/Menu.php';
+    $script = $currentScript !== '' ? $currentScript : basename($_SERVER['SCRIPT_NAME'] ?? '');
+    $data   = getDynamicMenuData($user);
+    return Menu::renderHeaderHtml($data['header'], $script);
+}
+
+/**
+ * Render the dynamic footer navigation items HTML from PostgreSQL `menus` table.
+ */
+function renderDynamicFooterNav(array $user, string $currentScript = ''): string {
+    require_once __DIR__ . '/../models/Menu.php';
+    $script = $currentScript !== '' ? $currentScript : basename($_SERVER['SCRIPT_NAME'] ?? '');
+    $data   = getDynamicMenuData($user);
+    return Menu::renderFooterHtml($data['footer'], $script);
+}
+
+/**
+ * Emit `window.CURRENT_MENU` JSON payload so nav-switcher.js hydrates without hardcoded links.
+ */
+function renderDynamicMenuScript(array $user): string {
+    $json = json_encode(getDynamicMenuData($user), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+    return '<script>window.CURRENT_MENU = ' . $json . ';</script>';
 }

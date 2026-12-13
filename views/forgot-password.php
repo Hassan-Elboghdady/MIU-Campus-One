@@ -1,3 +1,7 @@
+<?php
+require_once __DIR__ . '/../utils/https.php';
+enforceHttpsAndSecurityHeaders();
+?>
 <!doctype html>
 <html lang="en">
 <head>

@@ -23,6 +23,7 @@ $currentUser = requireRole(['student']);
   <script src="../public/js/avatar.js" defer></script>
 
 <script>var CURRENT_USER = <?php echo json_encode($currentUser); ?>;</script>
+<?php echo renderDynamicMenuScript($currentUser); ?>
 </head>
 
 <body>
@@ -42,12 +43,8 @@ $currentUser = requireRole(['student']);
         <span class="app-header__logo-brand">CampusOne</span>
       </a>
 
-      <nav class="app-nav" id="app-nav" aria-label="Main navigation">
-        <a href="map.php" class="app-nav__link" id="nav-map">Campus Map</a>
-        <a href="emergency.php" class="app-nav__link" id="nav-emergency">Emergency Map</a>
-        <a href="my-reports.php" class="app-nav__link" id="nav-maintenance">My Reports</a>
-        <a href="lost-and-found.php" class="app-nav__link" id="nav-lostfound">Lost &amp; Found</a>
-        <a href="report.php" class="app-nav__link app-nav__report-link" id="nav-report">Report an Issue</a>
+      <nav class="app-nav" id="app-nav" data-ssr-menu="1" aria-label="Main navigation">
+        <?php echo renderDynamicHeaderNav($currentUser); ?>
       </nav>
 
       <div class="app-header__actions">
@@ -349,12 +346,8 @@ $currentUser = requireRole(['student']);
           <span class="app-footer__brand-uni">Misr International University</span>
         </div>
       </div>
-      <nav class="app-footer__links" aria-label="Footer navigation">
-        <a href="home.php">Home</a>
-        <a href="map.php">Campus Map</a>
-        <a href="report.php">Report Issue</a>
-        <a href="lost-and-found.php">Lost &amp; Found</a>
-        <a href="profile.php">Profile</a>
+      <nav class="app-footer__links" data-ssr-menu="1" aria-label="Footer navigation">
+        <?php echo renderDynamicFooterNav($currentUser); ?>
       </nav>
       <span class="app-footer__copy">© 2026 Misr International University</span>
     </div>

@@ -1,30 +1,29 @@
 <?php
 /**
- * Logout Handler
- *
- * Clears Remember Me token (if present), destroys the session, and returns JSON.
- * Usage: fetch('/includes/logout-handler.php', { method: 'POST' })
+ * Logout Handler — Clears Remember Me token, destroys session, returns JSON.
  */
 
 require_once __DIR__ . '/../middleware/auth.php';
+require_once __DIR__ . '/../controllers/BaseController.php';
 
-header('Content-Type: application/json');
-
-// Clear persistent Remember Me cookie and DB token
 clearRememberToken();
-
-// Clear session data
 $_SESSION = [];
 
-// Delete session cookie
 if (ini_get('session.use_cookies')) {
     $p = session_get_cookie_params();
-    setcookie(session_name(), '', time() - 42000,
-        $p['path'], $p['domain'], $p['secure'], $p['httponly']
-    );
+    setcookie(session_name(), '', [
+        'expires'  => time() - 42000,
+        'path'     => $p['path'] ?: '/',
+        'domain'   => $p['domain'] ?? '',
+        'secure'   => isHttpsRequest() || !empty($p['secure']),
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
 }
 
-// Destroy session
 session_destroy();
 
-echo json_encode(['success' => true, 'redirect' => '/views/login.php']);
+BaseController::emit([
+    'status' => 200,
+    'body'   => ['success' => true, 'redirect' => '/views/login.php'],
+]);

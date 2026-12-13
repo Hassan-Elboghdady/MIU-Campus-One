@@ -17,6 +17,7 @@ $currentUser = requireAuth();
   <link rel="stylesheet" href="../public/css/profile.css">
 
 <script>var CURRENT_USER = <?php echo json_encode($currentUser); ?>;</script>
+<?php echo renderDynamicMenuScript($currentUser); ?>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -34,13 +35,8 @@ $currentUser = requireAuth();
         <span class="app-header__logo-brand">CampusOne</span>
       </a>
 
-      <nav class="app-nav" id="app-nav" aria-label="Main navigation">
-        <!-- links rewritten by JS based on role -->
-        <a href="map.php"            class="app-nav__link" id="nav-link-1">Campus Map</a>
-        <a href="emergency.php"      class="app-nav__link" id="nav-link-2">Emergency Map</a>
-        <a href="my-reports.php"     class="app-nav__link" id="nav-link-3">My Reports</a>
-        <a href="lost-and-found.php" class="app-nav__link" id="nav-link-4">Lost &amp; Found</a>
-        <a href="report.php"         class="app-nav__link app-nav__report-link" id="nav-link-5">Report an Issue</a>
+      <nav class="app-nav" id="app-nav" data-ssr-menu="1" aria-label="Main navigation">
+        <?php echo renderDynamicHeaderNav($currentUser); ?>
       </nav>
 
       <div class="app-header__actions">
@@ -260,12 +256,8 @@ $currentUser = requireAuth();
           <span class="app-footer__brand-uni">Misr International University</span>
         </div>
       </div>
-      <nav class="app-footer__links" aria-label="Footer navigation">
-        <a href="home.php">Home</a>
-        <a href="map.php">Campus Map</a>
-        <a href="report.php">Report Issue</a>
-        <a href="lost-and-found.php">Lost &amp; Found</a>
-        <a href="profile.php">Profile</a>
+      <nav class="app-footer__links" data-ssr-menu="1" aria-label="Footer navigation">
+        <?php echo renderDynamicFooterNav($currentUser); ?>
       </nav>
       <span class="app-footer__copy">© 2026 Misr International University</span>
     </div>
@@ -305,36 +297,20 @@ $currentUser = requireAuth();
       applyUserDisplay(session);
 
       // ── Role-aware header ───────────────────────────────────────────────
-      var STAFF_ROLES = ['supervisor', 'staff', 'admin', 'technician'];
+      var STAFF_ROLES = ['supervisor', 'staff', 'admin', 'technician', 'manager', 'lost-found-staff', 'lost-found-manager'];
       var isStaff = STAFF_ROLES.indexOf(session.role) !== -1;
 
+      if (window.CURRENT_MENU && window.CURRENT_MENU.homeUrl) {
+        var logoEl = document.querySelector('.app-header__logo');
+        if (logoEl) logoEl.href = window.CURRENT_MENU.homeUrl;
+      }
+
       if (isStaff) {
-        // Logo → supervisor dashboard
-        var logo = document.querySelector('.app-header__logo');
-        if (logo) logo.href = 'manager-dashboard.php';
-
-        // Nav links → staff section
-        var staffLinks = [
-          { id: 'nav-link-1', href: 'manager-dashboard.php', label: 'Dashboard' },
-          { id: 'nav-link-2', href: 'maintenance-team.php',     label: 'Team'      },
-          { id: 'nav-link-3', href: 'my-tasks.php',             label: 'My Tasks'  },
-          { id: 'nav-link-4', href: 'map.php',                  label: 'Campus Map'},
-          { id: 'nav-link-5', href: 'profile.php',              label: 'Profile'   },
-        ];
-
-        staffLinks.forEach(function (cfg) {
-          var a = el(cfg.id);
-          if (!a) return;
-          a.href = cfg.href;
-          a.textContent = cfg.label;
-          a.classList.remove('app-nav__report-link');
-          if (cfg.href === 'profile.php') a.setAttribute('aria-current', 'page');
-        });
-
-        // Dropdown: replace "My Reports" with "Dashboard"
+        // Nav links are rendered dynamically from PostgreSQL via renderDynamicHeaderNav().
+        // Dropdown: replace "My Reports" with role dashboard
         var reportsLink = el('nav-reports-link');
         if (reportsLink) {
-          reportsLink.href = 'manager-dashboard.php';
+          reportsLink.href = (window.CURRENT_MENU && window.CURRENT_MENU.homeUrl) ? window.CURRENT_MENU.homeUrl : 'manager-dashboard.php';
           reportsLink.querySelector('svg').outerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>';
           reportsLink.childNodes[reportsLink.childNodes.length - 1].textContent = ' Dashboard';
         }
