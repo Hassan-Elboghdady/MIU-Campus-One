@@ -1,29 +1,21 @@
 <?php
 /**
- * Dashboard Stats Handler — Live KPI counters for Manager, Staff, and Admin dashboards.
- *
- * GET → { success: true, stats: { total, pending, inProgress, onHold, resolved, emergency, unassigned, openChangeRequests, ... } }
+ * Dashboard Stats Handler — Thin HTTP entrypoint delegating to TaskController
  */
 
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../middleware/auth.php';
-require_once __DIR__ . '/../models/Task.php';
+require_once __DIR__ . '/../controllers/ControllerFactory.php';
 
 header('Content-Type: application/json');
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
-    http_response_code(405);
-    echo json_encode(['success' => false, 'error' => 'Method not allowed']);
+    BaseController::emit(['status' => 405, 'body' => ['success' => false, 'error' => 'Method not allowed']]);
     exit;
 }
 
 $user = requireApiRole(['staff', 'technician', 'manager', 'admin']);
 $pdo  = Database::get();
-
-try {
-    $stats = Task::getDashboardStats($pdo, $user);
-    echo json_encode(['success' => true, 'stats' => $stats]);
-} catch (Throwable $e) {
-    http_response_code(500);
-    echo json_encode(['success' => false, 'error' => 'Could not load dashboard statistics.']);
-}
+/** @var TaskController $ctrl */
+$ctrl = ControllerFactory::make('task', $pdo);
+BaseController::emit($ctrl->dashboardStats($user));
