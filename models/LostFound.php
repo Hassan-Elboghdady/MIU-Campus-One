@@ -4,7 +4,49 @@
  * claims, and transactional pickup code workflows for lf_items, lf_item_photos,
  * and lf_claims.
  */
-class LostFound {
+require_once __DIR__ . '/BaseModel.php';
+
+class LostFound extends BaseModel {
+    private string $itemCode = '';
+    private string $type = 'lost';
+    private string $category = 'other';
+    private string $title = '';
+    private string $status = 'open';
+    private string $location = '';
+
+    public function hydrate(array $data): static {
+        parent::hydrate($data);
+        if (isset($data['item_code'])) $this->itemCode = (string) $data['item_code'];
+        if (isset($data['type']))      $this->type     = (string) $data['type'];
+        if (isset($data['category']))  $this->category = self::resolveCategory((string) $data['category']);
+        if (isset($data['title']))     $this->title    = (string) $data['title'];
+        if (isset($data['status']))    $this->status   = (string) $data['status'];
+        if (isset($data['location']))  $this->location = (string) $data['location'];
+        return $this;
+    }
+
+    public function getItemCode(): string { return $this->itemCode; }
+    public function getType(): string { return $this->type; }
+    public function getCategory(): string { return $this->category; }
+    public function getTitle(): string { return $this->title; }
+    public function getStatus(): string { return $this->status; }
+    public function getLocation(): string { return $this->location; }
+
+    public function getCategoryLabel(): string {
+        return self::categoryLabel($this->category);
+    }
+
+    public function toArray(): array {
+        return [
+            'id'        => $this->id,
+            'item_code' => $this->itemCode,
+            'type'      => $this->type,
+            'category'  => $this->category,
+            'title'     => $this->title,
+            'status'    => $this->status,
+            'location'  => $this->location,
+        ];
+    }
     public const VALID_TYPES = ['lost', 'found'];
     public const VALID_SOURCES = ['report', 'inventory'];
     public const VALID_ITEM_STATUSES = [
