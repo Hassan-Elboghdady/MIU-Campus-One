@@ -42,26 +42,33 @@ function getCurrentPage() {
 // --------------------------------------------------------------------------
 // renderNav
 // --------------------------------------------------------------------------
+function buildNavMarkup(items, currentPage) {
+  if (!Array.isArray(items) || items.length === 0) return '';
+  return items.map((link) => {
+    const href = link.href || '#';
+    const file = String(href).split('/').pop();
+    const extraCls = link.css_class ? ` ${link.css_class}` : '';
+    const isActive = currentPage === file || (link.active_on && String(link.active_on).split(',').map((s) => s.trim()).includes(currentPage));
+    return `<a href="${href}" class="app-nav__link${extraCls}" ${isActive ? 'aria-current="page"' : ''}>${link.label}</a>`;
+  }).join('');
+}
+
 export function renderNav() {
   const headerEl = document.querySelector('header');
   if (!headerEl) return;
 
   const user        = getUser();
   const currentPage = getCurrentPage();
-
-  const navLinks = [
-    { href: 'map.php',             label: 'Campus Map',     file: 'map.php'            },
-    { href: 'emergency.php',       label: 'Emergency Map',  file: 'emergency.php'      },
-    { href: 'my-reports.php',      label: 'My Reports',     file: 'my-reports.php'     },
-    { href: 'lost-and-found.php',  label: 'Lost & Found',   file: 'lost-and-found.php' },
-  ];
+  const menuItems   = (window.CURRENT_MENU && Array.isArray(window.CURRENT_MENU.header))
+    ? window.CURRENT_MENU.header
+    : [];
 
   const initials = getInitials(user ? user.name : '');
 
   headerEl.className = 'app-header';
   headerEl.innerHTML = `
     <div class="container">
-      <a href="home.php" class="app-header__logo" aria-label="CampusOne home">
+      <a href="${ROLE_HOME[(user && user.role) || 'student'] || 'home.php'}" class="app-header__logo" aria-label="CampusOne home">
         <img src="../public/images/logo.png" alt="Misr International University logo" width="36" height="36">
         <div class="app-header__logo-text">
           <span class="app-header__logo-abbr">MIU</span>
@@ -72,18 +79,7 @@ export function renderNav() {
       </a>
 
       <nav class="app-nav" id="app-nav" aria-label="Main navigation">
-        ${navLinks.map((link) => `
-          <a
-            href="${link.href}"
-            class="app-nav__link"
-            ${currentPage === link.file ? 'aria-current="page"' : ''}
-          >${link.label}</a>
-        `).join('')}
-        <a
-          href="report.php"
-          class="app-nav__link app-nav__link--mobile-only"
-          ${currentPage === 'report.php' ? 'aria-current="page"' : ''}
-        >Report an Issue</a>
+        ${buildNavMarkup(menuItems, currentPage)}
       </nav>
 
       <div class="app-header__actions">

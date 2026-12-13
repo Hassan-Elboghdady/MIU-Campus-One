@@ -3,7 +3,64 @@
  * Report Model — Database queries, validation helpers, and record mapping
  * for reports, report_photos, and report_comments.
  */
-class Report {
+require_once __DIR__ . '/BaseModel.php';
+
+class Report extends BaseModel {
+    private string $ticketId = '';
+    private ?int $studentId = null;
+    private string $category = 'other';
+    private string $priority = 'medium';
+    private string $status = 'pending';
+    private string $title = '';
+    private string $description = '';
+    private string $location = '';
+
+    public function hydrate(array $data): static {
+        parent::hydrate($data);
+        if (isset($data['ticket_id']))   $this->ticketId    = (string) $data['ticket_id'];
+        if (isset($data['student_id']))  $this->studentId   = (int) $data['student_id'];
+        if (isset($data['title']))       $this->title       = (string) $data['title'];
+        if (isset($data['description'])) $this->description = (string) $data['description'];
+        if (isset($data['location']))    $this->location    = (string) $data['location'];
+        if (isset($data['category']))    $this->category    = self::resolveCategory((string) $data['category'], $this->title, $this->description) ?? 'other';
+        if (isset($data['priority']))    $this->priority    = self::resolvePriority((string) $data['priority'], $this->title, $this->description) ?? 'medium';
+        if (isset($data['status']))      $this->status      = (string) $data['status'];
+        return $this;
+    }
+
+    public function getTicketId(): string { return $this->ticketId; }
+    public function getStudentId(): ?int { return $this->studentId; }
+    public function getCategory(): string { return $this->category; }
+    public function getPriority(): string { return $this->priority; }
+    public function setPriority(string $priority): static { $this->priority = self::resolvePriority($priority, $this->title, $this->description) ?? 'medium'; return $this; }
+    public function getStatus(): string { return $this->status; }
+    public function getTitle(): string { return $this->title; }
+    public function getDescription(): string { return $this->description; }
+    public function getLocation(): string { return $this->location; }
+
+    public function getCategoryLabel(): string {
+        return self::categoryLabel($this->category);
+    }
+
+    public function toArray(): array {
+        return [
+            'id'          => $this->id,
+            'ticket_id'   => $this->ticketId,
+            'student_id'  => $this->studentId,
+            'category'    => $this->category,
+            'priority'    => $this->priority,
+            'status'      => $this->status,
+            'title'       => $this->title,
+            'description' => $this->description,
+            'location'    => $this->location,
+        ];
+    }
+
+    public function saveNew(int $studentId, array $data): array {
+        $created = self::create($this->db(), $studentId, $data);
+        $this->hydrate($created);
+        return $created;
+    }
     public const VALID_CATEGORIES = [
         'electrical', 'plumbing', 'hvac', 'structural',
         'cleaning', 'furniture', 'network', 'carpentry',
