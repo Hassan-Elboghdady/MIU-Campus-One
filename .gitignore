@@ -1,2 +1,9 @@
 # Composer dependencies (run `composer install`)
 vendor/
+
+
+# Local HTTPS certificates (never commit private keys)
+certs/*.key
+certs/*.crt
+certs/*.pem
+certs/*.pfx

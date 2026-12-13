@@ -275,6 +275,23 @@ CREATE TABLE IF NOT EXISTS emergency_contacts (
     is_active       BOOLEAN DEFAULT TRUE
 );
 
+-- 15. MENUS (SELF-REFERENCING DYNAMIC NAVIGATION)
+
+CREATE TABLE IF NOT EXISTS menus (
+    id          SERIAL PRIMARY KEY,
+    parent_id   INT NULL REFERENCES menus(id) ON DELETE CASCADE,
+    role_key    VARCHAR(30) NOT NULL,
+    label       VARCHAR(80) NOT NULL,
+    href        VARCHAR(200) NOT NULL,
+    css_class   VARCHAR(100) NOT NULL DEFAULT '',
+    active_on   TEXT NOT NULL DEFAULT '',
+    location    VARCHAR(20) NOT NULL DEFAULT 'both'
+                CHECK (location IN ('header', 'footer', 'both')),
+    sort_order  INT NOT NULL DEFAULT 0,
+    is_active   BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
 
 -- INDEXES (for performance)
 
@@ -289,3 +306,4 @@ CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id, is_r
 CREATE INDEX IF NOT EXISTS idx_remember_user      ON remember_tokens(user_id);
 CREATE INDEX IF NOT EXISTS idx_campus_map_locations_category ON campus_map_locations(category);
 CREATE INDEX IF NOT EXISTS idx_emergency_exits_status ON emergency_exits(status);
+CREATE INDEX IF NOT EXISTS idx_menus_role_parent  ON menus(role_key, parent_id, sort_order);

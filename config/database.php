@@ -30,11 +30,21 @@ class Database {
         }
     }
 
-    public static function get(): PDO {
+    private function __clone() {}
+
+    public function __wakeup(): void {
+        throw new RuntimeException('Cannot unserialize singleton Database instance.');
+    }
+
+    public static function getInstance(): self {
         if (self::$instance === null) {
             self::$instance = new self();
         }
-        return self::$instance->pdo;
+        return self::$instance;
+    }
+
+    public static function get(): PDO {
+        return self::getInstance()->pdo;
     }
 }
 

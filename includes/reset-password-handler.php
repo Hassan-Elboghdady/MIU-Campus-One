@@ -1,111 +1,38 @@
 <?php
 /**
- * Reset Password Handler
- *
- * Accepts POST with otp + newPassword + confirmPassword.
- * Verifies the OTP against password_resets table.
- * Updates the user's password.
- * Returns JSON response.
+ * Reset Password Handler — Thin HTTP entrypoint delegating to AuthController
  */
 
+require_once __DIR__ . '/../utils/https.php';
+enforceHttpsAndSecurityHeaders();
 require_once __DIR__ . '/../config/database.php';
-require_once __DIR__ . '/../models/User.php';
-require_once __DIR__ . '/../utils/validation.php';
-session_start();
+require_once __DIR__ . '/../controllers/ControllerFactory.php';
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path'     => '/',
+        'secure'   => isHttpsRequest(),
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
+    session_start();
+}
 
 header('Content-Type: application/json');
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    http_response_code(405);
-    echo json_encode(['success' => false, 'error' => 'Method not allowed']);
+$pdo = Database::get();
+/** @var AuthController $controller */
+$controller = ControllerFactory::make('auth', $pdo);
+
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+    BaseController::emit($controller->methodNotAllowed());
     exit;
 }
 
-$otp         = trim($_POST['otp'] ?? '');
-$newPassword = $_POST['newPassword'] ?? '';
-$confirm     = $_POST['confirmPassword'] ?? '';
-$email       = $_SESSION['reset_email'] ?? '';
-
-$errors = [];
-
-if (empty($email)) {
-    http_response_code(400);
-    echo json_encode(['success' => false, 'error' => 'Session expired. Please start the forgot password process again.']);
-    exit;
+$res = $controller->resetPassword($_POST, (string) ($_SESSION['reset_email'] ?? ''));
+if ($res['status'] === 200) {
+    unset($_SESSION['reset_email']);
 }
 
-if (empty($otp)) {
-    $errors['otp'] = 'Reset code is required.';
-}
-
-// Validate password (same rules as registration)
-if ($pwErr = validatePasswordStrength($newPassword, 'New password is required.')) {
-    $errors['newPassword'] = $pwErr;
-}
-
-if (empty($confirm)) {
-    $errors['confirmPassword'] = 'Please confirm your password.';
-} elseif ($newPassword !== $confirm) {
-    $errors['confirmPassword'] = 'Passwords do not match.';
-}
-
-if (!empty($errors)) {
-    http_response_code(422);
-    echo json_encode(['success' => false, 'errors' => $errors]);
-    exit;
-}
-
-// Look up user
-$pdo  = Database::get();
-$user = User::findByEmail($pdo, $email);
-
-if (!$user) {
-    http_response_code(400);
-    echo json_encode(['success' => false, 'error' => 'User not found.']);
-    exit;
-}
-
-// Verify OTP
-$hashedOtp = hash('sha256', $otp);
-$stmt = $pdo->prepare("
-    SELECT id FROM password_resets 
-    WHERE user_id = ? AND token = ? AND used = FALSE AND expires_at > NOW()
-");
-$stmt->execute([$user['id'], $hashedOtp]);
-$reset = $stmt->fetch();
-
-if (!$reset) {
-    http_response_code(400);
-    echo json_encode(['success' => false, 'errors' => ['otp' => 'Invalid or expired code. Please request a new one.']]);
-    exit;
-}
-
-// Update password
-$pdo->beginTransaction();
-try {
-    // Hash new password
-    $hashedPassword = password_hash($newPassword, PASSWORD_BCRYPT);
-    $stmt = $pdo->prepare("UPDATE users SET password = ?, updated_at = NOW() WHERE id = ?");
-    $stmt->execute([$hashedPassword, $user['id']]);
-
-    // Mark token as used
-    $stmt = $pdo->prepare("UPDATE password_resets SET used = TRUE WHERE id = ?");
-    $stmt->execute([$reset['id']]);
-
-    // Invalidate any Remember Me tokens after password reset
-    $stmt = $pdo->prepare("DELETE FROM remember_tokens WHERE user_id = ?");
-    $stmt->execute([$user['id']]);
-
-    $pdo->commit();
-} catch (Exception $e) {
-    $pdo->rollBack();
-    http_response_code(500);
-    echo json_encode(['success' => false, 'error' => 'Failed to update password.']);
-    exit;
-}
-
-// Clear session reset data
-unset($_SESSION['reset_email']);
-
-echo json_encode(['success' => true, 'message' => 'Password updated successfully!', 'redirect' => '/views/login.php']);
-
+BaseController::emit($res);

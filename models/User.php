@@ -2,7 +2,60 @@
 /**
  * User Model — Database queries and record mapping for the users table.
  */
-class User {
+require_once __DIR__ . '/BaseModel.php';
+
+class User extends BaseModel {
+    private string $name = '';
+    private string $email = '';
+    private string $role = 'student';
+    private ?string $studentId = null;
+    private ?string $faculty = null;
+    private ?string $avatarUrl = null;
+    private bool $isActive = true;
+
+    public function hydrate(array $data): static {
+        parent::hydrate($data);
+        if (isset($data['name']))          $this->name      = (string) $data['name'];
+        if (isset($data['email']))         $this->email     = (string) $data['email'];
+        if (isset($data['role']))          $this->role      = (string) $data['role'];
+        if (array_key_exists('student_id', $data)) $this->studentId = $data['student_id'] !== null ? (string) $data['student_id'] : null;
+        if (array_key_exists('faculty', $data))    $this->faculty   = $data['faculty'] !== null ? (string) $data['faculty'] : null;
+        if (array_key_exists('avatar_url', $data)) $this->avatarUrl = $data['avatar_url'] !== null ? (string) $data['avatar_url'] : null;
+        if (array_key_exists('is_active', $data))  $this->isActive  = (bool) $data['is_active'];
+        return $this;
+    }
+
+    public function getName(): string { return $this->name; }
+    public function setName(string $name): static { $this->name = trim($name); return $this; }
+    public function getEmail(): string { return $this->email; }
+    public function getRole(): string { return $this->role; }
+    public function setRole(string $role): static { $this->role = strtolower(trim($role)); return $this; }
+    public function getStudentId(): ?string { return $this->studentId; }
+    public function getFaculty(): ?string { return $this->faculty; }
+    public function getAvatarUrl(): ?string { return $this->avatarUrl; }
+    public function isActive(): bool { return $this->isActive; }
+
+    public function toArray(): array {
+        return [
+            'id'         => $this->id,
+            'name'       => $this->name,
+            'email'      => $this->email,
+            'role'       => $this->role,
+            'student_id' => $this->studentId,
+            'faculty'    => $this->faculty,
+            'avatar_url' => $this->avatarUrl,
+            'is_active'  => $this->isActive,
+        ];
+    }
+
+    public function loadById(int $id): ?static {
+        $row = self::findById($this->db(), $id);
+        return $row ? $this->hydrate($row) : null;
+    }
+
+    public function toSession(): array {
+        return self::toSessionArray($this->toArray());
+    }
     public static function findById(PDO $pdo, int $id): ?array {
         $stmt = $pdo->prepare("
             SELECT id, name, email, password, role, student_id, faculty,
