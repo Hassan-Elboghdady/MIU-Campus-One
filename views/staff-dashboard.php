@@ -19,6 +19,7 @@ $currentUser = requireRole(['staff', 'technician', 'manager', 'admin']);
   <link rel="stylesheet" href="../public/css/roles.css">
 
 <script>var CURRENT_USER = <?php echo json_encode($currentUser); ?>;</script>
+<?php echo renderDynamicMenuScript($currentUser); ?>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -35,11 +36,8 @@ $currentUser = requireRole(['staff', 'technician', 'manager', 'admin']);
         <span class="app-header__logo-divider" aria-hidden="true"></span>
         <span class="app-header__logo-brand">CampusOne</span>
       </a>
-      <nav class="app-nav" id="app-nav" aria-label="Main navigation">
-        <a href="staff-dashboard.php" class="app-nav__link" aria-current="page" id="nav-dashboard">My Tasks</a>
-        <a href="my-reports.php"      class="app-nav__link" id="nav-reports">My Reports</a>
-        <a href="map.php"             class="app-nav__link" id="nav-map">Campus Map</a>
-        <a href="emergency.php"       class="app-nav__link" id="nav-emergency">Emergency Map</a>
+      <nav class="app-nav" id="app-nav" data-ssr-menu="1" aria-label="Main navigation">
+        <?php echo renderDynamicHeaderNav($currentUser); ?>
       </nav>
       <div class="app-header__actions">
         <!-- Role badge -->
@@ -226,10 +224,8 @@ $currentUser = requireRole(['staff', 'technician', 'manager', 'admin']);
           <span class="app-footer__brand-uni">Misr International University</span>
         </div>
       </div>
-      <nav class="app-footer__links" aria-label="Footer navigation">
-        <a href="staff-dashboard.php">My Tasks</a>
-        <a href="my-reports.php">My Reports</a>
-        <a href="map.php">Campus Map</a>
+      <nav class="app-footer__links" data-ssr-menu="1" aria-label="Footer navigation">
+        <?php echo renderDynamicFooterNav($currentUser); ?>
       </nav>
       <span class="app-footer__copy">© 2026 Misr International University</span>
     </div>

@@ -11,7 +11,54 @@ class TaskValidationException extends InvalidArgumentException {}
 class TaskForbiddenException extends RuntimeException {}
 class TaskNotFoundException extends RuntimeException {}
 
-class Task {
+require_once __DIR__ . '/BaseModel.php';
+
+class Task extends BaseModel {
+    private ?int $reportId = null;
+    private ?int $assignedTo = null;
+    private string $status = 'assigned';
+    private string $priority = 'medium';
+    private ?string $dueDate = null;
+
+    public function hydrate(array $data): static {
+        parent::hydrate($data);
+        if (isset($data['report_id']))   $this->reportId   = (int) $data['report_id'];
+        if (array_key_exists('assigned_to', $data)) $this->assignedTo = $data['assigned_to'] !== null ? (int) $data['assigned_to'] : null;
+        if (isset($data['status']))      $this->status     = (string) $data['status'];
+        if (isset($data['priority']))    $this->priority   = (string) $data['priority'];
+        if (array_key_exists('due_date', $data)) $this->dueDate = $data['due_date'] !== null ? (string) $data['due_date'] : null;
+        return $this;
+    }
+
+    public function getReportId(): ?int { return $this->reportId; }
+    public function getAssignedTo(): ?int { return $this->assignedTo; }
+    public function getStatus(): string { return $this->status; }
+    public function getPriority(): string { return $this->priority; }
+    public function getDueDate(): ?string { return $this->dueDate; }
+
+    public function getFormattedId(): string {
+        return self::formatDisplayId($this->id ?? 0);
+    }
+
+    public function toMappedReportStatus(): string {
+        return self::mapToReportStatus($this->status, $this->assignedTo);
+    }
+
+    public function toArray(): array {
+        return [
+            'id'          => $this->id,
+            'display_id'  => $this->id !== null ? $this->getFormattedId() : null,
+            'report_id'   => $this->reportId,
+            'assigned_to' => $this->assignedTo,
+            'status'      => $this->status,
+            'priority'    => $this->priority,
+            'due_date'    => $this->dueDate,
+        ];
+    }
+
+    public function listAll(array $filters = [], array $viewer = []): array {
+        return self::listTasks($this->db(), $filters, $viewer);
+    }
     public const VALID_STATUSES = [
         'pending', 'in_progress', 'on_hold', 'resolved', 'cancelled',
     ];
