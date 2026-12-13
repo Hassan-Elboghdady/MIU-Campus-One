@@ -15,6 +15,7 @@ $currentUser = requireRole(['lost-found-manager', 'admin']);
   <link rel="stylesheet" href="../public/css/staff-lost-and-found.css">
 
 <script>var CURRENT_USER = <?php echo json_encode($currentUser); ?>;</script>
+<?php echo renderDynamicMenuScript($currentUser); ?>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -25,13 +26,8 @@ $currentUser = requireRole(['lost-found-manager', 'admin']);
         <div class="app-header__logo-text"><span class="app-header__logo-abbr">MIU</span><span class="app-header__logo-sub">Misr International University</span></div>
         <span class="app-header__logo-divider" aria-hidden="true"></span><span class="app-header__logo-brand">CampusOne</span>
       </a>
-      <nav class="app-nav" aria-label="Main navigation">
-        <a href="manager-dashboard.php" class="app-nav__link">Overview</a>
-        <a href="maneger-lost-found.php" class="app-nav__link" aria-current="page">Lost &amp; Found</a>
-        <a href="maintenance-team.php" class="app-nav__link">Team</a>
-        <a href="manager-dashboard.php" class="app-nav__link">All Tasks</a>
-        <a href="map.php" class="app-nav__link">Campus Map</a>
-        <a href="emergency.php" class="app-nav__link">Emergency Map</a>
+      <nav class="app-nav" id="app-nav" data-ssr-menu="1" aria-label="Main navigation">
+        <?php echo renderDynamicHeaderNav($currentUser); ?>
       </nav>
       <div class="app-header__actions">
         <span class="role-badge role-badge--manager" id="nav-role-badge">Manager</span>

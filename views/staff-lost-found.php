@@ -15,6 +15,7 @@ $currentUser = requireRole(['lost-found-staff', 'lost-found-manager', 'admin']);
   <script src="../public/js/avatar.js" defer></script>
 
 <script>var CURRENT_USER = <?php echo json_encode($currentUser); ?>;</script>
+<?php echo renderDynamicMenuScript($currentUser); ?>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -25,10 +26,8 @@ $currentUser = requireRole(['lost-found-staff', 'lost-found-manager', 'admin']);
         <div class="app-header__logo-text"><span class="app-header__logo-abbr">MIU</span><span class="app-header__logo-sub">Misr International University</span></div>
         <span class="app-header__logo-divider" aria-hidden="true"></span><span class="app-header__logo-brand">CampusOne</span>
       </a>
-      <nav class="app-nav" aria-label="Main navigation">
-        <a href="staff-lost-found.php" class="app-nav__link" aria-current="page">Lost &amp; Found</a>
-
-
+      <nav class="app-nav" id="app-nav" data-ssr-menu="1" aria-label="Main navigation">
+        <?php echo renderDynamicHeaderNav($currentUser); ?>
       </nav>
       <div class="app-header__actions">
         <div class="dropdown" id="profile-dropdown">
@@ -93,11 +92,8 @@ $currentUser = requireRole(['lost-found-staff', 'lost-found-manager', 'admin']);
         <span class="app-footer__brand-name">CampusOne</span>
         <span class="app-footer__brand-uni">Misr International University</span>
       </div>
-      <nav class="app-footer__links" aria-label="Footer navigation">
-        <a href="staff-lost-found.php">L&amp;F Dashboard</a>
-        <a href="lost-and-found.php">Lost &amp; Found</a>
-        <a href="map.php">Campus Map</a>
-        <a href="emergency.php">Emergency Map</a>
+      <nav class="app-footer__links" data-ssr-menu="1" aria-label="Footer navigation">
+        <?php echo renderDynamicFooterNav($currentUser); ?>
       </nav>
       <span class="app-footer__copy">© 2026 Misr International University</span>
     </div>
