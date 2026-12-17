@@ -170,7 +170,7 @@ $currentUser = requireAuth();
       sessionUser = window.CURRENT_USER || null;
       new CampusMapApp('#map-root', {
         user: sessionUser,
-        imageSrc: '../public/images/campus_aerial.png',
+        imageSrc: '../public/images/campus_aerial_map.png',
       });
     } catch (err) {
       console.error('Failed to initialize CampusMapApp:', err);

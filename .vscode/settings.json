@@ -1,0 +1,6 @@
+{
+  "terminal.integrated.env.windows": {
+    "DB_HOST": null,
+    "DB_PASSWORD": null
+  }
+}

@@ -16,7 +16,7 @@ $dashboardHref = $currentUser ? getRoleHome($currentUser['role']) : 'login.php';
   <link rel="apple-touch-icon" href="../public/apple-touch-icon.png">
   <meta property="og:title" content="CampusOne — The MIU Campus App">
   <meta property="og:description" content="Find any room, report campus problems and recover lost items at Misr International University.">
-  <meta property="og:image" content="../public/images/campus_aerial.png">
+  <meta property="og:image" content="../public/images/campus_aerial_map.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -65,7 +65,7 @@ $dashboardHref = $currentUser ? getRoleHome($currentUser['role']) : 'login.php';
     <!-- ===== HERO ===== -->
     <section class="hero" aria-labelledby="hero-heading">
       <div class="hero__bg-wrap">
-        <img src="../public/images/campus_aerial.png" alt="" class="hero__bg" aria-hidden="true">
+        <img src="../public/images/campus_aerial_map.png" alt="" class="hero__bg" aria-hidden="true">
         <div class="hero__overlay" aria-hidden="true"></div>
       </div>
 
@@ -296,7 +296,7 @@ $dashboardHref = $currentUser ? getRoleHome($currentUser['role']) : 'login.php';
     <!-- ===== CTA ===== -->
     <section class="cta-strip" aria-labelledby="cta-heading">
       <div class="cta-strip__bg-wrap">
-        <img src="../public/images/campus_aerial.png" alt="" class="cta-strip__bg" aria-hidden="true">
+        <img src="../public/images/campus_aerial_map.png" alt="" class="cta-strip__bg" aria-hidden="true">
         <div class="cta-strip__overlay" aria-hidden="true"></div>
       </div>
       <div class="container cta-strip__container">

@@ -37,6 +37,12 @@ function capFirst(str) {
   return str.charAt(0).toUpperCase() + str.slice(1);
 }
 
+const DEFAULT_EMERGENCY_CONTACTS = [
+  { role: 'Fire Service', phone: '180' },
+  { role: 'Ambulance', phone: '123' },
+  { role: 'Police', phone: '122' },
+];
+
 function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value));
 }
@@ -67,7 +73,7 @@ class CampusMapApp {
 
     const defaultImg = this._isEmergency
       ? '../public/images/eme_campus_aerial.jpg'
-      : '../public/images/campus_aerial.png';
+      : '../public/images/campus_aerial_map.png';
 
     this._opts = {
       imageSrc:  options.imageSrc  || defaultImg,
@@ -321,22 +327,41 @@ class CampusMapApp {
   async _loadEmergencyContacts() {
     const list = this._root.querySelector('#emergency-contact-list');
     if (!list) return;
-    try {
-      const response = await fetch('/includes/emergency-handler.php', { credentials: 'same-origin' });
-      const result = await response.json();
-      if (!response.ok || !result.success) throw new Error(result.error || 'Unable to load emergency contacts.');
+
+    const renderContacts = (savedContacts = []) => {
+      const normalizePhone = (value) => String(value ?? '').replace(/\D/g, '');
+      const defaultPhones = new Set(DEFAULT_EMERGENCY_CONTACTS.map((contact) => normalizePhone(contact.phone)));
+      const saved = Array.isArray(savedContacts)
+        ? savedContacts.filter((contact) => contact && normalizePhone(contact.phone) !== '126')
+        : [];
+      const savedByPhone = new Map(saved.map((contact) => [normalizePhone(contact.phone), contact]));
+      const additionalContacts = saved.filter((contact) => !defaultPhones.has(normalizePhone(contact.phone)));
+      const contacts = [
+        ...DEFAULT_EMERGENCY_CONTACTS.map((contact) => ({
+          ...contact,
+          ...(savedByPhone.has(normalizePhone(contact.phone)) ? { ...savedByPhone.get(normalizePhone(contact.phone)), ...contact } : {}),
+        })),
+        ...additionalContacts,
+      ];
+
       list.replaceChildren();
-      result.contacts.forEach((contact) => {
+      contacts.forEach((contact) => {
         const item = document.createElement('div');
         item.className = 'emergency-helpline-item';
         const title = document.createElement('span'); title.textContent = `${contact.role}: `;
         const phone = document.createElement('strong'); phone.textContent = contact.phone;
         item.append(title, phone); list.appendChild(item);
       });
-      if (!result.contacts.length) list.textContent = 'No active emergency contacts are available.';
+    };
+
+    try {
+      const response = await fetch('/includes/emergency-handler.php', { credentials: 'same-origin' });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.error || 'Unable to load emergency contacts.');
+      renderContacts(result.contacts);
     } catch (error) {
       console.error('Emergency contacts load failed:', error);
-      list.textContent = 'Emergency contacts could not be loaded.';
+      renderContacts();
     }
   }
 
@@ -1503,9 +1528,7 @@ class CampusMapApp {
               </svg>
               <span>Emergency Contacts</span>
             </div>
-            <div class="emergency-helpline-numbers">
-              <div id="emergency-contact-list" class="emergency-helpline-numbers" aria-live="polite"><span>Loading emergency contacts…</span></div>
-            </div>
+            <div id="emergency-contact-list" class="emergency-helpline-numbers" aria-live="polite"></div>
           </div>
         </aside>
 
