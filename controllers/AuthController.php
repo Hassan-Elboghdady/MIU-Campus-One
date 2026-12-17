@@ -50,7 +50,7 @@ class AuthController extends BaseController {
     }
 
     public function register(array $post): array {
-        $name      = trim((string) ($post['name'] ?? ''));
+        $name      = trim((string) preg_replace('/\s+/', ' ', (string) ($post['name'] ?? '')));
         $email     = trim((string) ($post['email'] ?? ''));
         $password  = (string) ($post['password'] ?? '');
         $confirm   = (string) ($post['confirmPassword'] ?? '');
@@ -86,12 +86,18 @@ class AuthController extends BaseController {
             return $this->json(['success' => false, 'errors' => $errors], 422);
         }
 
-        if (User::emailExists($this->pdo, $email)) {
-            return $this->json(['success' => false, 'errors' => ['email' => 'An account with this email already exists.']], 409);
+        $dupErrors = [];
+        if (User::nameExists($this->pdo, $name)) {
+            $dupErrors['name'] = 'An account with this full name already exists.';
         }
-
+        if (User::emailExists($this->pdo, $email)) {
+            $dupErrors['email'] = 'An account with this email already exists.';
+        }
         if (User::studentIdExists($this->pdo, $studentId)) {
-            return $this->json(['success' => false, 'errors' => ['studentId' => 'This Student ID is already registered.']], 409);
+            $dupErrors['studentId'] = 'This Student ID is already registered.';
+        }
+        if (!empty($dupErrors)) {
+            return $this->json(['success' => false, 'errors' => $dupErrors], 409);
         }
 
         $hashedPassword = password_hash($password, PASSWORD_BCRYPT);
@@ -243,6 +249,13 @@ class AuthController extends BaseController {
                 'success' => false,
                 'errors'  => ['otp' => 'Invalid or expired code. Please request a new one.'],
             ], 400);
+        }
+
+        if (!empty($user['password']) && password_verify($newPassword, $user['password'])) {
+            return $this->json([
+                'success' => false,
+                'errors'  => ['newPassword' => 'New password cannot be the same as your current password.'],
+            ], 422);
         }
 
         $this->pdo->beginTransaction();

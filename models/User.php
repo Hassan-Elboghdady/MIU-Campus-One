@@ -82,6 +82,25 @@ class User extends BaseModel {
         return $row ?: null;
     }
 
+    public static function normalizeFullName(string $name): string {
+        return strtolower((string) preg_replace('/\s+/', ' ', trim($name)));
+    }
+
+    public static function nameExists(PDO $pdo, string $name, ?int $excludeId = null): bool {
+        $normalized = self::normalizeFullName($name);
+        if ($normalized === '') {
+            return false;
+        }
+        if ($excludeId !== null) {
+            $stmt = $pdo->prepare("SELECT id FROM users WHERE LOWER(REGEXP_REPLACE(TRIM(name), '\\s+', ' ', 'g')) = ? AND id != ?");
+            $stmt->execute([$normalized, $excludeId]);
+        } else {
+            $stmt = $pdo->prepare("SELECT id FROM users WHERE LOWER(REGEXP_REPLACE(TRIM(name), '\\s+', ' ', 'g')) = ?");
+            $stmt->execute([$normalized]);
+        }
+        return (bool) $stmt->fetch();
+    }
+
     public static function emailExists(PDO $pdo, string $email, ?int $excludeId = null): bool {
         if ($excludeId !== null) {
             $stmt = $pdo->prepare("SELECT id FROM users WHERE LOWER(email) = LOWER(?) AND id != ?");
@@ -94,12 +113,16 @@ class User extends BaseModel {
     }
 
     public static function studentIdExists(PDO $pdo, string $studentId, ?int $excludeId = null): bool {
+        $cleanId = trim($studentId);
+        if ($cleanId === '') {
+            return false;
+        }
         if ($excludeId !== null) {
-            $stmt = $pdo->prepare("SELECT id FROM users WHERE student_id = ? AND id != ?");
-            $stmt->execute([$studentId, $excludeId]);
+            $stmt = $pdo->prepare("SELECT id FROM users WHERE TRIM(student_id) = ? AND id != ?");
+            $stmt->execute([$cleanId, $excludeId]);
         } else {
-            $stmt = $pdo->prepare("SELECT id FROM users WHERE student_id = ?");
-            $stmt->execute([$studentId]);
+            $stmt = $pdo->prepare("SELECT id FROM users WHERE TRIM(student_id) = ?");
+            $stmt->execute([$cleanId]);
         }
         return (bool) $stmt->fetch();
     }

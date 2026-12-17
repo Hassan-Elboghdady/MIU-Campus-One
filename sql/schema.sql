@@ -307,3 +307,4 @@ CREATE INDEX IF NOT EXISTS idx_remember_user      ON remember_tokens(user_id);
 CREATE INDEX IF NOT EXISTS idx_campus_map_locations_category ON campus_map_locations(category);
 CREATE INDEX IF NOT EXISTS idx_emergency_exits_status ON emergency_exits(status);
 CREATE INDEX IF NOT EXISTS idx_menus_role_parent  ON menus(role_key, parent_id, sort_order);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_users_student_id_unique ON users(student_id) WHERE student_id IS NOT NULL;

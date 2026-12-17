@@ -176,6 +176,11 @@ $currentUser = requireAuth();
                     <label for="cp-current" class="form-label">Current password <span class="required-mark" aria-hidden="true">*</span></label>
                     <input type="password" id="cp-current" class="form-input" autocomplete="current-password" required>
                     <span id="cp-current-error" class="form-error" role="alert"></span>
+                    <div style="margin-top:6px;">
+                      <button type="button" id="cp-forgot-toggle" style="background:none;border:none;padding:0;color:var(--color-primary);font-size:13px;font-weight:600;cursor:pointer;text-decoration:underline;">
+                        Forgot current password? Reset via email code
+                      </button>
+                    </div>
                   </div>
                   <div class="form-group">
                     <label for="cp-new" class="form-label">New password <span class="required-mark" aria-hidden="true">*</span></label>
@@ -189,6 +194,44 @@ $currentUser = requireAuth();
                   </div>
                   <button type="submit" id="cp-submit" class="btn btn-primary">Update password</button>
                 </form>
+
+                <!-- Inline Forgot Current Password (OTP Reset) -->
+                <div id="cp-forgot-panel" hidden>
+                  <div id="cp-forgot-error" class="alert alert-error" role="alert"></div>
+                  <div id="cp-forgot-info"  class="alert alert-success" role="status"></div>
+
+                  <div id="cp-forgot-step1" class="profile-form">
+                    <p style="font-size:var(--text-sm);color:var(--color-muted);margin:0;">
+                      Send a 6-digit verification code to <strong id="cp-forgot-email-display"></strong> to reset your password without your current one.
+                    </p>
+                    <div style="display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center;">
+                      <button type="button" id="cp-send-otp-btn" class="btn btn-primary">Send reset code</button>
+                      <button type="button" id="cp-cancel-forgot-1" class="btn btn-outline">Back</button>
+                    </div>
+                  </div>
+
+                  <form id="cp-forgot-reset-form" class="profile-form" hidden novalidate>
+                    <div class="form-group">
+                      <label for="cp-reset-otp" class="form-label">6-digit reset code <span class="required-mark" aria-hidden="true">*</span></label>
+                      <input type="text" id="cp-reset-otp" class="form-input" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="one-time-code" placeholder="Enter 6-digit code from your email" required>
+                      <span id="cp-reset-otp-error" class="form-error" role="alert"></span>
+                    </div>
+                    <div class="form-group">
+                      <label for="cp-reset-new" class="form-label">New password <span class="required-mark" aria-hidden="true">*</span></label>
+                      <input type="password" id="cp-reset-new" class="form-input" autocomplete="new-password" required>
+                      <span id="cp-reset-new-error" class="form-error" role="alert"></span>
+                    </div>
+                    <div class="form-group">
+                      <label for="cp-reset-confirm" class="form-label">Confirm new password <span class="required-mark" aria-hidden="true">*</span></label>
+                      <input type="password" id="cp-reset-confirm" class="form-input" autocomplete="new-password" required>
+                      <span id="cp-reset-confirm-error" class="form-error" role="alert"></span>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:var(--space-2);">
+                      <button type="submit" id="cp-reset-submit" class="btn btn-primary">Set new password</button>
+                      <button type="button" id="cp-cancel-forgot-2" class="btn btn-outline">Cancel</button>
+                    </div>
+                  </form>
+                </div>
               </div>
             </section>
 
@@ -373,6 +416,22 @@ $currentUser = requireAuth();
       // ── Change password form ───────────────────────────────────────────
       var cpForm = el('change-password-form');
       if (cpForm) {
+        function checkSameAsCurrent() {
+          var cur = el('cp-current').value;
+          var nw  = el('cp-new').value;
+          if (cur && nw && nw === cur) {
+            showFieldError('cp-new', 'New password cannot be the same as your current password.');
+            return true;
+          }
+          clearFieldError('cp-new');
+          return false;
+        }
+        el('cp-new').addEventListener('input', checkSameAsCurrent);
+        el('cp-current').addEventListener('input', function () {
+          clearFieldError('cp-current');
+          if (el('cp-new').value) checkSameAsCurrent();
+        });
+
         cpForm.addEventListener('submit', function (e) {
           e.preventDefault();
           var current = el('cp-current').value;
@@ -390,6 +449,7 @@ $currentUser = requireAuth();
           if (!current) { showFieldError('cp-current', 'Enter your current password.'); hasError = true; }
           if (!newPw) { showFieldError('cp-new', 'Enter a new password.'); hasError = true; }
           else if (newPw.length < 8) { showFieldError('cp-new', 'New password must be at least 8 characters.'); hasError = true; }
+          else if (current && newPw === current) { showFieldError('cp-new', 'New password cannot be the same as your current password.'); hasError = true; }
           if (!confirm) { showFieldError('cp-confirm', 'Confirm your new password.'); hasError = true; }
           else if (newPw && newPw !== confirm) { showFieldError('cp-confirm', 'New passwords do not match.'); hasError = true; }
           if (hasError) return;
@@ -411,6 +471,7 @@ $currentUser = requireAuth();
             submitBtn.disabled = false;
             submitBtn.textContent = 'Update password';
             if (data.success) {
+              okEl.textContent = 'Password updated successfully.';
               okEl.classList.add('is-visible');
               cpForm.reset();
             } else if (data.errors) {
@@ -429,6 +490,147 @@ $currentUser = requireAuth();
             errEl.classList.add('is-visible');
           });
         });
+
+        // ── Inline Forgot Current Password (OTP Reset) ───────────────────
+        var forgotToggle  = el('cp-forgot-toggle');
+        var forgotPanel   = el('cp-forgot-panel');
+        var forgotStep1   = el('cp-forgot-step1');
+        var forgotForm2   = el('cp-forgot-reset-form');
+        var forgotErr     = el('cp-forgot-error');
+        var forgotInfo    = el('cp-forgot-info');
+        var sendOtpBtn    = el('cp-send-otp-btn');
+        var cancelBtn1    = el('cp-cancel-forgot-1');
+        var cancelBtn2    = el('cp-cancel-forgot-2');
+
+        if (el('cp-forgot-email-display')) {
+          el('cp-forgot-email-display').textContent = session.email || '';
+        }
+
+        function closeForgotPanel() {
+          if (forgotPanel) forgotPanel.hidden = true;
+          if (forgotStep1) forgotStep1.hidden = false;
+          if (forgotForm2) { forgotForm2.hidden = true; forgotForm2.reset(); }
+          if (forgotErr) { forgotErr.textContent = ''; forgotErr.classList.remove('is-visible'); }
+          if (forgotInfo) { forgotInfo.textContent = ''; forgotInfo.classList.remove('is-visible'); }
+          ['cp-reset-otp', 'cp-reset-new', 'cp-reset-confirm'].forEach(clearFieldError);
+          cpForm.hidden = false;
+        }
+
+        if (forgotToggle && forgotPanel) {
+          forgotToggle.addEventListener('click', function () {
+            el('cp-success').classList.remove('is-visible');
+            el('cp-error').textContent = '';
+            el('cp-error').classList.remove('is-visible');
+            cpForm.hidden = true;
+            forgotPanel.hidden = false;
+          });
+        }
+        if (cancelBtn1) cancelBtn1.addEventListener('click', closeForgotPanel);
+        if (cancelBtn2) cancelBtn2.addEventListener('click', closeForgotPanel);
+
+        if (sendOtpBtn) {
+          sendOtpBtn.addEventListener('click', function () {
+            if (forgotErr) { forgotErr.textContent = ''; forgotErr.classList.remove('is-visible'); }
+            if (forgotInfo) { forgotInfo.textContent = ''; forgotInfo.classList.remove('is-visible'); }
+            sendOtpBtn.disabled = true;
+            sendOtpBtn.textContent = 'Sending code\u2026';
+
+            var fd = new FormData();
+            fd.append('email', session.email || '');
+
+            fetch('/includes/forgot-password-handler.php', {
+              method: 'POST',
+              body: fd
+            })
+            .then(function (res) { return res.json(); })
+            .then(function (data) {
+              sendOtpBtn.disabled = false;
+              sendOtpBtn.textContent = 'Send reset code';
+              if (data.success) {
+                forgotStep1.hidden = true;
+                forgotForm2.hidden = false;
+                forgotInfo.textContent = 'Verification code sent to ' + (session.email || 'your email') + '. Check your inbox.';
+                forgotInfo.classList.add('is-visible');
+              } else {
+                forgotErr.textContent = data.error || 'Could not send reset code. Please try again.';
+                forgotErr.classList.add('is-visible');
+              }
+            })
+            .catch(function () {
+              sendOtpBtn.disabled = false;
+              sendOtpBtn.textContent = 'Send reset code';
+              forgotErr.textContent = 'A network error occurred. Please try again.';
+              forgotErr.classList.add('is-visible');
+            });
+          });
+        }
+
+        if (forgotForm2) {
+          forgotForm2.addEventListener('submit', function (e) {
+            e.preventDefault();
+            if (forgotErr) { forgotErr.textContent = ''; forgotErr.classList.remove('is-visible'); }
+            ['cp-reset-otp', 'cp-reset-new', 'cp-reset-confirm'].forEach(clearFieldError);
+
+            var otp       = (el('cp-reset-otp').value || '').trim();
+            var newPw     = el('cp-reset-new').value;
+            var confirmPw = el('cp-reset-confirm').value;
+            var submitBtn = el('cp-reset-submit');
+            var bad       = false;
+
+            if (!otp || !/^\d{6}$/.test(otp)) {
+              showFieldError('cp-reset-otp', 'Enter the 6-digit code sent to your email.');
+              bad = true;
+            }
+            if (!newPw || newPw.length < 8) {
+              showFieldError('cp-reset-new', 'Password must be at least 8 characters.');
+              bad = true;
+            }
+            if (!confirmPw) {
+              showFieldError('cp-reset-confirm', 'Confirm your new password.');
+              bad = true;
+            } else if (newPw !== confirmPw) {
+              showFieldError('cp-reset-confirm', 'Passwords do not match.');
+              bad = true;
+            }
+            if (bad) return;
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Resetting\u2026';
+
+            var fd = new FormData();
+            fd.append('otp', otp);
+            fd.append('newPassword', newPw);
+            fd.append('confirmPassword', confirmPw);
+
+            fetch('/includes/reset-password-handler.php', {
+              method: 'POST',
+              body: fd
+            })
+            .then(function (res) { return res.json(); })
+            .then(function (data) {
+              submitBtn.disabled = false;
+              submitBtn.textContent = 'Set new password';
+              if (data.success) {
+                closeForgotPanel();
+                el('cp-success').textContent = 'Password updated successfully via email code.';
+                el('cp-success').classList.add('is-visible');
+              } else if (data.errors) {
+                if (data.errors.otp) showFieldError('cp-reset-otp', data.errors.otp);
+                if (data.errors.newPassword) showFieldError('cp-reset-new', data.errors.newPassword);
+                if (data.errors.confirmPassword) showFieldError('cp-reset-confirm', data.errors.confirmPassword);
+              } else {
+                forgotErr.textContent = data.error || 'Could not reset password. Please try again.';
+                forgotErr.classList.add('is-visible');
+              }
+            })
+            .catch(function () {
+              submitBtn.disabled = false;
+              submitBtn.textContent = 'Set new password';
+              forgotErr.textContent = 'A network error occurred. Please try again.';
+              forgotErr.classList.add('is-visible');
+            });
+          });
+        }
       }
 
       // ── Notification settings ──────────────────────────────────────────

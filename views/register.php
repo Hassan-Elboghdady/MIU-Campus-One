@@ -384,6 +384,25 @@ if ($user = getCurrentUser()) {
         clearErr(passInput, 'reg-password-error');
       });
 
+      function validateStudentIdField(val) {
+        if (!val) return 'Student ID is required.';
+        if (!/^\d{4}-\d{5}$/.test(val)) return 'Enter your student ID as year-5 numbers (e.g. 2022-00001).';
+        var year = parseInt(val.slice(0, 4), 10);
+        if (year < 2022) return 'Students with an ID below 2022 cannot sign up.';
+        if (year > 2026) return 'Student ID year must be between 2022 and 2026.';
+        return '';
+      }
+
+      idInput.addEventListener('blur', function () {
+        var msg = validateStudentIdField(idInput.value.trim());
+        if (msg) showErr(idInput, 'reg-student-id-error', msg);
+        else clearErr(idInput, 'reg-student-id-error');
+      });
+
+      idInput.addEventListener('input', function () {
+        clearErr(idInput, 'reg-student-id-error');
+      });
+
       function showErr(field, errId, msg) {
         field.classList.add('is-error');
         field.setAttribute('aria-invalid', 'true');
@@ -422,9 +441,8 @@ if ($user = getCurrentUser()) {
         if (!email)   { showErr(emailInput,    'reg-email-error',      'Email is required.');             hasError = true; }
         else if (!/^[^\s@]+@miuegypt\.edu\.eg$/i.test(email)) {
                         showErr(emailInput,    'reg-email-error',      'Use your @miuegypt.edu.eg email address.'); hasError = true; }
-        if (!id)      { showErr(idInput,       'reg-student-id-error', 'Student ID is required.');       hasError = true; }
-        else if (!/^\d{4}-\d{5}$/.test(id)) {
-                        showErr(idInput,       'reg-student-id-error', 'Enter your student ID as year-5 numbers (e.g. 2022-00001).'); hasError = true; }
+        var idMsg = validateStudentIdField(id);
+        if (idMsg) { showErr(idInput, 'reg-student-id-error', idMsg); hasError = true; }
         if (!faculty) { showErr(facultySelect, 'reg-faculty-error',    'Please select your faculty.');   hasError = true; }
         if (!pass)    { showErr(passInput,     'reg-password-error',   'Password is required.');         hasError = true; }
         else if (!checkPasswordRules(pass)) {
