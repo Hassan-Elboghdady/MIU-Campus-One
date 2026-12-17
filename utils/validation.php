@@ -42,12 +42,19 @@ function validatePasswordStrength(string $password, string $requiredMessage = 'P
     return null;
 }
 
-function validateStudentId(string $studentId): ?string {
+function validateStudentId(string $studentId, ?int $minYear = 2022, ?int $maxYear = 2026): ?string {
     if ($studentId === '') {
         return 'Student ID is required.';
     }
     if (!preg_match('/^\d{4}-\d{4,5}$/', $studentId)) {
         return 'Invalid format. Use YYYY-NNNNN (e.g. 2022-12345).';
+    }
+    $year = (int) substr($studentId, 0, 4);
+    if ($minYear !== null && $year < $minYear) {
+        return "Students with an ID below {$minYear} cannot sign up.";
+    }
+    if ($maxYear !== null && $year > $maxYear) {
+        return "Student ID year must be between " . ($minYear ?? 2022) . " and {$maxYear}.";
     }
     return null;
 }

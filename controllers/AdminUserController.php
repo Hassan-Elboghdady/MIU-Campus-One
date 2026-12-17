@@ -55,7 +55,7 @@ class AdminUserController extends BaseController {
     }
 
     public function createUser(array $input): array {
-        $name      = trim((string) ($input['name'] ?? ''));
+        $name      = trim((string) preg_replace('/\s+/', ' ', (string) ($input['name'] ?? '')));
         $email     = trim((string) ($input['email'] ?? ''));
         $password  = (string) ($input['password'] ?? '');
         $role      = (string) ($input['role'] ?? 'student');
@@ -77,6 +77,9 @@ class AdminUserController extends BaseController {
             return $this->json(['success' => false, 'errors' => $errors], 422);
         }
 
+        if (User::nameExists($this->pdo, $name)) {
+            return $this->json(['success' => false, 'errors' => ['name' => 'An account with this full name already exists.']], 409);
+        }
         if (User::emailExists($this->pdo, $email)) {
             return $this->json(['success' => false, 'errors' => ['email' => 'An account with this email already exists.']], 409);
         }
@@ -146,8 +149,12 @@ class AdminUserController extends BaseController {
         if ($role === '') $errors['role'] = 'Role is required.';
         elseif (!in_array($role, getValidRoles(), true)) $errors['role'] = 'Invalid role.';
 
-        if ($studentId !== '' && ($sidErr = validateStudentId($studentId))) {
+        $name = trim((string) preg_replace('/\s+/', ' ', $name));
+        if ($studentId !== '' && ($sidErr = validateStudentId($studentId, null, null))) {
             $errors['studentId'] = $sidErr;
+        }
+        if (empty($errors['name']) && User::normalizeFullName($name) !== User::normalizeFullName((string) $existing['name']) && User::nameExists($this->pdo, $name, $id)) {
+            $errors['name'] = 'An account with this full name already exists.';
         }
         if (empty($errors['email']) && strtolower($email) !== strtolower($existing['email']) && User::emailExists($this->pdo, $email, $id)) {
             $errors['email'] = 'An account with this email already exists.';

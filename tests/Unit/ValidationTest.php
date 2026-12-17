@@ -42,9 +42,21 @@ final class ValidationTest extends TestCase {
     public function testValidateStudentIdFormat(): void {
         $this->assertNull(validateStudentId('2022-12345'));
         $this->assertNull(validateStudentId('2023-0456'));
+        $this->assertNull(validateStudentId('2026-00001'));
         $this->assertSame('Student ID is required.', validateStudentId(''));
         $this->assertNotNull(validateStudentId('22-12345'));
         $this->assertNotNull(validateStudentId('2022-123456'));
         $this->assertNotNull(validateStudentId('ABCD-1234'));
+
+        $below2022 = validateStudentId('2021-12345');
+        $this->assertNotNull($below2022);
+        $this->assertStringContainsString('2022', (string) $below2022);
+        $this->assertNotNull(validateStudentId('2019-00001'));
+
+        $above2026 = validateStudentId('2027-00001');
+        $this->assertNotNull($above2026);
+        $this->assertStringContainsString('2026', (string) $above2026);
+
+        $this->assertNull(validateStudentId('2021-12345', null, null));
     }
 }

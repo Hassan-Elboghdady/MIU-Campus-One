@@ -56,8 +56,18 @@ document.addEventListener('DOMContentLoaded', () => {
   idInput.addEventListener('blur', () => {
     const e = validateRequired(idInput.value, 'Student ID');
     if (e) { showError(idInput, idError, e); return; }
-    if (!/^\d{4}-\d{5}$/.test(idInput.value.trim())) {
+    const val = idInput.value.trim();
+    if (!/^\d{4}-\d{5}$/.test(val)) {
       showError(idInput, idError, 'Enter your student ID as year-5 numbers (e.g. 2022-00001).');
+      return;
+    }
+    const year = parseInt(val.slice(0, 4), 10);
+    if (year < 2022) {
+      showError(idInput, idError, 'Students with an ID below 2022 cannot sign up.');
+      return;
+    }
+    if (year > 2026) {
+      showError(idInput, idError, 'Student ID year must be between 2022 and 2026.');
       return;
     }
     clearError(idInput, idError);
@@ -124,6 +134,15 @@ document.addEventListener('DOMContentLoaded', () => {
     else if (!/^\d{4}-\d{5}$/.test(idInput.value.trim())) {
       showError(idInput, idError, 'Enter your student ID as year-5 numbers (e.g. 2022-00001).');
       hasError = true;
+    } else {
+      const idYear = parseInt(idInput.value.trim().slice(0, 4), 10);
+      if (idYear < 2022) {
+        showError(idInput, idError, 'Students with an ID below 2022 cannot sign up.');
+        hasError = true;
+      } else if (idYear > 2026) {
+        showError(idInput, idError, 'Student ID year must be between 2022 and 2026.');
+        hasError = true;
+      }
     }
 
     const r4 = validateRequired(facultySelect.value, 'Faculty');

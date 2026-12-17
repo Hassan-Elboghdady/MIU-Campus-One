@@ -39,13 +39,36 @@ final class ControllersTest extends TestCase {
         $this->assertSame(422, $invalid['status']);
         $this->assertArrayHasKey('email', $invalid['body']['errors']);
 
+        $oldCohort = $ctrl->register([
+            'name' => 'Legacy Student', 'email' => 'legacy@miuegypt.edu.eg',
+            'password' => 'Campus#2026', 'confirmPassword' => 'Campus#2026',
+            'studentId' => '2021-12345', 'faculty' => 'Computer Science',
+        ]);
+        $this->assertSame(422, $oldCohort['status']);
+        $this->assertArrayHasKey('studentId', $oldCohort['body']['errors']);
+        $this->assertStringContainsString('2022', $oldCohort['body']['errors']['studentId']);
+
+        $futureCohort = $ctrl->register([
+            'name' => 'Future Student', 'email' => 'future@miuegypt.edu.eg',
+            'password' => 'Campus#2026', 'confirmPassword' => 'Campus#2026',
+            'studentId' => '2027-00001', 'faculty' => 'Computer Science',
+        ]);
+        $this->assertSame(422, $futureCohort['status']);
+        $this->assertArrayHasKey('studentId', $futureCohort['body']['errors']);
+        $this->assertStringContainsString('2026', $futureCohort['body']['errors']['studentId']);
+
+        $pdo->queueRows('REGEXP_REPLACE(TRIM(name)', [['id' => 77]]);
         $pdo->queueRows('SELECT id FROM users WHERE LOWER(email)', [['id' => 99]]);
+        $pdo->queueRows('TRIM(student_id)', [['id' => 88]]);
         $dup = $ctrl->register([
-            'name' => 'Test User', 'email' => 'dup@miuegypt.edu.eg',
+            'name' => 'Ahmed Nasser', 'email' => 'dup@miuegypt.edu.eg',
             'password' => 'Campus#2026', 'confirmPassword' => 'Campus#2026',
             'studentId' => '2022-99999', 'faculty' => 'Computer Science',
         ]);
         $this->assertSame(409, $dup['status']);
+        $this->assertArrayHasKey('name', $dup['body']['errors']);
+        $this->assertArrayHasKey('email', $dup['body']['errors']);
+        $this->assertArrayHasKey('studentId', $dup['body']['errors']);
     }
 
     public function testAdminUserControllerEnforcesSelfProtectionAndDeletes(): void {
@@ -86,6 +109,14 @@ final class ControllersTest extends TestCase {
         ]);
         $this->assertSame(401, $wrong['status']);
 
+        $samePw = $ctrl->changePassword(4, [
+            'currentPassword' => 'OldPass#123',
+            'newPassword'     => 'OldPass#123',
+            'confirmPassword' => 'OldPass#123',
+        ]);
+        $this->assertSame(422, $samePw['status']);
+        $this->assertArrayHasKey('newPassword', $samePw['body']['errors']);
+
         $ok = $ctrl->changePassword(4, [
             'currentPassword' => 'OldPass#123',
             'newPassword'     => 'NewPass#123',
@@ -93,6 +124,26 @@ final class ControllersTest extends TestCase {
         ]);
         $this->assertSame(200, $ok['status']);
         $this->assertTrue($ok['body']['success']);
+    }
+
+    public function testResetPasswordRejectsReusingCurrentPassword(): void {
+        $pdo = new FakePDO();
+        $pdo->queueRows('LOWER(email) = LOWER', [[
+            'id' => 4, 'name' => 'Student', 'email' => 'st@miuegypt.edu.eg',
+            'password' => password_hash('SamePass#123', PASSWORD_BCRYPT),
+            'is_active' => true,
+        ]]);
+        $pdo->queueRows('FROM password_resets', [['id' => 11]]);
+
+        $auth = new AuthController($pdo);
+        $res = $auth->resetPassword([
+            'otp'             => '123456',
+            'newPassword'     => 'SamePass#123',
+            'confirmPassword' => 'SamePass#123',
+        ], 'st@miuegypt.edu.eg');
+
+        $this->assertSame(422, $res['status']);
+        $this->assertArrayHasKey('newPassword', $res['body']['errors']);
     }
 
     public function testReportTaskAndMapControllersEnforceRules(): void {

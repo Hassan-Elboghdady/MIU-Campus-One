@@ -61,6 +61,39 @@ final class DesignPatternsTest extends TestCase {
         $this->assertSame('/views/staff-lost-found.php', getRoleHome('lost-found-staff'));
     }
 
+    public function testRefreshSessionUserSyncsDbEditsAndDeactivation(): void {
+        $_SESSION['user'] = [
+            'id' => 14, 'name' => 'Old Name', 'email' => 'test7@miuegypt.edu.eg',
+            'role' => 'student', 'studentId' => '2022-05555', 'faculty' => 'Engineering',
+            'avatarUrl' => null, 'notifPrefs' => ['maintenance' => true, 'lostFound' => true, 'announcements' => false],
+        ];
+
+        $pdo = new FakePDO();
+        $pdo->queueRows('FROM users WHERE id = ?', [[
+            'id' => 14, 'name' => 'Updated In Neon', 'email' => 'test7@miuegypt.edu.eg',
+            'role' => 'admin', 'student_id' => '2024-99999', 'faculty' => 'Computer Science',
+            'avatar_url' => null, 'notif_maintenance' => false, 'notif_lost_found' => true,
+            'notif_announcements' => true, 'is_active' => true, 'created_at' => '2026-12-01',
+        ]]);
+
+        refreshSessionUser($pdo, true);
+        $this->assertSame('Updated In Neon', $_SESSION['user']['name']);
+        $this->assertSame('admin', $_SESSION['user']['role']);
+        $this->assertSame('Computer Science', $_SESSION['user']['faculty']);
+        $this->assertSame('2024-99999', $_SESSION['user']['studentId']);
+        $this->assertFalse($_SESSION['user']['notifPrefs']['maintenance']);
+
+        $inactivePdo = new FakePDO();
+        $inactivePdo->queueRows('FROM users WHERE id = ?', [[
+            'id' => 14, 'name' => 'Updated In Neon', 'email' => 'test7@miuegypt.edu.eg',
+            'role' => 'admin', 'student_id' => '2024-99999', 'faculty' => 'Computer Science',
+            'avatar_url' => null, 'is_active' => false,
+        ]]);
+
+        refreshSessionUser($inactivePdo, true);
+        $this->assertArrayNotHasKey('user', $_SESSION);
+    }
+
     public function testModelFactoryCreatesExpectedBaseModelSubclasses(): void {
         $pdo = new FakePDO();
 

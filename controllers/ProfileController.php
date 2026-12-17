@@ -140,7 +140,7 @@ class ProfileController extends BaseController {
             $errors['confirmPassword'] = 'Passwords do not match.';
         }
         if ($newPassword !== '' && $newPassword === $currentPassword) {
-            $errors['newPassword'] = 'New password must be different from current password.';
+            $errors['newPassword'] = 'New password cannot be the same as your current password.';
         }
 
         if (!empty($errors)) {
@@ -153,6 +153,13 @@ class ProfileController extends BaseController {
                 'success' => false,
                 'errors'  => ['currentPassword' => 'Current password is incorrect.'],
             ], 401);
+        }
+
+        if (password_verify($newPassword, $row['password'])) {
+            return $this->json([
+                'success' => false,
+                'errors'  => ['newPassword' => 'New password cannot be the same as your current password.'],
+            ], 422);
         }
 
         $hashedPassword = password_hash($newPassword, PASSWORD_BCRYPT);

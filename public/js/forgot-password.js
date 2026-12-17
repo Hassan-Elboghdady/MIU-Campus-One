@@ -34,6 +34,11 @@ document.addEventListener('DOMContentLoaded', function () {
     var submitBtn  = document.getElementById('forgot-submit');
     if (!form) return;
 
+    var prefillEmail = new URLSearchParams(window.location.search).get('email');
+    if (prefillEmail && emailInput && !emailInput.value) {
+      emailInput.value = prefillEmail;
+    }
+
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       clearErr(emailInput, emailError);

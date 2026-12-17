@@ -33,13 +33,15 @@ const CAMPUSONE_REMEMBER_DAYS   = 30;
  * Set or clear the persistent Remember Me cookie.
  */
 function setRememberCookie(string $value, int $expiresAt): void {
-    setcookie(CAMPUSONE_REMEMBER_COOKIE, $value, [
-        'expires'  => $expiresAt,
-        'path'     => '/',
-        'secure'   => isHttpsRequest(),
-        'httponly' => true,
-        'samesite' => 'Lax',
-    ]);
+    if (PHP_SAPI !== 'cli' && !headers_sent()) {
+        setcookie(CAMPUSONE_REMEMBER_COOKIE, $value, [
+            'expires'  => $expiresAt,
+            'path'     => '/',
+            'secure'   => isHttpsRequest(),
+            'httponly' => true,
+            'samesite' => 'Lax',
+        ]);
+    }
     if ($value === '' || $expiresAt <= time()) {
         unset($_COOKIE[CAMPUSONE_REMEMBER_COOKIE]);
     } else {
@@ -90,10 +92,47 @@ function clearRememberToken(?PDO $pdo = null): void {
 }
 
 /**
- * Attempt to restore $_SESSION['user'] from a valid Remember Me cookie.
+ * Reload the active $_SESSION['user'] from PostgreSQL so any DB edits
+ * (name, role, faculty, student_id, avatar, notifications, or deactivation)
+ * take effect immediately on the next request without requiring re-login.
+ */
+function refreshSessionUser(?PDO $pdo = null, bool $force = false): void {
+    static $syncedThisRequest = false;
+
+    if (empty($_SESSION['user']) || !isset($_SESSION['user']['id'])) {
+        return;
+    }
+    if ($syncedThisRequest && !$force && $pdo === null) {
+        return;
+    }
+
+    try {
+        if ($pdo === null) {
+            require_once __DIR__ . '/../config/database.php';
+            $pdo = Database::get();
+        }
+        require_once __DIR__ . '/../models/User.php';
+
+        $row = User::findById($pdo, (int) $_SESSION['user']['id']);
+        if (!$row || empty($row['is_active'])) {
+            unset($_SESSION['user']);
+            clearRememberToken($pdo);
+        } else {
+            $_SESSION['user'] = User::toSessionArray($row);
+        }
+        $syncedThisRequest = true;
+    } catch (Throwable $e) {
+        // Preserve existing session state if DB is temporarily unavailable
+    }
+}
+
+/**
+ * Attempt to restore $_SESSION['user'] from a valid Remember Me cookie,
+ * or refresh an existing session from the database.
  */
 function restoreRememberedSession(): void {
     if (!empty($_SESSION['user'])) {
+        refreshSessionUser();
         return;
     }
     $raw = $_COOKIE[CAMPUSONE_REMEMBER_COOKIE] ?? '';
