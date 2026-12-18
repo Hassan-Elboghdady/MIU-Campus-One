@@ -193,7 +193,7 @@ if ($user = getCurrentUser()) {
               class="form-input"
               autocomplete="off"
               required
-              pattern="[0-9]{4}-[0-9]{5}"
+              pattern="[0-9]{4}[-/][0-9]{5}"
               maxlength="10"
               inputmode="numeric"
               aria-describedby="reg-student-id-error"
@@ -386,7 +386,7 @@ if ($user = getCurrentUser()) {
 
       function validateStudentIdField(val) {
         if (!val) return 'Student ID is required.';
-        if (!/^\d{4}-\d{5}$/.test(val)) return 'Enter your student ID as year-5 numbers (e.g. 2022-00001).';
+        if (!/^\d{4}[-/]\d{5}$/.test(val)) return 'Enter your student ID as YYYY-12345 or YYYY/12345.';
         var year = parseInt(val.slice(0, 4), 10);
         if (year < 2022) return 'Students with an ID below 2022 cannot sign up.';
         if (year > 2026) return 'Student ID year must be between 2022 and 2026.';

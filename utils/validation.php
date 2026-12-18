@@ -46,15 +46,19 @@ function validateStudentId(string $studentId, ?int $minYear = 2022, ?int $maxYea
     if ($studentId === '') {
         return 'Student ID is required.';
     }
-    if (!preg_match('/^\d{4}-\d{4,5}$/', $studentId)) {
-        return 'Invalid format. Use YYYY-NNNNN (e.g. 2022-12345).';
+    if (!preg_match('/^\d{4}[-\/]\d{4,5}$/', $studentId)) {
+        return 'Invalid format. Use YYYY-NNNNN or YYYY/NNNNN (e.g. 2025/05555).';
     }
     $year = (int) substr($studentId, 0, 4);
     if ($minYear !== null && $year < $minYear) {
         return "Students with an ID below {$minYear} cannot sign up.";
     }
     if ($maxYear !== null && $year > $maxYear) {
-        return "Student ID year must be between " . ($minYear ?? 2022) . " and {$maxYear}.";
+        return "Student ID year must be between " . ($minYear ?? 'any year') . " and {$maxYear}.";
     }
     return null;
+}
+
+function normalizeStudentId(string $studentId): string {
+    return str_replace('/', '-', trim($studentId));
 }

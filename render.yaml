@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: miu-campus-one
+    runtime: docker
+    plan: free
+    healthCheckPath: /views/index.php
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: FORCE_HTTPS
+        value: "true"
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "5432"
+      - key: DB_NAME
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: MAIL_HOST
+        value: smtp.gmail.com
+      - key: MAIL_USERNAME
+        sync: false
+      - key: MAIL_PASSWORD
+        sync: false

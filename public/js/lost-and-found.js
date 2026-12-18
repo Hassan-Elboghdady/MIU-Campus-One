@@ -215,8 +215,8 @@ async function renderClaim() {
   formEl.addEventListener("submit", async event => {
     event.preventDefault();
     const studentId = String(new FormData(formEl).get("studentId") || "").trim();
-    if (!/^\d{4}-\d{5}$/.test(studentId)) {
-      studentIdInput.setCustomValidity("Student ID must contain 4 digits, a hyphen, and 5 digits (for example, 2022-00001).");
+    if (!/^\d{4}[-/]\d{5}$/.test(studentId)) {
+      studentIdInput.setCustomValidity("Enter your student ID as YYYY-12345 or YYYY/12345.");
       studentIdInput.reportValidity();
       studentIdInput.focus();
       return;

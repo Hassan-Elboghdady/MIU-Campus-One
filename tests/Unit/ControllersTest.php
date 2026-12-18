@@ -57,6 +57,20 @@ final class ControllersTest extends TestCase {
         $this->assertArrayHasKey('studentId', $futureCohort['body']['errors']);
         $this->assertStringContainsString('2026', $futureCohort['body']['errors']['studentId']);
 
+        $pdo->queueRows('INSERT INTO users', [['id' => 77]]);
+        $slashId = $ctrl->register([
+            'name' => 'Slash Student', 'email' => 'slash@miuegypt.edu.eg',
+            'password' => 'Campus#2026', 'confirmPassword' => 'Campus#2026',
+            'studentId' => '2025/05555', 'faculty' => 'Computer Science',
+        ]);
+        $this->assertSame(200, $slashId['status']);
+        $this->assertSame('2025-05555', $slashId['body']['user']['studentId']);
+        $registration = array_values(array_filter(
+            $pdo->executions,
+            static fn(array $execution): bool => str_contains($execution['query'], 'INSERT INTO users')
+        ))[0];
+        $this->assertSame('2025-05555', $registration['params'][3]);
+
         $pdo->queueRows('REGEXP_REPLACE(TRIM(name)', [['id' => 77]]);
         $pdo->queueRows('SELECT id FROM users WHERE LOWER(email)', [['id' => 99]]);
         $pdo->queueRows('TRIM(student_id)', [['id' => 88]]);

@@ -54,7 +54,7 @@ class AuthController extends BaseController {
         $email     = trim((string) ($post['email'] ?? ''));
         $password  = (string) ($post['password'] ?? '');
         $confirm   = (string) ($post['confirmPassword'] ?? '');
-        $studentId = trim((string) ($post['studentId'] ?? ''));
+        $studentId = normalizeStudentId((string) ($post['studentId'] ?? ''));
         $faculty   = trim((string) ($post['faculty'] ?? ''));
         $remember  = filter_var($post['remember'] ?? false, FILTER_VALIDATE_BOOLEAN);
 
