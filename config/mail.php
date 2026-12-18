@@ -11,6 +11,8 @@
  */
 
 require_once __DIR__ . '/../vendor/autoload.php';
+require_once __DIR__ . '/../utils/env.php';
+loadCampusEnv();
 
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\SMTP;
@@ -21,10 +23,10 @@ function getMailer(): PHPMailer {
 
     // SMTP settings
     $mail->isSMTP();
-    $mail->Host = getenv('MAIL_HOST') ?: 'smtp.gmail.com';
+    $mail->Host = campusEnvValue('MAIL_HOST') ?: 'smtp.gmail.com';
     $mail->SMTPAuth   = true;
-    $mail->Username = getenv('MAIL_USERNAME') ?: '';
-    $mail->Password = getenv('MAIL_PASSWORD') ?: '';
+    $mail->Username = campusEnvValue('MAIL_USERNAME');
+    $mail->Password = campusEnvValue('MAIL_PASSWORD');
     if ($mail->Username === '' || $mail->Password === '') {
         throw new RuntimeException('MAIL_USERNAME and MAIL_PASSWORD must be configured to send email.');
     }
