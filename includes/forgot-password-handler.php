@@ -3,21 +3,12 @@
  * Forgot Password Handler — Thin HTTP entrypoint delegating to AuthController
  */
 
-require_once __DIR__ . '/../utils/https.php';
+require_once __DIR__ . '/../utils/session.php';
 enforceHttpsAndSecurityHeaders();
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../controllers/ControllerFactory.php';
 
-if (session_status() === PHP_SESSION_NONE) {
-    session_set_cookie_params([
-        'lifetime' => 0,
-        'path'     => '/',
-        'secure'   => isHttpsRequest(),
-        'httponly' => true,
-        'samesite' => 'Lax',
-    ]);
-    session_start();
-}
+startCampusSession();
 
 header('Content-Type: application/json');
 
