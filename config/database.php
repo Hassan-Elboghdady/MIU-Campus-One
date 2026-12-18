@@ -5,11 +5,17 @@ class Database {
     private $pdo;
 
     private function __construct() {
-        $host = getenv('DB_HOST') ?: 'ep-empty-brook-bhc0tyqz.c-10.eu-central-1.aws.neon.tech';
+        $host = getenv('DB_HOST') ?: '';
         $port = getenv('DB_PORT') ?: '5432';
-        $dbname = getenv('DB_NAME') ?: 'neondb';
-        $user = getenv('DB_USER') ?: 'neondb_owner';
-        $password = getenv('DB_PASSWORD') ?: 'npg_EJ6amG0HjBQu';
+        $dbname = getenv('DB_NAME') ?: '';
+        $user = getenv('DB_USER') ?: '';
+        $password = getenv('DB_PASSWORD') ?: '';
+
+        foreach (['DB_HOST' => $host, 'DB_NAME' => $dbname, 'DB_USER' => $user, 'DB_PASSWORD' => $password] as $key => $value) {
+            if ($value === '') {
+                throw new RuntimeException("Missing required database environment variable: $key");
+            }
+        }
 
         $dsn = "pgsql:host=$host;port=$port;dbname=$dbname;sslmode=require";
 

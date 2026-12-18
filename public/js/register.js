@@ -57,8 +57,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const e = validateRequired(idInput.value, 'Student ID');
     if (e) { showError(idInput, idError, e); return; }
     const val = idInput.value.trim();
-    if (!/^\d{4}-\d{5}$/.test(val)) {
-      showError(idInput, idError, 'Enter your student ID as year-5 numbers (e.g. 2022-00001).');
+    if (!/^\d{4}[-/]\d{5}$/.test(val)) {
+      showError(idInput, idError, 'Enter your student ID as YYYY-12345 or YYYY/12345.');
       return;
     }
     const year = parseInt(val.slice(0, 4), 10);
@@ -131,8 +131,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const r3 = validateRequired(idInput.value, 'Student ID');
     if (r3) { showError(idInput, idError, r3); hasError = true; }
-    else if (!/^\d{4}-\d{5}$/.test(idInput.value.trim())) {
-      showError(idInput, idError, 'Enter your student ID as year-5 numbers (e.g. 2022-00001).');
+    else if (!/^\d{4}[-/]\d{5}$/.test(idInput.value.trim())) {
+      showError(idInput, idError, 'Enter your student ID as YYYY-12345 or YYYY/12345.');
       hasError = true;
     } else {
       const idYear = parseInt(idInput.value.trim().slice(0, 4), 10);
@@ -184,7 +184,7 @@ document.addEventListener('DOMContentLoaded', () => {
         email:     emailInput.value.trim().toLowerCase(),
         password:  passInput.value,
         role:      'student',
-        studentId: idInput.value.trim().toUpperCase(),
+        studentId: idInput.value.trim().replace('/', '-').toUpperCase(),
         faculty:   facultySelect.value,
       };
 

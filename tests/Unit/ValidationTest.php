@@ -41,6 +41,7 @@ final class ValidationTest extends TestCase {
 
     public function testValidateStudentIdFormat(): void {
         $this->assertNull(validateStudentId('2022-12345'));
+        $this->assertNull(validateStudentId('2025/05555'));
         $this->assertNull(validateStudentId('2023-0456'));
         $this->assertNull(validateStudentId('2026-00001'));
         $this->assertSame('Student ID is required.', validateStudentId(''));

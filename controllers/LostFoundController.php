@@ -6,6 +6,7 @@
 require_once __DIR__ . '/BaseController.php';
 require_once __DIR__ . '/../models/LostFound.php';
 require_once __DIR__ . '/../utils/storage.php';
+require_once __DIR__ . '/../utils/validation.php';
 
 class LostFoundController extends BaseController {
     public function showItem(int $itemId, array $user): array {
@@ -178,7 +179,7 @@ class LostFoundController extends BaseController {
 
     public function createClaim(array $input, array $user): array {
         $rawItemId     = trim((string) ($input['itemId'] ?? $input['item_id'] ?? ''));
-        $studentId     = trim((string) ($input['studentId'] ?? $input['student_id'] ?? $user['student_id'] ?? ''));
+        $studentId     = normalizeStudentId((string) ($input['studentId'] ?? $input['student_id'] ?? $user['student_id'] ?? ''));
         $location      = trim((string) ($input['location'] ?? $input['lost_location'] ?? ''));
         $uniqueDetails = trim((string) ($input['uniqueDetails'] ?? $input['proof'] ?? ''));
         $answerOne     = trim((string) ($input['answerOne'] ?? $input['answer_one'] ?? ''));
@@ -189,7 +190,7 @@ class LostFoundController extends BaseController {
             $errors['itemId'] = 'Please select a valid found item.';
         }
         if (!preg_match('/^\d{4}-\d{5}$/', $studentId)) {
-            $errors['studentId'] = 'Student ID must be in the format 2022-00001.';
+            $errors['studentId'] = 'Student ID must be in the format YYYY-00001 or YYYY/00001.';
         }
         if ($location === '') {
             $errors['location'] = 'Where you lost the item is required.';
@@ -238,7 +239,7 @@ class LostFoundController extends BaseController {
             if (!in_array($user['role'] ?? '', ['lost-found-staff', 'lost-found-manager', 'admin'], true)) {
                 return $this->error('Access denied.', 403);
             }
-            $studentId  = trim((string) ($input['studentId'] ?? $input['student_id'] ?? ''));
+            $studentId  = normalizeStudentId((string) ($input['studentId'] ?? $input['student_id'] ?? ''));
             $pickupCode = trim((string) ($input['pickupCode'] ?? $input['pickup_code'] ?? ''));
             if ($studentId === '' || $pickupCode === '') {
                 return $this->error('Student ID and pickup code are required.', 422);

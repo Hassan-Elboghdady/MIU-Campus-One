@@ -1,0 +1,11 @@
+.git
+.vscode
+vendor
+tests
+scripts
+sql
+certs
+.phpunit.result.cache
+.env
+.env.*
+env.example

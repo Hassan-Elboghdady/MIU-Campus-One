@@ -303,8 +303,8 @@ $currentUser = requireRole(['admin']);
             </div>
             <div class="form-group" id="cu-id-wrap">
               <label for="cu-studentid">Student ID *</label>
-              <input id="cu-studentid" type="text" placeholder="e.g. 2022-12345" autocomplete="off">
-              <small id="cu-id-hint" style="color:var(--color-muted);font-size:11px;">Format: YYYY-NNNNN (e.g. 2022-12345)</small>
+              <input id="cu-studentid" type="text" placeholder="e.g. 2027-05555 or 2027/05555" autocomplete="off">
+              <small id="cu-id-hint" style="color:var(--color-muted);font-size:11px;">Format: YYYY-12345 or YYYY/12345</small>
             </div>
           </div>
           <div style="display:flex;align-items:center;gap:10px;margin-block-start:var(--space-4);">
@@ -733,7 +733,7 @@ $currentUser = requireRole(['admin']);
 
     /* ── Validation helpers ── */
     var emailRegex = /^[a-zA-Z0-9._%+\-]+@(miuegypt\.edu\.eg|miu\.edu\.eg)$/;
-    var idRegex    = /^\d{4}-\d{4,5}$/;
+    var idRegex    = /^\d{4}[-/]\d{4,5}$/;
 
     /* Password rules — same as registration */
     var cuPwRules = [
@@ -833,7 +833,7 @@ $currentUser = requireRole(['admin']);
         var fac = el('cu-faculty').value;
         if (!fac) { setFieldError('cu-faculty',   'Faculty is required for students.'); valid = false; }
         if (!sid) { setFieldError('cu-studentid',  'Student ID is required.');           valid = false; }
-        else if (!idRegex.test(sid)) { setFieldError('cu-studentid', 'Invalid format. Use YYYY-NNNNN (e.g. 2022-12345).'); valid = false; }
+        else if (!idRegex.test(sid)) { setFieldError('cu-studentid', 'Invalid format. Use YYYY-12345 or YYYY/12345.'); valid = false; }
       }
 
       if (!valid) { msg.style.color='#B91C1C'; msg.textContent='Please fix the errors above.'; return; }

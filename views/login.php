@@ -125,15 +125,17 @@ if ($user = getCurrentUser()) {
           <a href="register.php" id="go-to-register-link">New student? Create an account</a>
         </div>
 
-        <div id="dev-hint" class="dev-hint" aria-label="Developer test accounts">
-          <p class="dev-hint__title">Test Accounts</p>
-          <div class="dev-hint__row"><span class="dev-hint__badge dev-hint__badge--student">Student</span><code>student@miuegypt.edu.eg</code> / <code>student123</code></div>
-          <div class="dev-hint__row"><span class="dev-hint__badge dev-hint__badge--staff">Maint. Staff</span><code>a.hassan@miu.edu.eg</code> / <code>staff123</code></div>
-          <div class="dev-hint__row"><span class="dev-hint__badge dev-hint__badge--staff">Manager</span><code>manager@miuegypt.edu.eg</code> / <code>manager123</code></div>
-          <div class="dev-hint__row"><span class="dev-hint__badge dev-hint__badge--staff">L&amp;F Manager</span><code>manager.lostfound@miuegypt.edu.eg</code> / <code>lostfound2026</code></div>
-          <div class="dev-hint__row"><span class="dev-hint__badge dev-hint__badge--staff">L&F Staff</span><code>lf.staff1@miuegypt.edu.eg</code> / <code>lf2026</code></div>
-          <div class="dev-hint__row"><span class="dev-hint__badge dev-hint__badge--staff">Admin</span><code>admin@miuegypt.edu.eg</code> / <code>admin123</code></div>
-        </div>
+        <?php if (getenv('APP_ENV') !== 'production'): ?>
+          <div id="dev-hint" class="dev-hint" aria-label="Developer test accounts">
+            <p class="dev-hint__title">Test Accounts</p>
+            <div class="dev-hint__row"><span class="dev-hint__badge dev-hint__badge--student">Student</span><code>student@miuegypt.edu.eg</code> / <code>student123</code></div>
+            <div class="dev-hint__row"><span class="dev-hint__badge dev-hint__badge--staff">Maint. Staff</span><code>a.hassan@miu.edu.eg</code> / <code>staff123</code></div>
+            <div class="dev-hint__row"><span class="dev-hint__badge dev-hint__badge--staff">Manager</span><code>manager@miuegypt.edu.eg</code> / <code>manager123</code></div>
+            <div class="dev-hint__row"><span class="dev-hint__badge dev-hint__badge--staff">L&amp;F Manager</span><code>manager.lostfound@miuegypt.edu.eg</code> / <code>lostfound2026</code></div>
+            <div class="dev-hint__row"><span class="dev-hint__badge dev-hint__badge--staff">L&F Staff</span><code>lf.staff1@miuegypt.edu.eg</code> / <code>lf2026</code></div>
+            <div class="dev-hint__row"><span class="dev-hint__badge dev-hint__badge--staff">Admin</span><code>admin@miuegypt.edu.eg</code> / <code>admin123</code></div>
+          </div>
+        <?php endif; ?>
 
       </div>
     </div>

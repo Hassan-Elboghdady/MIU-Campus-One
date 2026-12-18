@@ -59,7 +59,7 @@ class AdminUserController extends BaseController {
         $email     = trim((string) ($input['email'] ?? ''));
         $password  = (string) ($input['password'] ?? '');
         $role      = (string) ($input['role'] ?? 'student');
-        $studentId = trim((string) ($input['studentId'] ?? ''));
+        $studentId = normalizeStudentId((string) ($input['studentId'] ?? ''));
         $faculty   = trim((string) ($input['faculty'] ?? ''));
 
         $errors = [];
@@ -121,7 +121,7 @@ class AdminUserController extends BaseController {
         $email     = trim((string) ($input['email'] ?? ''));
         $role      = (string) ($input['role'] ?? '');
         $faculty   = trim((string) ($input['faculty'] ?? ''));
-        $studentId = trim((string) ($input['studentId'] ?? ''));
+        $studentId = normalizeStudentId((string) ($input['studentId'] ?? ''));
         $password  = (string) ($input['password'] ?? '');
 
         if (!$id) {
