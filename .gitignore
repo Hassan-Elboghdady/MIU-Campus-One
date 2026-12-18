@@ -2,6 +2,7 @@
 vendor/
 
 
+
 # Local HTTPS certificates (never commit private keys)
 certs/*.key
 certs/*.crt

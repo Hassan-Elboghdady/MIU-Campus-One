@@ -1,15 +1,18 @@
 <?php
 
+require_once __DIR__ . '/../utils/env.php';
+loadCampusEnv();
+
 class Database {
     private static $instance = null;
     private $pdo;
 
     private function __construct() {
-        $host = getenv('DB_HOST') ?: '';
-        $port = getenv('DB_PORT') ?: '5432';
-        $dbname = getenv('DB_NAME') ?: '';
-        $user = getenv('DB_USER') ?: '';
-        $password = getenv('DB_PASSWORD') ?: '';
+        $host = campusEnvValue('DB_HOST');
+        $port = campusEnvValue('DB_PORT') ?: '5432';
+        $dbname = campusEnvValue('DB_NAME');
+        $user = campusEnvValue('DB_USER');
+        $password = campusEnvValue('DB_PASSWORD');
 
         foreach (['DB_HOST' => $host, 'DB_NAME' => $dbname, 'DB_USER' => $user, 'DB_PASSWORD' => $password] as $key => $value) {
             if ($value === '') {

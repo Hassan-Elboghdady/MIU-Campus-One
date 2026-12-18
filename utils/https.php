@@ -7,15 +7,14 @@
  * Keeps http://localhost:8000 working out-of-the-box unless FORCE_HTTPS=always.
  */
 
+require_once __DIR__ . '/env.php';
+loadCampusEnv();
+
 function campusEnv(string $key, ?array $envOverride = null): string {
-    if ($envOverride !== null && array_key_exists($key, $envOverride)) {
-        return (string) $envOverride[$key];
+    if ($envOverride !== null) {
+        return array_key_exists($key, $envOverride) ? (string) $envOverride[$key] : '';
     }
-    if (isset($_ENV[$key])) {
-        return (string) $_ENV[$key];
-    }
-    $val = getenv($key);
-    return $val !== false ? (string) $val : '';
+    return campusEnvValue($key);
 }
 
 function isHttpsRequest(?array $server = null): bool {
