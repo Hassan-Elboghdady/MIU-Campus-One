@@ -98,11 +98,17 @@ function clearRememberToken(?PDO $pdo = null): void {
  */
 function refreshSessionUser(?PDO $pdo = null, bool $force = false): void {
     static $syncedThisRequest = false;
+    $refreshInterval = 30;
 
     if (empty($_SESSION['user']) || !isset($_SESSION['user']['id'])) {
         return;
     }
     if ($syncedThisRequest && !$force && $pdo === null) {
+        return;
+    }
+    $lastRefresh = (int) ($_SESSION['_user_refreshed_at'] ?? 0);
+    if (!$force && $pdo === null && $lastRefresh > 0 && (time() - $lastRefresh) < $refreshInterval) {
+        $syncedThisRequest = true;
         return;
     }
 
@@ -116,9 +122,11 @@ function refreshSessionUser(?PDO $pdo = null, bool $force = false): void {
         $row = User::findById($pdo, (int) $_SESSION['user']['id']);
         if (!$row || empty($row['is_active'])) {
             unset($_SESSION['user']);
+            unset($_SESSION['_user_refreshed_at']);
             clearRememberToken($pdo);
         } else {
             $_SESSION['user'] = User::toSessionArray($row);
+            $_SESSION['_user_refreshed_at'] = time();
         }
         $syncedThisRequest = true;
     } catch (Throwable $e) {
@@ -269,10 +277,22 @@ function getRoleHome(string $role): string {
  * Load hierarchical DB menus (header & footer) and role metadata via Menu model + RoleStrategy.
  */
 function getDynamicMenuData(array $user): array {
+    static $menuDataByRole = [];
     require_once __DIR__ . '/../utils/RoleStrategy.php';
     require_once __DIR__ . '/../models/Menu.php';
 
     $role     = strtolower(trim((string) ($user['role'] ?? 'student')));
+    if (isset($menuDataByRole[$role])) {
+        return $menuDataByRole[$role];
+    }
+    $sessionMenu = $_SESSION['_menu_data'][$role] ?? null;
+    if (is_array($sessionMenu)
+        && isset($sessionMenu['cached_at'], $sessionMenu['data'])
+        && (time() - (int) $sessionMenu['cached_at']) < 30
+        && is_array($sessionMenu['data'])) {
+        $menuDataByRole[$role] = $sessionMenu['data'];
+        return $menuDataByRole[$role];
+    }
     $strategy = RoleStrategyFactory::forRole($role);
     $header   = [];
     $footer   = [];
@@ -286,13 +306,18 @@ function getDynamicMenuData(array $user): array {
         // Fallback gracefully if DB is temporarily unreachable
     }
 
-    return [
+    $menuDataByRole[$role] = [
         'role'       => $role,
         'badgeLabel' => $strategy->getBadgeLabel(),
         'homeUrl'    => $strategy->getHomeUrl(),
         'header'     => $header,
         'footer'     => $footer,
     ];
+    $_SESSION['_menu_data'][$role] = [
+        'cached_at' => time(),
+        'data'      => $menuDataByRole[$role],
+    ];
+    return $menuDataByRole[$role];
 }
 
 /**
