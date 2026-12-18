@@ -35,3 +35,7 @@ The ignored local config files accept these optional environment variables and r
 - Mail: `MAIL_HOST`, `MAIL_USERNAME`, `MAIL_PASSWORD`
 
 Do not place real credentials in this tracked document or commit local config files.
+
+## Vercel shared sessions
+
+Before setting `SESSION_DRIVER=pgsql` in Vercel, apply `20261218_vercel_sessions.sql` to the production database. Then configure `SESSION_DRIVER=pgsql` in the Vercel project's environment variables. Local development and Render continue using PHP's default file-based sessions unless this variable is explicitly set.

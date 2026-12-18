@@ -1,6 +1,10 @@
 # Composer dependencies (run `composer install`)
 vendor/
 
+# Local environment variables and secrets
+.env
+.env.*
+
 
 
 # Local HTTPS certificates (never commit private keys)

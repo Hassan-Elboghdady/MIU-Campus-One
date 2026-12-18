@@ -1,30 +1,28 @@
-FROM php:8.3-apache
+FROM dunglas/frankenphp:1-php8.4-alpine AS base
 
-COPY docker/apache-security.conf /etc/apache2/conf-available/campusone-security.conf
+WORKDIR /app
 
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends libcurl4-openssl-dev libpq-dev \
-    && docker-php-ext-install curl pdo_pgsql \
-    && a2enmod headers rewrite \
-    && a2enconf campusone-security \
-    && sed -i 's/^Listen 80$/Listen 10000/' /etc/apache2/ports.conf \
-    && sed -i 's/<VirtualHost \*:80>/<VirtualHost *:10000>/' /etc/apache2/sites-available/000-default.conf \
-    && rm -rf /var/lib/apt/lists/*
+RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
+    && install-php-extensions curl pdo_pgsql mbstring \
+    && printf '%s\n' \
+        'file_uploads=On' \
+        'upload_max_filesize=6M' \
+        'post_max_size=20M' \
+        > /usr/local/etc/php/conf.d/uploads.ini
 
-WORKDIR /var/www/html
+FROM composer:2 AS dependencies
 
-COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+WORKDIR /app
 COPY composer.json composer.lock ./
 RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress
 
+FROM base AS runtime
+
+COPY --from=dependencies /app/vendor ./vendor
 COPY . .
+COPY Caddyfile /etc/caddy/Caddyfile
 
-RUN printf '%s\n' \
-    'file_uploads=On' \
-    'upload_max_filesize=6M' \
-    'post_max_size=20M' \
-    > /usr/local/etc/php/conf.d/uploads.ini
+ENV PORT=80
+EXPOSE 80
 
-EXPOSE 10000
-
-CMD ["apache2-foreground"]
+CMD ["frankenphp", "run", "--config", "/etc/caddy/Caddyfile"]

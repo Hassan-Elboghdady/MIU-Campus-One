@@ -12,19 +12,10 @@
  *   $user = requireApiRole(['admin']);
  */
 
-require_once __DIR__ . '/../utils/https.php';
+require_once __DIR__ . '/../utils/session.php';
 enforceHttpsAndSecurityHeaders();
 
-if (session_status() === PHP_SESSION_NONE) {
-    session_set_cookie_params([
-        'lifetime' => 0,
-        'path'     => '/',
-        'secure'   => isHttpsRequest(),
-        'httponly' => true,
-        'samesite' => 'Lax',
-    ]);
-    session_start();
-}
+startCampusSession();
 
 const CAMPUSONE_REMEMBER_COOKIE = 'campusone_remember';
 const CAMPUSONE_REMEMBER_DAYS   = 30;
